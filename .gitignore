@@ -1,0 +1,5 @@
+# Copyrighted game binaries and decompiled output: analysis only, never commit or copy into src/
+reference/
+bin/
+obj/
+*.user

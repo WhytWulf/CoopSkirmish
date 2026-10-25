@@ -1,0 +1,13 @@
+{
+  "Name": "CoopSkirmish",
+  "Enabled": true,
+  "Version": "0.1.0",
+  "Description": "Co-op multiplayer skirmish: 1-4 human players allied against AI teams.",
+  "Author": "rogerw",
+  "DLL": "CoopSkirmish.dll",
+  "DLLEntryPoint": "CoopSkirmish.Main.Init",
+  "IsSaveAffecting": false,
+  "LoadImplicitManifest": false,
+  "DependsOn": [],
+  "Settings": {}
+}
