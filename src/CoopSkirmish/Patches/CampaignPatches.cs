@@ -20,13 +20,13 @@ namespace CoopSkirmish.Patches
     internal static class GameContractNetworkMessage_Ctor_Patch
     {
         /// <summary>Set by the Accept prefix; cleared when CheckForGameStart returns.</summary>
-        public static CampaignStart Pending { get; set; }
+        public static string Pending { get; set; }
 
         public static void Postfix(GameContractNetworkMessage __instance)
         {
             if (Pending != null)
             {
-                __instance.ContractOverrideId = Pending.Encode();
+                __instance.ContractOverrideId = Pending;
             }
         }
     }
@@ -45,11 +45,17 @@ namespace CoopSkirmish.Patches
                 return true;
             }
             CampaignMatch.Current = null;
+            if (SkirmishStart.TryParse(contractResourceId, out int skirmishDifficulty))
+            {
+                CompanyResults.MatchDifficulty = skirmishDifficulty;
+                return true;
+            }
             if (!CampaignStart.TryParse(contractResourceId, out var start))
             {
                 return true;
             }
             CampaignMatch.Current = start;
+            CompanyResults.MatchDifficulty = start.Difficulty;
             Log.Info($"Co-op mission {start.OverrideId}, seed {start.Seed}, difficulty {start.Difficulty}");
 
             var original = AccessTools.Method(typeof(GameContractMessageHandler), "LaunchContract");

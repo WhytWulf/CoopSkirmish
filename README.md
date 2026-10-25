@@ -30,6 +30,7 @@ this repository contains no game code or assets.
 - 2026-10-25: a full two-player co-op skirmish was played through successfully.
 - 0.3.0 adds the turn-order panel (roadmap item 1).
 - 0.4.0 adds campaign mission types in co-op (roadmap item 2). Not yet play-tested.
+- 0.5.0 adds a persistent company (roadmap item 3, stages A and B). Not yet play-tested.
 - Next ideas are in [ROADMAP.md](ROADMAP.md).
 
 ## Install and play
@@ -59,6 +60,29 @@ activations for the rest of the round: player, mech and phase. A "Your turn"
 banner appears when your activation starts. Enemy mechs you can't see are not
 named. Drag the window to move it; F7 hides or shows it.
 
+### Company (pilots and money between matches)
+
+The lobby has a **Company** window for every player (F8 hides or shows it). A
+company is saved on your own computer in `mods/CoopSkirmish/companies/`, so you
+can take it to anyone's lobby.
+
+- **Found a company** from the lance you have picked in the lobby: those mechs and
+  pilots become your roster, with 1,000,000 C-bills.
+- **Lance tab:** choose which company mechs and pilots deploy. While "Deploy the
+  company lance" is ticked, your company lance is sent instead of the lobby lance.
+  The lobby panel still needs a valid lance to ready up.
+- **After each co-op match:** pay (by difficulty and mission type, like a
+  campaign contract), XP for every pilot who deployed, injuries, pilots killed
+  in action, and mech damage are recorded. 7 days pass. A report shows on the
+  after-action screen.
+- **Mech Bay:** repairs cost C-bills and tech time; damaged mechs can still deploy
+  unless a location is destroyed. Armor comes back for free, as in the campaign.
+- **Barracks:** spend XP on skills at the campaign's costs, with the campaign's
+  abilities at each level. Hire pilots, or dismiss them. Injured pilots heal in
+  the med bay and can't deploy until they're fit.
+- **Monthly costs** every 30 days: ship, mechs and pilot salaries.
+- **Pass time** buttons move the calendar on, for repairs and healing.
+
 Logs go to `mods/CoopSkirmish/CoopSkirmish.log`; the game's loader log is
 `mods/modloader.log`.
 
@@ -75,6 +99,7 @@ Logs go to `mods/CoopSkirmish/CoopSkirmish.log`; the game's loader log is
 | Players 3-4 | Slots 3 and 4 play the two support teams, built as human teams in co-op, with their own spawns, order IDs and shared objective | 07, 08 |
 | Turn order | Read-only prediction of the round's activations from the turn director's rules | 09 |
 | Campaign missions | The host's server swaps in a campaign map, encounter and contract and sends the contract ID with a shared seed; every client installs the contract and makes the same seeded, base-game-only enemy picks | 10, 11 |
+| Company | Each player's own save; the lobby sends its mechs and pilots as full def JSON, and each client records its own lance's result when the contract completes | 12 |
 | Handshake | The mod version is mixed into the data hash the host checks on join | 07 |
 
 `tools/PatchCheck` applies every patch against the game's DLLs outside the game,
@@ -101,6 +126,14 @@ which verifies that all target methods resolve.
 - No pay or salvage: the end screen is the skirmish one.
 - Capture Base, Defend Base, Rescue, Escort and Three-Way Battle are not offered
   yet (see spec 11 section 4).
+
+## Known limitations (company)
+
+- No salvage, store or refits yet (stage C). A destroyed component is replaced
+  by buying a new one as part of the repair.
+- Only co-op matches count. A versus match with the company lance changes nothing.
+- Companies are trusted: nothing stops a player editing their own save.
+- Leaving a match early records nothing.
 
 ## Known limitations (M2)
 

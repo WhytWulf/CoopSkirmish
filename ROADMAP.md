@@ -28,19 +28,23 @@ their own encounter layers, objectives and AI behaviour on the same biomes.
 - Next: Capture Base, Defend Base and Rescue once those four play well; a map
   picker; including DLC content when every player owns it.
 
-## 3. Persistent campaign between skirmishes
+## 3. Persistent campaign between skirmishes (in progress)
 
 A series of skirmishes that feels like a campaign: pilots and money carry over.
 
-- A save file per company, kept by the host. It holds each player's pilots
-  (experience, skills, injuries), mechs (and possibly damage), and C-bills.
-- Players are matched to their entry when they join, by their multiplayer
-  identity.
-- After each mission: pay out C-bills, award pilot experience, and record
-  injuries, deaths and mech losses.
-- Between missions: spend experience on pilot skills, and spend C-bills to
-  repair, buy or replace mechs within the lance budget.
-- Open questions:
-  - Who owns the save if the host changes?
-  - Do players spend money and experience on their own, or as a shared company?
-  - How much campaign economy to copy (salaries, repair times) versus keep simple?
+Decided 2026-10-26:
+- Each player keeps their own company save on their own machine and brings it
+  to any lobby. Anyone can host.
+- C-bills and experience are per player; each player runs their own lance.
+- Full economy, close to the single-player campaign: mission pay, pilot
+  experience and skill training, injuries and healing time, repair and refit
+  costs and time, salaries and upkeep, salvage, and a store.
+
+Stages (A and B built in 0.5.0, not yet play-tested):
+- A: company save and roster, deploy the company lance from the lobby, and
+  after each mission record pay, experience, injuries, deaths and mech damage.
+- B: skill training, repairs and refits that take time, salaries and upkeep.
+- C: salvage after missions and a store, refits (swapping components), selling
+  mechs, and buying new ones.
+- Later: company options from the campaign's difficulty settings, med-bay and
+  mech-bay upgrades.

@@ -77,6 +77,24 @@ namespace CoopSkirmish
         }
     }
 
+    /// <summary>
+    /// The co-op skirmish start record: just the contract difficulty, which guests need
+    /// for company pay and experience. Sent the same way as <see cref="CampaignStart"/>.
+    /// </summary>
+    internal static class SkirmishStart
+    {
+        private const string Prefix = "coopsk|";
+
+        public static string Encode(int difficulty) => Prefix + difficulty;
+
+        public static bool TryParse(string text, out int difficulty)
+        {
+            difficulty = 0;
+            return text != null && text.StartsWith(Prefix, StringComparison.Ordinal)
+                   && int.TryParse(text.Substring(Prefix.Length), out difficulty);
+        }
+    }
+
     /// <summary>The campaign mission this client is playing, if any.</summary>
     internal static class CampaignMatch
     {

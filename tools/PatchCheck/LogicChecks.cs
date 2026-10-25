@@ -48,6 +48,8 @@ internal static class LogicChecks
 
         CheckTurnOrder();
         CheckCampaignStart();
+        CheckEconomy();
+        CheckGameDefs();
 
         Console.WriteLine(failures == 0 ? "logic checks passed" : $"{failures} logic checks failed");
         return failures;
@@ -94,6 +96,90 @@ internal static class LogicChecks
         // FNV-1a of "a" is 0xE40C292C; the seed is mixed into the offset basis.
         Expect(SeededSelection.Hash(0, "a") == unchecked((int)0xE40C292C), "stable hash");
         Expect(SeededSelection.Hash(1, "a") != SeededSelection.Hash(2, "a"), "seed changes hash");
+    }
+
+    // Values worked out by hand from the formulas and constants in spec/12 sections 3-4.
+    private static void CheckEconomy()
+    {
+        Expect(Math.Abs(CompanyEconomy.DifficultyScale(1) - 1.0) < 1e-9, "S(1) = 1");
+        Expect(Math.Abs(CompanyEconomy.DifficultyScale(8) - 5.2946) < 1e-3, "S(8) ~ 5.30");
+        Expect(CompanyEconomy.ContractValue(1, 1, 0) == 200000, "difficulty 1 pays 200k");
+        Expect(CompanyEconomy.ContractValue(4, 0.8, 1) == (long)Math.Round(CompanyEconomy.DifficultyScale(4) * 200000 * 0.8 * 1.15), "variance and type multiplier");
+        Expect(CompanyEconomy.MissionPay(1000000, true, true) == 850000, "won: 75% share + 10% floor");
+        Expect(CompanyEconomy.MissionPay(1000000, false, true) == 255000, "good-faith loss: 30%");
+        Expect(CompanyEconomy.MissionPay(1000000, false, false) == 0, "bad-faith loss: nothing");
+        Expect(CompanyEconomy.MissionXp(4, true, false, true) == 2000, "XP 4 x 500");
+        Expect(CompanyEconomy.MissionXp(4, false, false, true) == 400, "XP on defeat x 0.2");
+        Expect(CompanyEconomy.MissionXp(4, false, true, false) == 0, "XP on bad-faith retreat");
+        Expect(CompanyEconomy.LevelCost(4) == 1600 && CompanyEconomy.LevelCost(9) == 8100, "100 n^2 skill cost");
+        Expect(CompanyEconomy.InjuryCost(1, 3, false, false) == 160, "one injury = 160 points");
+        Expect(CompanyEconomy.DaysFor(160, 6) == 27, "one injury heals in 27 days");
+        Expect(CompanyEconomy.InjuryCost(3, 3, true, false) == 660, "incapacitated adds 180");
+        Expect(Math.Abs(CompanyEconomy.DeathChance(false, 5) - 0.65) < 1e-9, "incapacitated death chance with guts 5");
+        Expect(CompanyEconomy.PilotSalary(16, 0) == 30400 && CompanyEconomy.HiringCost(16) == 44800, "4/4/4/4 salary and hiring");
+        Expect(CompanyEconomy.StructureTechPoints(10, false) == 3 && CompanyEconomy.StructureCBills(10, true) == 12000, "structure repair");
+
+        var gun = SkillType.Gunnery;
+        var pil = SkillType.Piloting;
+        var gut = SkillType.Guts;
+        Expect(CompanyTraining.CanTakePrimary(new SkillType[0], gun), "first primary allowed");
+        Expect(!CompanyTraining.CanTakePrimary(new[] { gun, gun }, gun), "two per skill");
+        Expect(!CompanyTraining.CanTakePrimary(new[] { gun, pil }, gut), "primaries from two skills only");
+        Expect(CompanyTraining.CanTakePrimary(new[] { gun, pil }, pil), "second in an existing skill");
+        Expect(!CompanyTraining.CanTakePrimary(new[] { gun, pil, pil }, gun), "three in all");
+
+        var company = new Company { Name = "Test", Funds = 1000000, Seed = 7 };
+        CompanySession.PassDays(company, 30);
+        Expect(company.Day == 30 && company.Funds == 1000000 - CompanyEconomy.ShipMaintenanceCost, "payday after 30 days");
+        double first = company.NextRoll();
+        var again = new Company { Seed = 7 };
+        Expect(Math.Abs(again.NextRoll() - first) < 1e-12, "company rolls repeat from the seed");
+        Expect(CompanyStore.SafeFileName("a/b:c") == "a_b_c", "safe file name");
+        string json = Newtonsoft.Json.JsonConvert.SerializeObject(new Company { Name = "X", Lance = { new LanceSlot { MechUid = "m", PilotUid = "p" } } });
+        var back = Newtonsoft.Json.JsonConvert.DeserializeObject<Company>(json);
+        Expect(back.Lance.Count == 1 && back.Lance[0].MechUid == "m" && back.Lance[0].PilotUid == "p", "company JSON round-trips");
+    }
+
+    // The game's own def objects, without a DataManager: what the company file relies on.
+    private static void CheckGameDefs()
+    {
+        string step = "pilot";
+        try
+        {
+            string data = @"\\wsl.localhost\archlinux\home\rogerw\projects\Battletech\reference\data\";
+            var pilot = new PilotDef();
+            pilot.FromJSON(System.IO.File.ReadAllText(data + @"pilot\pilot_backer_Alaniz.json"));
+            int gunnery = pilot.GetBaseSkill(SkillType.Gunnery);
+            pilot.SetUnspentExperience(1234);
+            step = "add skill";
+            pilot.AddBaseSkill(SkillType.Gunnery, 1);
+            Expect(pilot.GetBaseSkill(SkillType.Gunnery) == gunnery + 1, $"AddBaseSkill adds (gunnery {pilot.GetBaseSkill(SkillType.Gunnery)})");
+            step = "tags";
+            pilot.PilotTags.Add(CompanyDefs.UidTagPrefix + "abc");
+            pilot.SetUnspentExperience(1234);
+            // ToJSON needs the Unity engine, so the JSON round trip is checked in game only.
+            var copy = pilot;
+            Expect(CompanyDefs.UidOf(copy.PilotTags) == "abc", "pilot uid tag readable");
+            // The PilotDef copy constructor needs the engine too (healing is checked in game).
+            step = "mech";
+            var stock = new MechDef();
+            stock.FromJSON(System.IO.File.ReadAllText(data + @"mech\mechdef_atlas_AS7-D.json"));
+            var mech = stock;
+            Expect(CompanyDefs.UidOf(mech.MechTags) == null, "stock mech has no uid tag");
+            var arm = mech.GetLocationLoadoutDef(ChassisLocations.LeftArm);
+            arm.CurrentArmor = 1;
+            arm.CurrentInternalStructure = 0;
+            var torso = mech.GetLocationLoadoutDef(ChassisLocations.CenterTorso);
+            torso.CurrentArmor = 2;
+            CompanyDefs.RestoreAfterCombat(mech);
+            Expect(arm.CurrentArmor == 0 && torso.CurrentArmor == torso.AssignedArmor && !CompanyDefs.HasAllLocations(mech),
+                "armor restored only where structure survived; a destroyed location blocks deployment");
+        }
+        catch (Exception ex)
+        {
+            failures++;
+            Console.WriteLine($"FAILED: game def checks threw at {step}: " + ex.GetBaseException().Message);
+        }
     }
 
     private static void Expect(bool condition, string what)

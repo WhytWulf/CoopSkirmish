@@ -12,5 +12,6 @@
     <ProjectReference Include="..\..\src\CoopSkirmish\CoopSkirmish.csproj" />
     <Reference Include="0Harmony"><HintPath>$(GameManaged)\0Harmony.dll</HintPath></Reference>
     <Reference Include="Assembly-CSharp"><HintPath>$(GameManaged)\Assembly-CSharp.dll</HintPath></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(GameManaged)\Newtonsoft.Json.dll</HintPath></Reference>
   </ItemGroup>
 </Project>

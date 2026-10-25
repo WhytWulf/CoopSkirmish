@@ -96,10 +96,12 @@ namespace CoopSkirmish.Patches
                     var start = CampaignContractBuilder.Apply(__instance, CoopSettings.Mission, CoopSettings.Difficulty);
                     if (start != null)
                     {
-                        GameContractNetworkMessage_Ctor_Patch.Pending = start;
+                        GameContractNetworkMessage_Ctor_Patch.Pending = start.Encode();
                         return;
                     }
                 }
+                GameContractNetworkMessage_Ctor_Patch.Pending =
+                    SkirmishStart.Encode(CampaignMissions.ContractDifficulty(CoopSettings.Difficulty));
                 var game = UnityGameInstance.BattleTechGame;
                 int budget = CoopSettings.BudgetCBills;
                 if (budget <= 0)
