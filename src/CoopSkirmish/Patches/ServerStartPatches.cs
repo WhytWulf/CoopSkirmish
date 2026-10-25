@@ -1,0 +1,98 @@
+using System.Collections.Generic;
+using System.Reflection.Emit;
+using BattleTech;
+using BattleTech.Network.Server;
+using Harmony;
+
+namespace CoopSkirmish.Patches
+{
+    // The host's in-process server builds the match contract in CheckForGameStart
+    // (spec/06 section 1). In co-op the host may start alone, and the AI lances are
+    // added to the contract before it is accepted and sent to every client.
+    [HarmonyPatch(typeof(BattleTechServerInstance), "CheckForGameStart")]
+    internal static class BattleTechServerInstance_CheckForGameStart_Patch
+    {
+        /// <summary>Set while CheckForGameStart runs, so only its Accept call is touched.</summary>
+        public static bool Armed { get; set; }
+
+        public static int MinimumOtherSessions() => CoopSettings.Enabled ? 0 : 1;
+
+        /// <summary>The lobby's lance budget, read from the server's copy of the settings.</summary>
+        public static int LobbyBudgetCBills { get; private set; }
+
+        public static void Prefix(BattleTechServerInstance __instance)
+        {
+            Armed = CoopSettings.Enabled;
+            if (Armed)
+            {
+                var settings = __instance.SessionState?.LobbySettings;
+                LobbyBudgetCBills = settings?.MaxLanceSize?.MaxCBills ?? 0;
+            }
+        }
+
+        public static void Postfix() => Armed = false;
+
+        // Vanilla starts only when there is more than one session. Replace that
+        // constant (the first ldc.i4.1 after the first ldlen) with a call.
+        public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            bool sawLength = false;
+            bool replaced = false;
+            foreach (var instruction in instructions)
+            {
+                if (!replaced && instruction.opcode == OpCodes.Ldlen)
+                {
+                    sawLength = true;
+                }
+                else if (!replaced && sawLength && instruction.opcode == OpCodes.Ldc_I4_1)
+                {
+                    replaced = true;
+                    yield return new CodeInstruction(OpCodes.Call,
+                        AccessTools.Method(typeof(BattleTechServerInstance_CheckForGameStart_Patch), nameof(MinimumOtherSessions)))
+                    {
+                        labels = instruction.labels
+                    };
+                    continue;
+                }
+                yield return instruction;
+            }
+            if (!replaced)
+            {
+                Log.Error("CheckForGameStart session gate not found; solo co-op start is unavailable");
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(Contract), nameof(Contract.Accept))]
+    internal static class Contract_Accept_Patch
+    {
+        public static void Prefix(Contract __instance)
+        {
+            if (!BattleTechServerInstance_CheckForGameStart_Patch.Armed)
+            {
+                return;
+            }
+            BattleTechServerInstance_CheckForGameStart_Patch.Armed = false;
+            try
+            {
+                var game = UnityGameInstance.BattleTechGame;
+                int budget = CoopSettings.BudgetCBills;
+                if (budget <= 0)
+                {
+                    budget = BattleTechServerInstance_CheckForGameStart_Patch.LobbyBudgetCBills;
+                }
+                if (budget <= 0)
+                {
+                    budget = 20000000;
+                }
+                var units = AiLanceBuilder.Build(game.DataManager, CoopSettings.AiLanceCount, budget, CoopSettings.Difficulty);
+                __instance.Lances.AddUnits(units);
+                Log.Info($"Added {units.Count} AI units to the co-op contract (budget {budget}, {CoopSettings.Difficulty})");
+            }
+            catch (System.Exception ex)
+            {
+                Log.Error(ex);
+            }
+        }
+    }
+}

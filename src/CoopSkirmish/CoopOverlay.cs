@@ -1,0 +1,104 @@
+using BattleTech;
+using BattleTech.UI;
+using Harmony;
+using UnityEngine;
+
+namespace CoopSkirmish
+{
+    /// <summary>
+    /// IMGUI panel on the multiplayer skirmish lobby where the host sets up co-op.
+    /// Attached to the lobby screen by LobbyPatches.
+    /// </summary>
+    internal class CoopOverlay : MonoBehaviour
+    {
+        private static readonly string[] DifficultyNames = { "Green", "Regular", "Veteran", "Elite" };
+        private static readonly string[] BudgetNames = { "Lobby", "15M", "20M", "25M", "Unlimited" };
+        private static readonly int[] BudgetValues = { 0, 15000000, 20000000, 25000000, 999999999 };
+
+        private MultiplayerSkirmishLobby lobby;
+        private Rect window = new Rect(Screen.width - 330, 120, 310, 0);
+
+        public void Bind(MultiplayerSkirmishLobby lobby) => this.lobby = lobby;
+
+        private bool CanEdit
+        {
+            get
+            {
+                if (lobby == null)
+                {
+                    return false;
+                }
+                if (lobby.LobbyState == MultiplayerSkirmishLobby.SkirmishLobbyState.LobbyNotLive)
+                {
+                    return true;
+                }
+                var state = Traverse.Create(lobby).Field("_state").GetValue<MultiplayerLobbyState>();
+                return state != null && state.IsHost();
+            }
+        }
+
+        private void OnGUI()
+        {
+            if (!CanEdit)
+            {
+                return;
+            }
+            window = GUILayout.Window(GetInstanceID(), window, DrawWindow, "Co-op vs AI");
+        }
+
+        private void DrawWindow(int id)
+        {
+            bool enabled = GUILayout.Toggle(CoopSettings.Enabled, " Allied humans vs AI");
+            int lances = CoopSettings.AiLanceCount;
+            var difficulty = CoopSettings.Difficulty;
+            int budget = CoopSettings.BudgetCBills;
+
+            GUI.enabled = enabled;
+            GUILayout.Label("AI lances");
+            lances = GUILayout.Toolbar(lances - 1, new[] { "1", "2" }) + 1;
+            GUILayout.Label("Difficulty");
+            difficulty = (Difficulty)GUILayout.Toolbar((int)difficulty, DifficultyNames);
+            GUILayout.Label("AI lance budget");
+            budget = BudgetValues[GUILayout.Toolbar(System.Array.IndexOf(BudgetValues, budget), BudgetNames)];
+            GUI.enabled = true;
+
+            if (enabled != CoopSettings.Enabled || lances != CoopSettings.AiLanceCount
+                || difficulty != CoopSettings.Difficulty || budget != CoopSettings.BudgetCBills)
+            {
+                CoopSettings.Enabled = enabled;
+                CoopSettings.AiLanceCount = lances;
+                CoopSettings.Difficulty = difficulty;
+                CoopSettings.BudgetCBills = budget;
+                lobby.RefreshLobbyStatusMessage();
+                CoopNotice.SendIfGuestsPresent();
+            }
+            GUI.DragWindow();
+        }
+
+        public static string Describe()
+        {
+            if (!CoopSettings.Enabled)
+            {
+                return "CO-OP vs AI: off (versus match)";
+            }
+            int index = System.Array.IndexOf(BudgetValues, CoopSettings.BudgetCBills);
+            string budget = index >= 0 ? BudgetNames[index] : CoopSettings.BudgetCBills.ToString();
+            return $"CO-OP vs AI: {CoopSettings.AiLanceCount} AI lance(s), {DifficultyNames[(int)CoopSettings.Difficulty]}, budget {budget}";
+        }
+    }
+
+    /// <summary>Tells guests about the host's co-op settings through lobby chat.</summary>
+    internal static class CoopNotice
+    {
+        public static void SendIfGuestsPresent()
+        {
+            var game = UnityGameInstance.BattleTechGame;
+            var session = game.NetworkGameInstance?.ActiveSession;
+            if (session == null || !session.IsHost || session.RemotePlayers.Count == 0)
+            {
+                return;
+            }
+            game.MessageCenter.PublishMessage(new ChatMessage(game.ProfileManager.ActiveSession.Callsign, CoopOverlay.Describe()));
+        }
+    }
+}

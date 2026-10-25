@@ -1,0 +1,28 @@
+namespace CoopSkirmish
+{
+    internal enum Difficulty
+    {
+        Green,
+        Regular,
+        Veteran,
+        Elite
+    }
+
+    /// <summary>
+    /// Co-op options chosen by the host in the lobby overlay. Only the host's
+    /// in-process server reads them; guests learn about co-op from the contract.
+    /// </summary>
+    internal static class CoopSettings
+    {
+        public const int MaxAiLances = 2;
+
+        public static bool Enabled { get; set; }
+
+        public static int AiLanceCount { get; set; } = 1;
+
+        public static Difficulty Difficulty { get; set; } = Difficulty.Regular;
+
+        /// <summary>Lance budget for each AI lance; 0 means use the lobby's lance size.</summary>
+        public static int BudgetCBills { get; set; }
+    }
+}
