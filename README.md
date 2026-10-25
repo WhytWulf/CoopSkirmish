@@ -29,6 +29,7 @@ this repository contains no game code or assets.
   implemented. Versus stays 2-player.
 - 2026-10-25: a full two-player co-op skirmish was played through successfully.
 - 0.3.0 adds the turn-order panel (roadmap item 1).
+- 0.4.0 adds campaign mission types in co-op (roadmap item 2). Not yet play-tested.
 - Next ideas are in [ROADMAP.md](ROADMAP.md).
 
 ## Install and play
@@ -43,8 +44,12 @@ this repository contains no game code or assets.
    else with the game's "File mismatch detected" message.
 5. Multiplayer > Skirmish > create a lobby. The host gets a **Co-op vs AI** panel:
    - turn co-op on;
-   - pick 1-2 AI lances, a difficulty (Green, Regular, Veteran or Elite) and the
-     AI lance budget.
+   - pick a mission: **Skirmish** (the lobby's arena map), or a campaign mission:
+     **Battle**, **Assassinate**, **Convoy** (ambush a convoy) or **Destroy Base**.
+     A campaign mission uses a random base-game map and contract of that type,
+     with the contract's own enemy forces, objectives and dialogue;
+   - pick a difficulty (Green, Regular, Veteran or Elite);
+   - for Skirmish, also pick 1-2 AI lances and the AI lance budget.
 
    The panel also lists who is in the lobby. The host can start alone or with
    up to three other players. Guests see the settings as a chat message.
@@ -69,6 +74,7 @@ Logs go to `mods/CoopSkirmish/CoopSkirmish.log`; the game's loader log is
 | Turn sync | The server's turn barrier waits for the connected player count instead of a fixed 2 | 01 |
 | Players 3-4 | Slots 3 and 4 play the two support teams, built as human teams in co-op, with their own spawns, order IDs and shared objective | 07, 08 |
 | Turn order | Read-only prediction of the round's activations from the turn director's rules | 09 |
+| Campaign missions | The host's server swaps in a campaign map, encounter and contract and sends the contract ID with a shared seed; every client installs the contract and makes the same seeded, base-game-only enemy picks | 10, 11 |
 | Handshake | The mod version is mixed into the data hash the host checks on join | 07 |
 
 `tools/PatchCheck` applies every patch against the game's DLLs outside the game,
@@ -82,6 +88,19 @@ which verifies that all target methods resolve.
   ally can show up as the "opponent".
 - If any player disconnects, the match ends for everyone (vanilla behaviour);
   AI authority does not migrate.
+
+## Known limitations (campaign missions)
+
+- Base-game maps, contracts and enemy units only, so every player has them.
+- The map is random; the lobby's map choice is ignored.
+- Every human shares Player 1's objectives. Evac and capture objectives that
+  count "every unit" mean every human's units.
+- Mission dialogue shows in the side panel instead of pausing the game, so no
+  player holds up the others.
+- The Retreat button is hidden in multiplayer.
+- No pay or salvage: the end screen is the skirmish one.
+- Capture Base, Defend Base, Rescue, Escort and Three-Way Battle are not offered
+  yet (see spec 11 section 4).
 
 ## Known limitations (M2)
 

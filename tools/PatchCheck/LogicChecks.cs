@@ -47,6 +47,7 @@ internal static class LogicChecks
         CoopSettings.Enabled = false;
 
         CheckTurnOrder();
+        CheckCampaignStart();
 
         Console.WriteLine(failures == 0 ? "logic checks passed" : $"{failures} logic checks failed");
         return failures;
@@ -81,6 +82,18 @@ internal static class LogicChecks
 
         Expect(TurnOrder.Predict(Teams(), 2, 4, 1, -1, true, false, 2).Count == 2, "prediction is capped");
         Expect(TurnOrder.Predict(new TurnTeam<string>[0], 0, 4, 1, -1, true, false, 20).Count == 0, "no teams, no turns");
+    }
+
+    private static void CheckCampaignStart()
+    {
+        var start = new CampaignStart("SimpleBattle_AFavorToRegret", -12345, 6);
+        Expect(CampaignStart.TryParse(start.Encode(), out var parsed) && parsed.OverrideId == start.OverrideId
+               && parsed.Seed == -12345 && parsed.Difficulty == 6, "campaign start round-trips: " + start.Encode());
+        Expect(!CampaignStart.TryParse("SimpleSkirmish_Default", out _), "vanilla override id is not a campaign start");
+        Expect(!CampaignStart.TryParse("coop|x|notanumber|1", out _), "malformed campaign start rejected");
+        // FNV-1a of "a" is 0xE40C292C; the seed is mixed into the offset basis.
+        Expect(SeededSelection.Hash(0, "a") == unchecked((int)0xE40C292C), "stable hash");
+        Expect(SeededSelection.Hash(1, "a") != SeededSelection.Hash(2, "a"), "seed changes hash");
     }
 
     private static void Expect(bool condition, string what)

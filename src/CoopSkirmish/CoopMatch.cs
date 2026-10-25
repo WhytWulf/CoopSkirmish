@@ -20,7 +20,7 @@ namespace CoopSkirmish
             if (!ReferenceEquals(contract, cachedContract))
             {
                 cachedContract = contract;
-                cachedIsCoop = Net.IsNetworkGame && HasUnits(contract, TeamGuids.Target);
+                cachedIsCoop = Net.IsNetworkGame && (HasUnits(contract, TeamGuids.Target) || CampaignMatch.IsCampaign(contract));
             }
             return cachedIsCoop;
         }

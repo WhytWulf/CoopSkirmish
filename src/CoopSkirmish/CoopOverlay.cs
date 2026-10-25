@@ -59,13 +59,23 @@ namespace CoopSkirmish
             int lances = CoopSettings.AiLanceCount;
             var difficulty = CoopSettings.Difficulty;
             int budget = CoopSettings.BudgetCBills;
+            var mission = CoopSettings.Mission;
 
             GUI.enabled = enabled;
+            GUILayout.Label("Mission");
+            mission = (MissionType)GUILayout.SelectionGrid((int)mission, CampaignMissions.Labels, 3);
+            if (mission != MissionType.Skirmish)
+            {
+                GUILayout.Label("Random base-game map and contract; the lobby map is ignored.");
+            }
+            GUI.enabled = enabled && mission == MissionType.Skirmish;
             GUILayout.Label("AI lances");
             lances = GUILayout.Toolbar(lances - 1, new[] { "1", "2" }) + 1;
+            GUI.enabled = enabled;
             GUILayout.Label("Difficulty");
             difficulty = (Difficulty)GUILayout.Toolbar((int)difficulty, DifficultyNames);
             GUILayout.Label("AI lance budget");
+            GUI.enabled = enabled && mission == MissionType.Skirmish;
             budget = BudgetValues[GUILayout.Toolbar(System.Array.IndexOf(BudgetValues, budget), BudgetNames)];
             GUI.enabled = true;
 
@@ -80,12 +90,14 @@ namespace CoopSkirmish
             }
 
             if (enabled != CoopSettings.Enabled || lances != CoopSettings.AiLanceCount
-                || difficulty != CoopSettings.Difficulty || budget != CoopSettings.BudgetCBills)
+                || difficulty != CoopSettings.Difficulty || budget != CoopSettings.BudgetCBills
+                || mission != CoopSettings.Mission)
             {
                 CoopSettings.Enabled = enabled;
                 CoopSettings.AiLanceCount = lances;
                 CoopSettings.Difficulty = difficulty;
                 CoopSettings.BudgetCBills = budget;
+                CoopSettings.Mission = mission;
                 lobby.RefreshLobbyStatusMessage();
                 CoopNotice.SendIfGuestsPresent();
             }
@@ -98,9 +110,14 @@ namespace CoopSkirmish
             {
                 return "CO-OP vs AI: off (versus match)";
             }
+            string difficultyName = DifficultyNames[(int)CoopSettings.Difficulty];
+            if (CoopSettings.Mission != MissionType.Skirmish)
+            {
+                return $"CO-OP vs AI: {CampaignMissions.Labels[(int)CoopSettings.Mission]} mission on a random campaign map, {difficultyName}";
+            }
             int index = System.Array.IndexOf(BudgetValues, CoopSettings.BudgetCBills);
             string budget = index >= 0 ? BudgetNames[index] : CoopSettings.BudgetCBills.ToString();
-            return $"CO-OP vs AI: {CoopSettings.AiLanceCount} AI lance(s), {DifficultyNames[(int)CoopSettings.Difficulty]}, budget {budget}";
+            return $"CO-OP vs AI: {CoopSettings.AiLanceCount} AI lance(s), {difficultyName}, budget {budget}";
         }
     }
 

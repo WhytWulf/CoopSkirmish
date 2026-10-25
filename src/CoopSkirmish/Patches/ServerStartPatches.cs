@@ -40,7 +40,11 @@ namespace CoopSkirmish.Patches
             return true;
         }
 
-        public static void Postfix() => Armed = false;
+        public static void Postfix()
+        {
+            Armed = false;
+            GameContractNetworkMessage_Ctor_Patch.Pending = null;
+        }
 
         // Vanilla starts only when there is more than one session. Replace that
         // constant (the first ldc.i4.1 after the first ldlen) with a call.
@@ -86,6 +90,16 @@ namespace CoopSkirmish.Patches
             try
             {
                 AssignPlayerLancesBySlot(__instance);
+                if (CoopSettings.Mission != MissionType.Skirmish)
+                {
+                    // Campaign missions bring their own enemy lances.
+                    var start = CampaignContractBuilder.Apply(__instance, CoopSettings.Mission, CoopSettings.Difficulty);
+                    if (start != null)
+                    {
+                        GameContractNetworkMessage_Ctor_Patch.Pending = start;
+                        return;
+                    }
+                }
                 var game = UnityGameInstance.BattleTechGame;
                 int budget = CoopSettings.BudgetCBills;
                 if (budget <= 0)

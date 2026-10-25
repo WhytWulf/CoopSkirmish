@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using System.Reflection;
 using Harmony;
 
@@ -14,8 +16,30 @@ namespace CoopSkirmish
             ModDirectory = modDirectory;
             Log.Init(modDirectory);
             Settings.Load(settingsJson);
-            HarmonyInstance.Create(HarmonyId).PatchAll(Assembly.GetExecutingAssembly());
+            PatchAll(HarmonyInstance.Create(HarmonyId));
             Log.Info("CoopSkirmish loaded");
+        }
+
+        // One class at a time, so a patch that no longer fits is logged and skipped
+        // instead of stopping every patch after it.
+        private static void PatchAll(HarmonyInstance harmony)
+        {
+            foreach (var type in Assembly.GetExecutingAssembly().GetTypes())
+            {
+                var methods = type.GetHarmonyMethods();
+                if (methods == null || methods.Count == 0)
+                {
+                    continue;
+                }
+                try
+                {
+                    new PatchProcessor(harmony, type, HarmonyMethod.Merge(methods)).Patch();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Patch {type.Name} failed: {ex.GetBaseException().Message}");
+                }
+            }
         }
     }
 }

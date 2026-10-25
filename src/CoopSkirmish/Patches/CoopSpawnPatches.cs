@@ -27,6 +27,25 @@ namespace CoopSkirmish.Patches
             new CloneSpec(TeamGuids.TargetsAlly, "1a670982-15d5-44cf-b76b-32433c27749e", "c0000003", "CoopAiLance2Spawner", fromAi: true)
         };
 
+        // HACK_PlayerLanceGuidList entries, in order of preference for campaign clones.
+        private static readonly string[] SpareSpawnerGuids =
+        {
+            Player2SpawnerGuid,
+            "49c80ae9-df2d-4788-a56e-3b21cf381691",
+            "dafd0d98-c88a-4f90-b137-4fe5ed94ebbb",
+            "eb440f61-efce-4d2b-91b5-97a0800e74c6",
+            "1a670982-15d5-44cf-b76b-32433c27749e",
+            "577981ac-40a8-4a8e-9c27-16e5a96d0c7a",
+            "723a18fd-385b-480c-8099-d0989293c9c7"
+        };
+
+        private static readonly CloneSpec[] CampaignHumans =
+        {
+            new CloneSpec(TeamGuids.Player2, null, "c0000002", "CoopPlayer2LanceSpawner", fromAi: false),
+            new CloneSpec(TeamGuids.Player1Support, null, "c0000004", "CoopPlayer3LanceSpawner", fromAi: false),
+            new CloneSpec(TeamGuids.Player2Support, null, "c0000005", "CoopPlayer4LanceSpawner", fromAi: false)
+        };
+
         private const float HexWidth = 24f;
         private const float MapHalfExtent = 1024f;
         private const int MaxRingsOut = 3;
@@ -38,6 +57,13 @@ namespace CoopSkirmish.Patches
                 return;
             }
             var spawners = __instance.GetComponentsInChildren<PlayerLanceSpawnerGameLogic>(true);
+            __instance.CalculateEncounterBoundary();
+            CampaignSpawns.Reset();
+            if (CampaignMatch.IsCampaign(combat))
+            {
+                PrepareCampaign(__instance, combat, spawners);
+                return;
+            }
             var p1 = spawners.FirstOrDefault(s => s.encounterObjectGuid == Player1SpawnerGuid);
             var p2 = spawners.FirstOrDefault(s => s.encounterObjectGuid == Player2SpawnerGuid);
             if (p1 == null || p2 == null)
@@ -45,7 +71,6 @@ namespace CoopSkirmish.Patches
                 Log.Error("Co-op: this map does not have the standard two player spawners");
                 return;
             }
-            __instance.CalculateEncounterBoundary();
             var contract = combat.ActiveContract;
 
             // The shipped "Player 1 destroys Player 2" objective points at this spawner,
@@ -56,12 +81,46 @@ namespace CoopSkirmish.Patches
             var claimed = new HashSet<Vector2Int>();
             Claim(claimed, p1, Vector3.zero);
             Claim(claimed, p2, Vector3.zero);
+            CampaignSpawns.Add(p1.encounterObjectGuid);
             foreach (var clone in Clones)
             {
                 if (CoopMatch.HasUnits(contract, clone.TeamGuid))
                 {
                     CloneBeside(__instance, combat, clone.FromAi ? p2 : p1, clone, claimed);
                 }
+            }
+        }
+
+        // Campaign layers have one player spawner, whose GUID varies by mission type, and
+        // their own AI lances. The other humans get copies of it under spare whitelisted
+        // GUIDs the layer does not use (spec/11 section 3.1).
+        private static void PrepareCampaign(EncounterLayerData layer, CombatGameState combat, PlayerLanceSpawnerGameLogic[] spawners)
+        {
+            var p1 = spawners.FirstOrDefault(s => s.teamDefinitionGuid == TeamGuids.Player1);
+            if (p1 == null)
+            {
+                Log.Error("Co-op: this mission has no Player 1 spawner");
+                return;
+            }
+            var used = new HashSet<string>(layer.GetComponentsInChildren<EncounterObjectGameLogic>(true).Select(o => o.encounterObjectGuid));
+            var spare = new Queue<string>(SpareSpawnerGuids.Where(g => !used.Contains(g)));
+            var claimed = new HashSet<Vector2Int>();
+            Claim(claimed, p1, Vector3.zero);
+            CampaignSpawns.Add(p1.encounterObjectGuid);
+            var contract = combat.ActiveContract;
+            foreach (var human in CampaignHumans)
+            {
+                if (!CoopMatch.HasUnits(contract, human.TeamGuid))
+                {
+                    continue;
+                }
+                if (spare.Count == 0)
+                {
+                    Log.Error($"Co-op: no spare spawner GUID for team {human.TeamGuid}");
+                    break;
+                }
+                var spec = new CloneSpec(human.TeamGuid, spare.Dequeue(), human.ChildGuidPrefix, human.Name, fromAi: false);
+                CloneBeside(layer, combat, p1, spec, claimed);
             }
         }
 
@@ -87,6 +146,7 @@ namespace CoopSkirmish.Patches
             var offset = ChooseOffset(layer, combat, source, claimed);
             copy.transform.position += offset;
             Claim(claimed, source, offset);
+            CampaignSpawns.Add(spec.Guid);
             Log.Info($"Co-op: spawner {spec.Name} for team {spec.TeamGuid} placed {offset} from {source.name}");
         }
 
@@ -150,6 +210,24 @@ namespace CoopSkirmish.Patches
                 return true;
             }
             return !SplatMapInfo.IsImpassable(cell.terrainMask) && !SplatMapInfo.IsDeepWater(cell.terrainMask);
+        }
+    }
+
+    /// <summary>The human lance spawners of the current match, Player 1's first.</summary>
+    internal static class CampaignSpawns
+    {
+        private static readonly List<string> SpawnerGuids = new List<string>();
+
+        public static void Reset() => SpawnerGuids.Clear();
+
+        public static void Add(string spawnerGuid) => SpawnerGuids.Add(spawnerGuid);
+
+        public static List<string> HumanLanceGuids(CombatGameState combat)
+        {
+            return SpawnerGuids
+                .Select(guid => combat.ItemRegistry.GetItemByGUID<LanceSpawnerGameLogic>(guid)?.LanceGuid)
+                .Where(guid => !string.IsNullOrEmpty(guid))
+                .ToList();
         }
     }
 

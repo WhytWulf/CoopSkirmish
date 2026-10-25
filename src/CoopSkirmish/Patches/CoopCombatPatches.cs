@@ -47,7 +47,8 @@ namespace CoopSkirmish.Patches
     {
         public static void Postfix(DestroyLanceObjective __instance, ref List<ICombatant> __result)
         {
-            if (CoopMatch.IsCoop(__instance.Combat))
+            // Campaign missions keep their own lance objectives.
+            if (CoopMatch.IsCoop(__instance.Combat) && !CampaignMatch.IsCampaign(__instance.Combat))
             {
                 __result = AiUnits.All(__instance.Combat);
             }
@@ -60,7 +61,8 @@ namespace CoopSkirmish.Patches
     {
         public static bool Prefix(DestroyLanceObjective __instance, ref bool __result)
         {
-            if (CoopMatch.IsCoop(__instance.Combat) && AiUnits.All(__instance.Combat).Count == 0)
+            if (CoopMatch.IsCoop(__instance.Combat) && !CampaignMatch.IsCampaign(__instance.Combat)
+                && AiUnits.All(__instance.Combat).Count == 0)
             {
                 __result = false;
                 return false;
@@ -115,7 +117,7 @@ namespace CoopSkirmish.Patches
         public static void Postfix(EncounterLayerData __instance)
         {
             var combat = __instance.Combat;
-            if (!CoopMatch.IsCoop(combat))
+            if (!CoopMatch.IsCoop(combat) || CampaignMatch.IsCampaign(combat))
             {
                 return;
             }

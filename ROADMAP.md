@@ -11,7 +11,7 @@ Make it obvious whose turn it is, who is next, and which mech is up.
 - Highlight the local player's next mech, and say when it's their turn.
 - Not done: a sound when your turn comes up.
 
-## 2. Mission variety
+## 2. Mission variety (first part done in 0.4.0, not yet play-tested)
 
 Skirmish is a deathmatch on skirmish maps. The campaign's contract types
 (for example Assassinate, Defend Base, Capture Base, Escort, Destroy Base) have
@@ -24,6 +24,9 @@ their own encounter layers, objectives and AI behaviour on the same biomes.
 - Add a mission-type picker to the co-op panel, with "Skirmish" as the default.
 - Risks: scripted dialogue and camera events assume one player; some
   objectives may only check Player 1's units.
+- Done in 0.4.0: Battle, Assassinate, Ambush Convoy, Destroy Base.
+- Next: Capture Base, Defend Base and Rescue once those four play well; a map
+  picker; including DLC content when every player owns it.
 
 ## 3. Persistent campaign between skirmishes
 

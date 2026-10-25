@@ -22,6 +22,8 @@ namespace CoopSkirmish
 
         public static Difficulty Difficulty { get; set; } = Difficulty.Regular;
 
+        public static MissionType Mission { get; set; } = MissionType.Skirmish;
+
         /// <summary>Lance budget for each AI lance; 0 means use the lobby's lance size.</summary>
         public static int BudgetCBills { get; set; }
     }

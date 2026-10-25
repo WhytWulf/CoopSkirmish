@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection.Emit;
 using BattleTech;
 using Harmony;
@@ -91,6 +92,13 @@ namespace CoopSkirmish.Patches
                 return;
             }
             string guid = __instance.LocalPlayerTeamGuid;
+            // Campaign objectives are all Player 1's, so every human shares them (spec/11 section 3.2).
+            if (teamController == TeamController.Player1 && CampaignMatch.IsCampaign(__instance)
+                && HumanSlots.CoopHumanTeams.Contains(guid))
+            {
+                __result = true;
+                return;
+            }
             __result = (teamController == TeamController.Player1 && guid == TeamGuids.Player1Support)
                 || (teamController == TeamController.Player2 && guid == TeamGuids.Player2Support);
         }
