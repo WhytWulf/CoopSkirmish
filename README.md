@@ -28,6 +28,7 @@ this repository contains no game code or assets.
 - Milestone 2 (3-4 humans co-op vs AI, and a mod-version handshake) is
   implemented. Versus stays 2-player.
 - 2026-10-25: a full two-player co-op skirmish was played through successfully.
+- 0.3.0 adds the turn-order panel (roadmap item 1).
 - Next ideas are in [ROADMAP.md](ROADMAP.md).
 
 ## Install and play
@@ -48,6 +49,11 @@ this repository contains no game code or assets.
    The panel also lists who is in the lobby. The host can start alone or with
    up to three other players. Guests see the settings as a chat message.
 
+In combat a **Turn order** window shows who is acting now and the predicted
+activations for the rest of the round: player, mech and phase. A "Your turn"
+banner appears when your activation starts. Enemy mechs you can't see are not
+named. Drag the window to move it; F7 hides or shows it.
+
 Logs go to `mods/CoopSkirmish/CoopSkirmish.log`; the game's loader log is
 `mods/modloader.log`.
 
@@ -62,6 +68,7 @@ Logs go to `mods/CoopSkirmish/CoopSkirmish.log`; the game's loader log is
 | Win/loss | Win when every AI unit is destroyed; loss when every human unit is destroyed | 05 |
 | Turn sync | The server's turn barrier waits for the connected player count instead of a fixed 2 | 01 |
 | Players 3-4 | Slots 3 and 4 play the two support teams, built as human teams in co-op, with their own spawns, order IDs and shared objective | 07, 08 |
+| Turn order | Read-only prediction of the round's activations from the turn director's rules | 09 |
 | Handshake | The mod version is mixed into the data hash the host checks on join | 07 |
 
 `tools/PatchCheck` applies every patch against the game's DLLs outside the game,

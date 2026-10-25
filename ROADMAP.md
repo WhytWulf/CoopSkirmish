@@ -1,15 +1,15 @@
 # Roadmap
 
-Wish list from play-testing on 2026-10-25, smallest first. None of it is started.
+Wish list from play-testing on 2026-10-25, smallest first.
 
-## 1. Clearer turn order
+## 1. Clearer turn order (done in 0.3.0, not yet play-tested)
 
 Make it obvious whose turn it is, who is next, and which mech is up.
 
 - A panel listing the coming activations in order: player name, mech, and
   whether it is a human or the AI.
 - Highlight the local player's next mech, and say when it's their turn.
-- Optional: a sound when your turn comes up.
+- Not done: a sound when your turn comes up.
 
 ## 2. Mission variety
 

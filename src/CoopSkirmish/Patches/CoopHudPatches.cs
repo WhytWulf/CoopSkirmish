@@ -42,4 +42,15 @@ namespace CoopSkirmish.Patches
             return false;
         }
     }
+
+    // Turn-order panel for every combat, attached to the HUD so it goes away with it.
+    [HarmonyPatch(typeof(CombatHUD), nameof(CombatHUD.Init), typeof(CombatGameState))]
+    internal static class CombatHUD_Init_Patch
+    {
+        public static void Postfix(CombatHUD __instance, CombatGameState Combat)
+        {
+            var panel = __instance.gameObject.GetComponent<TurnOrderPanel>() ?? __instance.gameObject.AddComponent<TurnOrderPanel>();
+            panel.Bind(Combat);
+        }
+    }
 }

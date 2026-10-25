@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using BattleTech;
 using CoopSkirmish;
 
@@ -44,8 +46,41 @@ internal static class LogicChecks
         Expect(CoopSlots.MaxSessions() == 4, "co-op admits 4");
         CoopSettings.Enabled = false;
 
+        CheckTurnOrder();
+
         Console.WriteLine(failures == 0 ? "logic checks passed" : $"{failures} logic checks failed");
         return failures;
+    }
+
+    // Phases count down from 4 to 1, as in the game (higher initiative acts first).
+    private static void CheckTurnOrder()
+    {
+        TurnTeam<string>[] Teams()
+        {
+            var p1 = new TurnTeam<string>(false);
+            p1.Units.Add(new KeyValuePair<int, string>(4, "A"));
+            p1.Units.Add(new KeyValuePair<int, string>(4, "B"));
+            var ai = new TurnTeam<string>(true);
+            ai.Units.Add(new KeyValuePair<int, string>(4, "X"));
+            ai.Units.Add(new KeyValuePair<int, string>(3, "Y"));
+            var p2 = new TurnTeam<string>(false);
+            p2.Units.Add(new KeyValuePair<int, string>(4, "C"));
+            return new[] { p1, ai, p2 };
+        }
+        string Order(List<TurnActivation<string>> list) =>
+            string.Join(" ", list.Select(a => $"{a.TeamIndex}@{a.Phase}{(a.MovesAll ? "*" : "")}/{a.Remaining}").ToArray());
+
+        string interleaved = Order(TurnOrder.Predict(Teams(), 2, 4, 1, -1, true, false, 20));
+        Expect(interleaved == "0@4/2 1@4/1 2@4/1 0@4/1 1@3/1", "interleaved round-robin: " + interleaved);
+
+        string choosing = Order(TurnOrder.Predict(Teams(), 0, 4, 1, -1, true, true, 20));
+        Expect(choosing == "1@4/1 2@4/1 0@4/1 1@3/1", "active team's pick is deducted: " + choosing);
+
+        string free = Order(TurnOrder.Predict(Teams(), 2, 4, 1, -1, false, false, 20));
+        Expect(free == "0@4*/2 1@4/1 2@4*/1 1@3/1", "free movement moves whole human lances: " + free);
+
+        Expect(TurnOrder.Predict(Teams(), 2, 4, 1, -1, true, false, 2).Count == 2, "prediction is capped");
+        Expect(TurnOrder.Predict(new TurnTeam<string>[0], 0, 4, 1, -1, true, false, 20).Count == 0, "no teams, no turns");
     }
 
     private static void Expect(bool condition, string what)
