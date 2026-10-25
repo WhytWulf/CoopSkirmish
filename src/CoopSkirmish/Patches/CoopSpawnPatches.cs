@@ -47,15 +47,15 @@ namespace CoopSkirmish.Patches
 
             if (CoopMatch.HasUnits(contract, TeamGuids.Player2))
             {
-                CloneBeside(__instance, p1, HumanP2CloneGuid, "c0000002", TeamGuids.Player2, "CoopPlayer2LanceSpawner");
+                CloneBeside(__instance, combat, p1, HumanP2CloneGuid, "c0000002", TeamGuids.Player2, "CoopPlayer2LanceSpawner");
             }
             if (CoopMatch.HasUnits(contract, TeamGuids.TargetsAlly))
             {
-                CloneBeside(__instance, p2, AiLance2CloneGuid, "c0000003", TeamGuids.TargetsAlly, "CoopAiLance2Spawner");
+                CloneBeside(__instance, combat, p2, AiLance2CloneGuid, "c0000003", TeamGuids.TargetsAlly, "CoopAiLance2Spawner");
             }
         }
 
-        private static void CloneBeside(EncounterLayerData layer, PlayerLanceSpawnerGameLogic source, string guid,
+        private static void CloneBeside(EncounterLayerData layer, CombatGameState combat, PlayerLanceSpawnerGameLogic source, string guid,
             string childGuidPrefix, string teamGuid, string name)
         {
             var copy = Object.Instantiate(source.gameObject, source.transform.parent);
@@ -74,14 +74,14 @@ namespace CoopSkirmish.Patches
                 }
             }
 
-            var offset = ChooseOffset(layer, source);
+            var offset = ChooseOffset(layer, combat, source);
             copy.transform.position += offset;
             Log.Info($"Co-op: spawner {name} for team {teamGuid} placed {offset} from {source.name}");
         }
 
         // Shift sideways by the spawner's width plus two hexes, falling back to the
-        // other side and then behind, keeping every spawn point on the map.
-        private static Vector3 ChooseOffset(EncounterLayerData layer, LanceSpawnerGameLogic source)
+        // other side and then behind, keeping every spawn point on passable map.
+        private static Vector3 ChooseOffset(EncounterLayerData layer, CombatGameState combat, LanceSpawnerGameLogic source)
         {
             var points = source.unitSpawnPointGameLogicList.Select(p => p.transform.position).ToArray();
             var right = source.transform.right;
@@ -94,7 +94,7 @@ namespace CoopSkirmish.Patches
             var candidates = new[] { right * side, -right * side, -forward * back, forward * back };
             foreach (var candidate in candidates)
             {
-                if (points.All(p => IsUsable(layer, p + candidate)))
+                if (points.All(p => IsUsable(layer, combat, p + candidate)))
                 {
                     return candidate;
                 }
@@ -103,10 +103,19 @@ namespace CoopSkirmish.Patches
             return candidates[0];
         }
 
-        private static bool IsUsable(EncounterLayerData layer, Vector3 position)
+        private static bool IsUsable(EncounterLayerData layer, CombatGameState combat, Vector3 position)
         {
-            return Mathf.Abs(position.x) < MapHalfExtent && Mathf.Abs(position.z) < MapHalfExtent
-                && layer.IsInEncounterBounds(position);
+            if (Mathf.Abs(position.x) >= MapHalfExtent || Mathf.Abs(position.z) >= MapHalfExtent
+                || !layer.IsInEncounterBounds(position))
+            {
+                return false;
+            }
+            var cell = combat.MapMetaData?.GetCellAt(position);
+            if (cell == null)
+            {
+                return true;
+            }
+            return !SplatMapInfo.IsImpassable(cell.terrainMask) && !SplatMapInfo.IsDeepWater(cell.terrainMask);
         }
     }
 }

@@ -61,7 +61,8 @@ which verifies that all target methods resolve.
 
 ## Known limitations (M1)
 
-- Spawn placement checks map bounds only, not impassable terrain.
+- Spawn placement checks map bounds, impassable terrain and deep water at each
+  spawn point, but not slopes or buildings.
 - The after-action report lists at most 4 AI mechs. In versus-style screens the
   ally can show up as the "opponent".
 - If the host disconnects, the match ends (vanilla behaviour); AI authority
