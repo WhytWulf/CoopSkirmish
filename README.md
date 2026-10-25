@@ -26,16 +26,21 @@ this repository contains no game code or assets.
 
 - Milestone 1 (1-2 humans co-op vs AI) is implemented but not yet play-tested.
 - Milestone 2 (3-4 humans co-op vs AI, and a mod-version handshake) is
-  implemented but not yet play-tested. Versus stays 2-player.
+  implemented. Versus stays 2-player.
+- 2026-10-25: a full two-player co-op skirmish was played through successfully.
+- Next ideas are in [ROADMAP.md](ROADMAP.md).
 
 ## Install and play
 
 1. `tools/install.sh` builds the mod and copies it to
    `Documents\My Games\BattleTech\mods\CoopSkirmish`.
 2. In game: Main Menu > Mods > enable mods > Save, then restart the game.
-3. Every player needs the same version of the mod. The host refuses anyone
+3. Every player also needs the community **BtMpFix** mod
+   (`mods\BtMpFix\BtMpFix.dll`). Some of HBS's online services are gone, and
+   multiplayer does not connect without it. This mod does not replace it.
+4. Every player needs the same version of the mod. The host refuses anyone
    else with the game's "File mismatch detected" message.
-4. Multiplayer > Skirmish > create a lobby. The host gets a **Co-op vs AI** panel:
+5. Multiplayer > Skirmish > create a lobby. The host gets a **Co-op vs AI** panel:
    - turn co-op on;
    - pick 1-2 AI lances, a difficulty (Green, Regular, Veteran or Elite) and the
      AI lance budget.
