@@ -1,3 +1,4 @@
+using System.Linq;
 using BattleTech;
 using BattleTech.UI;
 using Harmony;
@@ -48,7 +49,13 @@ namespace CoopSkirmish
 
         private void DrawWindow(int id)
         {
-            bool enabled = GUILayout.Toggle(CoopSettings.Enabled, " Allied humans vs AI");
+            var session = UnityGameInstance.BattleTechGame.NetworkGameInstance?.ActiveSession;
+            int humans = session == null ? 1 : session.RemotePlayers.Count + 1;
+
+            // Versus is two-player only, so co-op stays on while 3-4 players are here.
+            GUI.enabled = !(CoopSettings.Enabled && humans > CoopSlots.MaxVersusPlayers);
+            bool enabled = GUILayout.Toggle(CoopSettings.Enabled, $" Allied humans vs AI (up to {CoopSlots.MaxCoopPlayers} players)");
+            GUI.enabled = true;
             int lances = CoopSettings.AiLanceCount;
             var difficulty = CoopSettings.Difficulty;
             int budget = CoopSettings.BudgetCBills;
@@ -61,6 +68,16 @@ namespace CoopSkirmish
             GUILayout.Label("AI lance budget");
             budget = BudgetValues[GUILayout.Toolbar(System.Array.IndexOf(BudgetValues, budget), BudgetNames)];
             GUI.enabled = true;
+
+            if (session != null)
+            {
+                GUILayout.Label("Players");
+                foreach (var player in session.AllPlayers.OrderBy(p => p.PlayerSlot))
+                {
+                    string role = player.IsHost ? "host" : player.IsReady ? "ready" : "not ready";
+                    GUILayout.Label($"  {player.PlayerSlot}. {player.Handle} ({role})");
+                }
+            }
 
             if (enabled != CoopSettings.Enabled || lances != CoopSettings.AiLanceCount
                 || difficulty != CoopSettings.Difficulty || budget != CoopSettings.BudgetCBills)

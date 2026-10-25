@@ -75,7 +75,6 @@ namespace CoopSkirmish.Patches
     [HarmonyPatch(typeof(EncounterLayerData), "OnActorDestroyed")]
     internal static class EncounterLayerData_OnActorDestroyed_Patch
     {
-        private static readonly string[] HumanTeams = { TeamGuids.Player1, TeamGuids.Player2 };
 
         public static bool Prefix(EncounterLayerData __instance, MessageCenterMessage message)
         {
@@ -92,7 +91,7 @@ namespace CoopSkirmish.Patches
             }
 
             int humansAlive = 0;
-            foreach (string guid in HumanTeams)
+            foreach (string guid in HumanSlots.CoopHumanTeams)
             {
                 if (combat.TurnDirector.GetTurnActorByUniqueId(guid) is Team team)
                 {

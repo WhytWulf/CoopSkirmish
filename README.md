@@ -24,23 +24,24 @@ this repository contains no game code or assets.
 
 ## Status
 
-Milestone 1 (1-2 humans co-op vs AI) is implemented but not yet play-tested.
-Milestone 2 (3-4 humans) is not started.
+- Milestone 1 (1-2 humans co-op vs AI) is implemented but not yet play-tested.
+- Milestone 2 (3-4 humans co-op vs AI, and a mod-version handshake) is
+  implemented but not yet play-tested. Versus stays 2-player.
 
 ## Install and play
 
 1. `tools/install.sh` builds the mod and copies it to
    `Documents\My Games\BattleTech\mods\CoopSkirmish`.
 2. In game: Main Menu > Mods > enable mods > Save, then restart the game.
-3. Every player needs the mod. The game's join check does not compare mods, so
-   a player without it can still join and the match will desync.
+3. Every player needs the same version of the mod. The host refuses anyone
+   else with the game's "File mismatch detected" message.
 4. Multiplayer > Skirmish > create a lobby. The host gets a **Co-op vs AI** panel:
    - turn co-op on;
    - pick 1-2 AI lances, a difficulty (Green, Regular, Veteran or Elite) and the
      AI lance budget.
 
-   The host can start alone or wait for a second player. Guests see the
-   settings as a chat message.
+   The panel also lists who is in the lobby. The host can start alone or with
+   up to three other players. Guests see the settings as a chat message.
 
 Logs go to `mods/CoopSkirmish/CoopSkirmish.log`; the game's loader log is
 `mods/modloader.log`.
@@ -55,6 +56,8 @@ Logs go to `mods/CoopSkirmish/CoopSkirmish.log`; the game's loader log is
 | Spawns | The AI takes Player 2's start; a human Player 2 gets a copy of Player 1's spawner next to it | 05 |
 | Win/loss | Win when every AI unit is destroyed; loss when every human unit is destroyed | 05 |
 | Turn sync | The server's turn barrier waits for the connected player count instead of a fixed 2 | 01 |
+| Players 3-4 | Slots 3 and 4 play the two support teams, built as human teams in co-op, with their own spawns, order IDs and shared objective | 07, 08 |
+| Handshake | The mod version is mixed into the data hash the host checks on join | 07 |
 
 `tools/PatchCheck` applies every patch against the game's DLLs outside the game,
 which verifies that all target methods resolve.
@@ -65,5 +68,15 @@ which verifies that all target methods resolve.
   spawn point, but not slopes or buildings.
 - The after-action report lists at most 4 AI mechs. In versus-style screens the
   ally can show up as the "opponent".
-- If the host disconnects, the match ends (vanilla behaviour); AI authority
-  does not migrate.
+- If any player disconnects, the match ends for everyone (vanilla behaviour);
+  AI authority does not migrate.
+
+## Known limitations (M2)
+
+- Turn order is player 1, 3, 2, 4, then the AI. That's the game's team order.
+- Players 3 and 4 wear the same colours as players 1 and 2.
+- The host's Block button bans and kicks every guest, not just one.
+- If a player leaves while the match is loading, the others can be left
+  waiting at the briefing.
+- The lobby's own header still shows only one guest; the co-op panel lists
+  everyone.

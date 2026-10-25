@@ -26,7 +26,7 @@ namespace CoopSkirmish.Patches
         // HBS's debug AI stand-ins for human slots keep their vanilla setting.
         private static bool IsHumanStandIn(AITeam team)
         {
-            return HumanSlots.IsHumanTeam(team.GUID);
+            return HumanSlots.IsVanillaPlayerTeam(team.GUID);
         }
     }
 

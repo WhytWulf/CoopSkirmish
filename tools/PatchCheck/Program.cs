@@ -27,7 +27,14 @@ internal static class Program
             Console.WriteLine($"patched {method.DeclaringType.FullName}.{method.Name}");
         }
         Console.WriteLine($"{patched.Count} methods patched");
-        Console.WriteLine(File.ReadAllText(Path.Combine(dir, "CoopSkirmish.log")));
-        return 0;
+        int failures = LogicChecks.Run();
+        string log = File.ReadAllText(Path.Combine(dir, "CoopSkirmish.log"));
+        Console.WriteLine(log);
+        if (log.Contains("[ERROR]"))
+        {
+            failures++;
+        }
+        Console.WriteLine(failures == 0 ? "PASS" : $"FAIL ({failures})");
+        return failures == 0 ? 0 : 1;
     }
 }

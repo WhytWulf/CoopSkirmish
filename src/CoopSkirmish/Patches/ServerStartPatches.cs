@@ -20,14 +20,24 @@ namespace CoopSkirmish.Patches
         /// <summary>The lobby's lance budget, read from the server's copy of the settings.</summary>
         public static int LobbyBudgetCBills { get; private set; }
 
-        public static void Prefix(BattleTechServerInstance __instance)
+        /// <summary>The server whose CheckForGameStart is running.</summary>
+        public static BattleTechServerInstance Server { get; private set; }
+
+        public static bool Prefix(BattleTechServerInstance __instance)
         {
+            // Versus is two-player only; wait until co-op is back on or players leave.
+            if (!CoopSettings.Enabled && ServerSessions.PlayerCount > CoopSlots.MaxVersusPlayers)
+            {
+                return false;
+            }
+            Server = __instance;
             Armed = CoopSettings.Enabled;
             if (Armed)
             {
                 var settings = __instance.SessionState?.LobbySettings;
                 LobbyBudgetCBills = settings?.MaxLanceSize?.MaxCBills ?? 0;
             }
+            return true;
         }
 
         public static void Postfix() => Armed = false;
@@ -75,6 +85,7 @@ namespace CoopSkirmish.Patches
             BattleTechServerInstance_CheckForGameStart_Patch.Armed = false;
             try
             {
+                AssignPlayerLancesBySlot(__instance);
                 var game = UnityGameInstance.BattleTechGame;
                 int budget = CoopSettings.BudgetCBills;
                 if (budget <= 0)
@@ -92,6 +103,28 @@ namespace CoopSkirmish.Patches
             catch (System.Exception ex)
             {
                 Log.Error(ex);
+            }
+        }
+
+        // Vanilla files every lance other than slot 1's under Player 2. Rebuild the
+        // human lances so slots 3 and 4 get their own teams (spec/07 section 3.3).
+        private static void AssignPlayerLancesBySlot(Contract contract)
+        {
+            var sessions = ServerSessions.PlayerSessions(BattleTechServerInstance_CheckForGameStart_Patch.Server);
+            if (sessions == null)
+            {
+                Log.Error("Could not read the lobby sessions; keeping vanilla lance teams");
+                return;
+            }
+            contract.Lances.Clear("");
+            foreach (var session in sessions)
+            {
+                string team = CoopSlots.TeamForSlot(session.PlayerInfo.PlayerSlot);
+                foreach (var unit in session.PlayerLance)
+                {
+                    contract.Lances.AddUnit(new SpawnableUnit(team, unit));
+                }
+                Log.Info($"Slot {session.PlayerInfo.PlayerSlot} ({session.PlayerInfo.Handle}): {session.PlayerLance.Count} units on team {team}");
             }
         }
     }

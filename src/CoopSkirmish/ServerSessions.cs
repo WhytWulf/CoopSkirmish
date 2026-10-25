@@ -14,24 +14,27 @@ namespace CoopSkirmish
         {
             get
             {
-                try
-                {
-                    if (UnityGameInstance.BattleTechGame?.NetworkGameInstance?.GameServer is BattleTechServerInstance server)
-                    {
-                        var sessions = Traverse.Create(server).Field("_sessionManager")
-                            .Method("GetSessionsOfType", new[] { typeof(NetworkSessionType) }, new object[] { NetworkSessionType.Player })
-                            .GetValue<NetworkSession[]>();
-                        if (sessions != null && sessions.Length > 0)
-                        {
-                            return sessions.Length;
-                        }
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex);
-                }
-                return 2;
+                var sessions = PlayerSessions(UnityGameInstance.BattleTechGame?.NetworkGameInstance?.GameServer as BattleTechServerInstance);
+                return sessions != null && sessions.Length > 0 ? sessions.Length : 2;
+            }
+        }
+
+        public static NetworkSession[] PlayerSessions(BattleTechServerInstance server)
+        {
+            if (server == null)
+            {
+                return null;
+            }
+            try
+            {
+                return Traverse.Create(server).Field("_sessionManager")
+                    .Method("GetSessionsOfType", new[] { typeof(NetworkSessionType) }, new object[] { NetworkSessionType.Player })
+                    .GetValue<NetworkSession[]>();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex);
+                return null;
             }
         }
     }

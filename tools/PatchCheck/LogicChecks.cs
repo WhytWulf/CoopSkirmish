@@ -1,0 +1,59 @@
+using System;
+using BattleTech;
+using CoopSkirmish;
+
+// Checks of the mod's pure logic that need no running game.
+internal static class LogicChecks
+{
+    private static int failures;
+
+    public static int Run()
+    {
+        var table = CoopHostility.Build();
+        // Indices: 0 World, 1 P1, 2 P1Support, 3 P2, 4 P2Support, 5 Employer,
+        // 6 Target, 7 TargetsAlly, 8 NeutralToAll, 9 HostileToAll, 10 EmployersAlly.
+        int[] humans = { 1, 2, 3, 4 };
+        foreach (int a in humans)
+        {
+            foreach (int b in humans)
+            {
+                Expect(table[a, b] == Hostility.FRIENDLY, $"humans {a},{b} friendly");
+            }
+            Expect(table[a, 6] == Hostility.ENEMY && table[6, a] == Hostility.ENEMY, $"human {a} vs Target enemy");
+            Expect(table[a, 7] == Hostility.ENEMY, $"human {a} vs TargetsAlly enemy");
+            Expect(table[a, 10] == Hostility.FRIENDLY, $"human {a} vs EmployersAlly friendly");
+            Expect(table[a, 8] == Hostility.NEUTRAL, $"human {a} vs NeutralToAll neutral");
+            Expect(table[a, 9] == Hostility.ENEMY, $"human {a} vs HostileToAll enemy");
+        }
+        Expect(table[6, 7] == Hostility.FRIENDLY, "AI lances friendly");
+        Expect(table[0, 9] == Hostility.FRIENDLY && table[9, 9] == Hostility.FRIENDLY, "World and HostileToAll friendly");
+        Expect(table.GetLength(0) == 11 && table.GetLength(1) == 11, "table is 11x11");
+
+        Expect(CoopSlots.TeamForSlot(1) == TeamGuids.Player1, "slot 1 -> P1");
+        Expect(CoopSlots.TeamForSlot(2) == TeamGuids.Player2, "slot 2 -> P2");
+        Expect(CoopSlots.TeamForSlot(3) == TeamGuids.Player1Support, "slot 3 -> P1Support");
+        Expect(CoopSlots.TeamForSlot(4) == TeamGuids.Player2Support, "slot 4 -> P2Support");
+        Expect(CoopSlots.TeamForSlot(0) == string.Empty, "slot 0 -> none");
+
+        Expect(ModInfo.WithToken("abc") == "abc" + ModInfo.HashToken, "hash token appended");
+        Expect(ModInfo.WithToken(ModInfo.WithToken("abc")) == "abc" + ModInfo.HashToken, "hash token idempotent");
+
+        CoopSettings.Enabled = false;
+        Expect(CoopSlots.MaxSessions() == 2, "versus admits 2");
+        CoopSettings.Enabled = true;
+        Expect(CoopSlots.MaxSessions() == 4, "co-op admits 4");
+        CoopSettings.Enabled = false;
+
+        Console.WriteLine(failures == 0 ? "logic checks passed" : $"{failures} logic checks failed");
+        return failures;
+    }
+
+    private static void Expect(bool condition, string what)
+    {
+        if (!condition)
+        {
+            failures++;
+            Console.WriteLine("FAILED: " + what);
+        }
+    }
+}

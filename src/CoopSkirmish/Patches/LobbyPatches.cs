@@ -1,3 +1,4 @@
+using System.Linq;
 using BattleTech;
 using BattleTech.Network.Models;
 using BattleTech.UI;
@@ -46,17 +47,20 @@ namespace CoopSkirmish.Patches
         }
     }
 
-    // The lobby waits for the guest to be ready before showing the countdown; a
-    // solo co-op host has no guest (spec/06 section 2).
+    // The lobby's "guest is ready" check reads only the first guest. Make it mean
+    // "every guest is ready" (identical with one guest), and true for a solo co-op
+    // host who has no guest (spec/06 section 2, spec/07 section 4.3).
     [HarmonyPatch(typeof(NetworkGameSession), nameof(NetworkGameSession.IsGuestReady))]
     internal static class NetworkGameSession_IsGuestReady_Patch
     {
-        public static void Postfix(ref bool __result)
+        public static void Postfix(NetworkGameSession __instance, int? index, ref bool __result)
         {
-            if (!__result && SoloCoop.Active)
+            if (index.HasValue && index.Value != 0)
             {
-                __result = true;
+                return;
             }
+            var guests = __instance.AllPlayers.Where(p => !p.IsHost).ToArray();
+            __result = guests.Length > 0 ? guests.All(p => p.IsReady) : SoloCoop.Active;
         }
     }
 
