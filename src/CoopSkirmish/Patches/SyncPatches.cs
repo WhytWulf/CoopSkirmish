@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Reflection;
 using BattleTech;
 using BattleTech.Network.Server;
@@ -20,6 +21,48 @@ namespace CoopSkirmish.Patches
         public static void Prefix(ref int expectedCount)
         {
             expectedCount = ServerSessions.PlayerCount;
+        }
+    }
+
+    // The vanilla barrier only checks entries that existed before a report arrived, so the
+    // first report of a type never releases its own new entry. With one player that is
+    // the only report, and the first turn never starts (spec/11 section 3.6). After each
+    // report, release one entry that has heard from every connected player.
+    [HarmonyPatch(typeof(PendingSynchronizedMessages), "AddPendingSynchronizedMessage")]
+    internal static class PendingSynchronizedMessages_Add_Patch
+    {
+        public static void Postfix(PendingSynchronizedMessages __instance, object message)
+        {
+            try
+            {
+                var type = Member(message, "MessageCenterMessageType");
+                var pending = Traverse.Create(__instance).Field("_pendingSynchronizedMessageDictionary").GetValue() as IDictionary;
+                if (type == null || pending == null || !pending.Contains(type) || !(pending[type] is IList entries))
+                {
+                    return;
+                }
+                int players = ServerSessions.PlayerCount;
+                foreach (var entry in entries)
+                {
+                    if (Member(entry, "ReportedClients") is ICollection reported && reported.Count >= players)
+                    {
+                        entries.Remove(entry);
+                        Traverse.Create(__instance).Method("Relay", new[] { typeof(MessageCenterMessageType) }, new[] { type }).GetValue();
+                        return;
+                    }
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Log.Error(ex);
+            }
+        }
+
+        private static object Member(object target, string name)
+        {
+            var traverse = Traverse.Create(target);
+            var field = traverse.Field(name);
+            return field.FieldExists() ? field.GetValue() : traverse.Property(name).GetValue();
         }
     }
 

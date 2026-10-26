@@ -33,6 +33,7 @@ this repository contains no game code or assets.
 - 0.5.0 adds a persistent company (roadmap item 3, stages A and B). Not yet play-tested.
 - 0.6.0 completes the company (stage C): salvage, spare parts, refits, a store,
   and buying and selling mechs. Not yet play-tested.
+- 0.6.1 fixes a host playing alone getting stuck on the first turn.
 - Next ideas are in [ROADMAP.md](ROADMAP.md).
 
 ## Install and play

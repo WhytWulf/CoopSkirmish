@@ -191,23 +191,64 @@ Consequences [I]:
 
 - Fixed dialogue GUIDs: `DialogueGameLogic.missionStartDialogueGuid` `73df8d9c-a274-48fd-98c9-2bd0d7860e83`, `missionSuccessDialogueGuid` `4011a4c3-cba2-4d22-b2b3-3b19a3297ab9`, `missionFailedDialogueGuid` `d3d33d95-9ed7-4686-b9eb-954ebe51cc02`. Speakers in the shipped campaign contracts: `castDef_DariusDefault` (most lines), `castDef_SumireDefault`, `castDef_YangDefault`, `castDef_FarahDefault`, `castDef_KuritaDefault`, `castDef_Computer`, `castDef_Contract_*`, and the `castDef_TeamLeader_*` placeholders, which resolve through the team's faction (or to `castDef_None` with no faction).
 - `CombatHUD.OnTriggerDialog`: an unknown GUID logs and publishes `DialogComplete` at once (which is why skirmish layers work). A known dialogue publishes `DialogueStartMessage`, then either a parallel `AsyncDialogSequence` (side panel, async triggers) or a **blocking `InterruptDialogQueueSequence`** pushed onto `StackManager`. That runs `InterruptDialogSequence`s, which wait for the player to click through (`DialogueContinueMessage`).
-- `TurnDirector` waits for camera intro + player dropship + **mission-start dialogue complete** (`OnDialogueComplete` for `missionStartDialogueGuid`) before `StartFirstRound`. Each client gates locally. The MP turn barrier (spec 01/07) should absorb the different click-through times [I].
+- `TurnDirector` waits for camera intro + player dropship + **mission-start dialogue complete** (`OnDialogueComplete` for `missionStartDialogueGuid`) before `StartFirstRound`. Each client gates locally. The MP turn barrier (spec 01/07) absorbs the different completion times [I]. With the dialogue forced async the gate still opens; see §3.6.
 - Mid-mission interrupt dialogues (reinforcement warnings, `DialogResult` from triggers) are pushed on **each client's** stack and wait for **that** player. While open, that client's stack is blocked. The networked AI and human orders still arrive [?: whether queued orders run behind the dialog sequence or desync]. Mitigation: in co-op, convert interrupt dialogues to async (`TriggerDialog.Async = true`), or auto-advance them [I].
-- Encounter logic that waits on `DialogComplete` (`DialogueStatusConditional`, `DialogueMatchesConditional`) advances at a **different moment on each client**. If such a trigger spawns lances or activates chunks, ordering relative to network commands can differ, which is a desync risk [I]. Converting all dialogue to async also removes this, because `AsyncDialogSequence` completes without input [? verify].
+- Encounter logic that waits on `DialogComplete` (`DialogueStatusConditional`, `DialogueMatchesConditional`) advances at a **different moment on each client**. If such a trigger spawns lances or activates chunks, ordering relative to network commands can differ, which is a desync risk [I]. Converting all dialogue to async removes the wait for input, because `AsyncDialogSequence` completes without input [O code, runtime-confirmed 2026-10-26, §3.6]. Its completion moment is still per client (timers, VO length), so this desync risk shrinks but does not go away [I].
 - Dialogue camera moves (`cameraFocusGuid`, distance/height) and `revealRadius` are presentation on each client [I].
 
-### 3.6 Camera intro and dropship [O]
+### 3.6 Start-of-mission stall with async dialogue (bug 2026-10-26)
+
+Report: solo co-op host (slot 1, AI on the same machine) on DestroyBase_StopTheSignal. After the drop the HUD shows "YOUR TURN" with a spinner. Nobody acts and there are no exceptions. The turn-order panel shows "Round 1 · Phase 5 · free movement" and no NOW row. The last Unity log lines are `CombatHud.OnTriggerDialog`, then `Dropoff`.
+
+**What gates the first activation [O, `TurnDirector`].**
+- `OnEncounterBegin` sets `ActiveTurnActorIndex = NumTurnActors - 1` and calls `CheckCameraIntroAndDropshipComplete`.
+- That method needs both `hasCameraIntroCompleted` (`OnEncounterIntroComplete`) and `hasDropshipAnimationCompleted` (`OnDropshipAnimationComplete`, whitelisted player spawner only). Then it calls `ShowMissionStartDialogue`, which publishes `TriggerDialog(missionStartDialogueGuid, async: false)`.
+- `OnDialogueComplete` for that GUID sets `hasMissionStartDialogCompleted`, then `CheckGameBegin` → `StartFirstRound`. **`GameHasBegun = true` is set only there.**
+- `BeginNewRound(1)` sets `needsToFinishBeginRound`. `Update` waits 6 frames plus `CanAdvanceTurns()`: encounter-layer message queue empty and `CanCheckObjective()`. Then `FinishBeginRound` runs, then the `OnRoundBegin` sequences, then `BeginNewPhase(FirstPhase)`.
+- Each `BeginNewPhase` / `EndCurrentPhase` uses `CheckAndFixStack`: if the **main** `SequenceStack` is not empty, it chains onto the bottom sequence's `CompletedCallback`. Parallel sequences are ignored.
+- Constants: `PhaseSpecial` 1 to `PhaseAssault` 5, so `FirstPhase` 1, `LastPhase` = `NonInterleavedPhase` 5, increment +1. In free movement every unit's `BaseInitiative` is `NonInterleavedPhase`. Phases 1-4 therefore have no available units: each goes `IncrementActiveTurnActor` → `EndCurrentPhase` → next phase.
+- **Phase 5 is the first phase where `IncrementActiveTurnActor` finds a team.** It sets `ActiveTurnActorIndex` and calls `SendTurnActorActivateMessage`, which in MP publishes `NetSynchronizeMessageRequest` and waits. `Team.IsActive` becomes true only in `TurnActorProcessActivation`, inside `_SendTurnActorActivateMessage` after the barrier releases.
+- Matching state: "GameHasBegun, round 1, phase 5, `ActiveTurnActor` is a Team but `!IsActive`" = **waiting on the first turn barrier** [O].
+- HUD [O]: `CombatHUDPhaseTrack.OnNetSnchronizeMessageRequest` enables `waitingForOtherPlayerTurnIndicator` and `enemyThinkingIndicator` (the spinner). Only `OnTurnActorActivate` clears them. The "YOUR TURN" text is the phase track's `yourTurnText` from setup or the default, not a real activation [I].
+- The log order fits the dialogue path [I]: `DropshipGameLogic.DropoffUnits` (animation event) enqueues `DropshipAnimationCompleteMessage` first. That opens the gate, and `OnTriggerDialog` logs the start dialogue. `AnimationComplete` then logs `Debug.Log(currentAnimationState)` = "Dropoff".
+
+**AsyncDialogSequence [O].**
+- `CombatHUD.OnTriggerDialog` with `Async` pushes it with `AddParallelSequenceToStackMessage`, so it never blocks the main stack or `CheckAndFixStack`.
+- `OnAdded` → `PublishDialogMessages`. Each line is shown on `CombatHUDDialogSideStack` with a `CombatHUDDialogItem` timer (`GetDialogueTime()`, or 30 s capped by the VO callback). `AfterDialogHide` → `PlayNextMessage` → `Finished` [I: the item's timer is not decompiled].
+- `OnComplete` and `OnCanceled` both publish `DialogComplete(dialogueGuid)`. `StackManager.AddParallelSequence` cancels a running async dialogue when a new one arrives, and an added `InterruptSequence` cancels cancelable ones. Both still publish `DialogComplete`, just earlier.
+- No input and no SimGame component is needed. `InterruptDialogQueueSequence` / `InterruptDialogSequence` need the `SGDialogWidget` click (`AfterDialogHide`) and block the main stack.
+- **Forcing Async does not break the start gate.** `GameHasBegun == true` proves `DialogComplete` arrived [O, runtime].
+
+**Causes, ranked.**
+1. **Solo-host barrier never releases [O code, ~certain].** `PendingSynchronizedMessages.AddPendingSynchronizedMessage` evaluates `AllClientsReported(n)` only inside the loop over **existing** entries. The first report of a type creates a new entry and returns without checking. With `ServerSessions.PlayerCount == 1`, the M1 prefix (`expectedCount = 1`) is never consulted for that entry. The next report finds the entry already holds the host token and opens another one. So a solo host stalls on the very first `SynchronizedTurnDirectorTurnActorActivateMessage` in **any** mission, skirmish included. Two-player games work because the second reporter hits the loop. Spec 01 §2 "[I] solo never completes" was right; the M1 patch did not fix it. This is unrelated to dialogue.
+2. Main stack held by a never-completing sequence at `BeginNewPhase(5)` (for example a `DropshipAnimationSequence` whose `AnimationComplete` never fires) [I, unlikely]. A stuck sequence would have stopped phase 1 already, and the spinner points to a pending barrier.
+3. Ruled out by the panel: an AI team (turrets, Ambushers, unknown contacts) stuck thinking would be `IsActive` and show a NOW row. The dialogue gate is ruled out by `GameHasBegun`.
+
+**Fix (server only, host) [I].**
+- Postfix `PendingSynchronizedMessages.AddPendingSynchronizedMessage(NetSynchronizeMessageRequestNetworkMessage message)` (private).
+- Take `_pendingSynchronizedMessageDictionary[message.MessageCenterMessageType]`. Find the first `PendingSynchronizedMessage` whose `ReportedClients.Count >= ServerSessions.PlayerCount`, remove it from the list, and call private `Relay(MessageCenterMessageType)`. Release at most one entry per call.
+- Use `>=` so a dropped session cannot strand an entry. The same helper can be called after `RemoveSession(NetworkSession)` to cover the spec 08 §5 disconnect caveat.
+- Keep the `AllClientsReported` prefix.
+- Lockstep is unchanged: `Relay` sends the release to every session, and each client dequeues its own oldest queued message of that type (spec 01 §2). Clients need no change. A solo host sees one loopback round trip per activation.
+- Dialogue: keep `CombatHUD_OnTriggerDialog_Patch` as is. Do not publish `DialogComplete` ourselves (it would double-fire) and do not skip the start dialogue.
+
+**Runtime tests [?].**
+- HBS log: "waiting for synchronized turn actor activate message" with no following `[HandleSynchronizedTurnDirectorTurnActorActivateMessage]`. After 180 s, "PendingSynchronizedMessages ... has gone stale".
+- Solo plain skirmish should stall the same way before the fix.
+- After the fix, check solo and 2-player campaign starts, and that the async start dialogue still plays out on both clients.
+
+### 3.7 Camera intro and dropship [O]
 
 The layer's intro publishes `OnEncounterIntroComplete`. The player lance's Leopard drop (`SpawnUnitMethodType.ViaLeopardDropship`) publishes `DropshipAnimationComplete`. Only a dropship whose spawner GUID is in `HACK_PlayerLanceGuidList` sets `hasDropshipAnimationCompleted`. Cloned spawners copy P1's spawn method, so each human gets a drop near P1. Their completion is ignored unless the clone GUID is whitelisted, which is harmless because P1's drop completes the gate [I].
 
-### 3.7 Mission end, AAR and salvage [O]
+### 3.8 Mission end, AAR and salvage [O]
 
 - `Contract.CompleteContract` fills unit results, then returns early when `!SimGameContract`. There is no salvage, reward, reputation or `SimGameEventResult` resolution (so `OnSuccessResults` and `OnContractSuccessResults` are dead data).
 - `MissionResults.Init` / `InitWidgets` take the non-sim branch (`AAR_SkirmishResult_Screen.InitializeSkirmishData`, at most 4 + 4 unit widgets; see spec 05). `Briefing.SetContractInfo` hides the contract panel when `Sim == null`.
 - `CombatHUDMissionEnd` reads `Simulation` guarded [O].
 - `CombatGameState`: story-mission start save only with a SimGame [O].
 
-### 3.8 Teams and hostility [O, spec 02/05/08]
+### 3.9 Teams and hostility [O, spec 02/05/08]
 
 All six non-player teams already exist in MP (`AITeam`s), and the host is the only thinker (spec 03). The campaign layer's `encounterPlayStyle` is `SinglePlayer`. `CombatGameState` builds `HostilityMatrix` from `contract.Override.encounterPlayStyle` when an override exists, so a campaign override selects the **SinglePlayer** table. The mod's co-op table postfix must still apply after that constructor (H1 in spec 05) [O]. Employer and EmployersAlly are friendly to the human bloc in the co-op table, NeutralToAll is neutral, and HostileToAll is hostile to all (ThreeWayBattle's third party).
 
