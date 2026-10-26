@@ -44,7 +44,7 @@ namespace CoopSkirmish
             {
                 GUILayout.Label(line, wrap);
             }
-            GUILayout.Label("Repairs, healing and training are in the Company window in the lobby.", wrap);
+            GUILayout.Label("Salvage picks, repairs, refits, training and the store are in the Company window in the lobby.", wrap);
             if (GUILayout.Button("Close"))
             {
                 lines = null;

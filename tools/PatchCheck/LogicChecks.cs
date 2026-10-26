@@ -49,6 +49,7 @@ internal static class LogicChecks
         CheckTurnOrder();
         CheckCampaignStart();
         CheckEconomy();
+        CheckStageC();
         CheckGameDefs();
 
         Console.WriteLine(failures == 0 ? "logic checks passed" : $"{failures} logic checks failed");
@@ -138,6 +139,55 @@ internal static class LogicChecks
         string json = Newtonsoft.Json.JsonConvert.SerializeObject(new Company { Name = "X", Lance = { new LanceSlot { MechUid = "m", PilotUid = "p" } } });
         var back = Newtonsoft.Json.JsonConvert.DeserializeObject<Company>(json);
         Expect(back.Lance.Count == 1 && back.Lance[0].MechUid == "m" && back.Lance[0].PilotUid == "p", "company JSON round-trips");
+    }
+
+    // Salvage counts, prices, the store generator and the salvage draw (spec/12 sections 4.5, 5.1, 9.2-9.3).
+    private static void CheckStageC()
+    {
+        Expect(CompanyEconomy.SalvageCount(-1, MissionResult.Victory, 0) == 5, "skirmish victory: 8 x 0.25 + 3");
+        Expect(CompanyEconomy.SalvageCount(20, MissionResult.Retreat, 1) == 2, "retreat with one loss: 8 x 0.3");
+        Expect(CompanyEconomy.SalvageCount(20, MissionResult.Defeat, 1) == 0, "defeat with a loss: nothing");
+        Expect(CompanyEconomy.SalvageCount(0, MissionResult.Victory, 0) == 0, "no salvage rights");
+        Expect(CompanyEconomy.PrioritySalvage(5) == 1 && CompanyEconomy.PrioritySalvage(40) == 8, "priority picks, at most 8");
+        Expect(CompanyEconomy.SellPrice(100000, false) == 10240 && CompanyEconomy.SellPrice(100000, true) == 8000, "sell prices");
+        Expect(CompanyEconomy.MechPartPrice(12980000) == 4326667, "mech part is a third of the mech");
+
+        var weapons = Collection("w", ("w1", ShopItemType.Weapon, 2, 1), ("w2", ShopItemType.Weapon, 1, 1));
+        var root = Collection("root", ("w", ShopItemType.Reference, 3, 1), ("ammo", ShopItemType.AmmunitionBox, 0, 1),
+            ("ammo", ShopItemType.AmmunitionBox, 4, 1), ("mech", ShopItemType.Mech, 1, 1), ("bad", ShopItemType.Weapon, 1, 1));
+        var found = new Dictionary<string, ItemCollectionDef> { { "w", weapons }, { "root", root } };
+        var stock = new List<StoreItem>();
+        CompanyShop.Generate(root, 0, new Random(1), id => found.TryGetValue(id, out var c) ? c : null,
+            (kind, type, id) => id != "bad", stock, 0);
+        Expect(stock.Single(i => i.Id == "ammo").Stock == -1, "unlimited wins when duplicates merge");
+        Expect(stock.Single(i => i.Id == "mech").Kind == StoreItemKind.Mech, "mech rows become mechs");
+        Expect(stock.All(i => i.Id != "bad"), "unavailable ids are skipped");
+        Expect(stock.Where(i => i.Kind == StoreItemKind.Component && i.Type == ComponentType.Weapon).Sum(i => i.Stock) >= 3, "reference draws 3 weapon rows");
+
+        var company = new Company { Name = "Salvage", Seed = 3 };
+        var pool = new List<SalvageItem>
+        {
+            new SalvageItem { Id = "a", Type = ComponentType.Weapon, Name = "A", Count = 3, Weight = 6 },
+            new SalvageItem { Id = "b", Type = ComponentType.HeatSink, Name = "B", Count = 4, Weight = 3 }
+        };
+        company.PendingSalvage = new SalvageOffer { Mission = "m", Total = 4, Priority = 1, Pool = pool };
+        Expect(CompanySalvage.Pick(company.PendingSalvage, pool[1], 1), "pick one");
+        Expect(!CompanySalvage.Pick(company.PendingSalvage, pool[0], 1), "only the priority count");
+        CompanySalvage.Finalize(company);
+        int a = CompanyInventory.Undamaged(company, "a"), b = CompanyInventory.Undamaged(company, "b");
+        Expect(a + b == 4 && b >= 1 && company.PendingSalvage == null, "salvage awards the total, picks included");
+        Expect(CompanyInventory.Take(company, "b", false) && CompanyInventory.Undamaged(company, "b") == b - 1, "take a spare");
+        Expect(!CompanyInventory.Take(company, "b", true), "no damaged spare");
+    }
+
+    private static ItemCollectionDef Collection(string id, params (string id, ShopItemType type, int count, int weight)[] rows)
+    {
+        var def = new ItemCollectionDef();
+        foreach (var row in rows)
+        {
+            def.Entries.Add(new ItemCollectionDef.Entry { ID = row.id, Type = row.type, Count = row.count, Weight = row.weight });
+        }
+        return def;
     }
 
     // The game's own def objects, without a DataManager: what the company file relies on.

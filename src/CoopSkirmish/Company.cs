@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using BattleTech;
 using Newtonsoft.Json;
 
 namespace CoopSkirmish
@@ -25,7 +26,7 @@ namespace CoopSkirmish
     /// </summary>
     internal sealed class Company
     {
-        public int Version { get; set; } = 1;
+        public int Version { get; set; } = 2;
 
         public string Name { get; set; }
 
@@ -58,6 +59,17 @@ namespace CoopSkirmish
         public List<MissionRecord> History { get; set; } = new List<MissionRecord>();
 
         public List<string> Ledger { get; set; } = new List<string>();
+
+        /// <summary>Spare parts, by component id and condition.</summary>
+        public List<InventoryItem> Inventory { get; set; } = new List<InventoryItem>();
+
+        /// <summary>Mech parts by mechdef id; enough of one assemble into a mech.</summary>
+        public Dictionary<string, int> MechParts { get; set; } = new Dictionary<string, int>();
+
+        public StoreStock Store { get; set; }
+
+        /// <summary>Salvage from the last mission, until the player has picked from it.</summary>
+        public SalvageOffer PendingSalvage { get; set; }
 
         public CompanyMech Mech(string uid) => Mechs.FirstOrDefault(m => m.Uid == uid);
 
@@ -120,6 +132,76 @@ namespace CoopSkirmish
 
         /// <summary>The mech's MechDef JSON once the work is done, worked out when the order was placed.</summary>
         public string Result { get; set; }
+    }
+
+    internal sealed class InventoryItem
+    {
+        public string Id { get; set; }
+
+        public ComponentType Type { get; set; }
+
+        public int Undamaged { get; set; }
+
+        public int Damaged { get; set; }
+    }
+
+    internal enum StoreItemKind
+    {
+        Component,
+        Mech,
+        MechPart
+    }
+
+    internal sealed class StoreStock
+    {
+        public int RefreshedOnDay { get; set; }
+
+        /// <summary>The industry store that joins the local one this time round.</summary>
+        public string Industry { get; set; }
+
+        public List<StoreItem> Items { get; set; } = new List<StoreItem>();
+    }
+
+    internal sealed class StoreItem
+    {
+        public string Id { get; set; }
+
+        public StoreItemKind Kind { get; set; }
+
+        public ComponentType Type { get; set; }
+
+        /// <summary>Units left; -1 is unlimited.</summary>
+        public int Stock { get; set; }
+    }
+
+    internal sealed class SalvageOffer
+    {
+        public string Mission { get; set; }
+
+        /// <summary>How many units the company gets in all, the priority picks included.</summary>
+        public int Total { get; set; }
+
+        public int Priority { get; set; }
+
+        public List<SalvageItem> Pool { get; set; } = new List<SalvageItem>();
+    }
+
+    internal sealed class SalvageItem
+    {
+        public string Id { get; set; }
+
+        public StoreItemKind Kind { get; set; }
+
+        public ComponentType Type { get; set; }
+
+        public string Name { get; set; }
+
+        public int Count { get; set; }
+
+        public int Weight { get; set; }
+
+        /// <summary>Units the player has chosen as priority picks.</summary>
+        public int Picked { get; set; }
     }
 
     internal sealed class LanceSlot

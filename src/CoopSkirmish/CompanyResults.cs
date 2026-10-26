@@ -61,6 +61,18 @@ namespace CoopSkirmish
             {
                 Log.Error($"No result for company mech {slot.MechUid}; it keeps its state from before the match");
             }
+            try
+            {
+                int lost = (contract.PlayerUnitResults ?? new List<UnitResult>()).Count(u => u.mech != null && u.mech.IsDestroyed);
+                int potential = contract.Override?.salvagePotential ?? -1;
+                int total = CompanyEconomy.SalvageCount(potential, result, lost);
+                var pool = CompanySalvage.BuildPool(UnityGameInstance.BattleTechGame.Combat);
+                report.AddRange(CompanySalvage.Offer(company, mission, pool, total));
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex);
+            }
             record.Notes.AddRange(report.Skip(1));
             company.History.Add(record);
             company.Note($"{mission}: {result}, {pay:N0} C-bills");

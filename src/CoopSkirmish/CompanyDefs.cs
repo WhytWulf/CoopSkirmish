@@ -228,10 +228,13 @@ namespace CoopSkirmish
             public long CBills;
             public readonly List<string> Lines = new List<string>();
             public string RepairedJson;
+
+            /// <summary>Spare parts from the company's inventory that replace destroyed ones.</summary>
+            public readonly List<string> Spares = new List<string>();
         }
 
         /// <summary>Null while the chassis or component data is still loading.</summary>
-        public static RepairPlan PlanRepair(CompanyMech mech)
+        public static RepairPlan PlanRepair(Company company, CompanyMech mech)
         {
             var def = EditableMech(mech);
             if (def.Chassis == null || def.Inventory.Any(c => c.Def == null))
@@ -266,11 +269,21 @@ namespace CoopSkirmish
                 string name = component.Def.Description.UIName ?? component.ComponentDefID;
                 if (component.DamageLevel == ComponentDamageLevel.Destroyed)
                 {
-                    // No spare-parts store yet (stage C): buy a new one and fit it.
-                    InstallCost(component.Def.ComponentType, out int tp, out int cbills);
-                    plan.TechPoints += tp;
-                    plan.CBills += cbills + component.Def.Description.Cost;
-                    plan.Lines.Add($"Replace {name}");
+                    // Fit a spare if there is one, otherwise buy a new one.
+                    var type = component.Def.ComponentType;
+                    plan.TechPoints += InstallTechPoints(type);
+                    plan.CBills += InstallCBills(type);
+                    int spares = CompanyInventory.Undamaged(company, component.ComponentDefID) - plan.Spares.Count(id => id == component.ComponentDefID);
+                    if (spares > 0)
+                    {
+                        plan.Spares.Add(component.ComponentDefID);
+                        plan.Lines.Add($"Replace {name} from spares");
+                    }
+                    else
+                    {
+                        plan.CBills += component.Def.Description.Cost;
+                        plan.Lines.Add($"Replace {name}");
+                    }
                 }
                 else
                 {
@@ -285,27 +298,21 @@ namespace CoopSkirmish
         }
 
         /// <summary>Mech-lab cost to fit one item (MechLab constants, spec/12 section 4.3).</summary>
-        private static void InstallCost(ComponentType type, out int techPoints, out int cbills)
+        public static int InstallTechPoints(ComponentType type) => type == ComponentType.Weapon ? 10 : 5;
+
+        public static int InstallCBills(ComponentType type)
         {
             switch (type)
             {
                 case ComponentType.Weapon:
-                    techPoints = 10;
-                    cbills = 500;
-                    break;
+                    return 500;
                 case ComponentType.AmmunitionBox:
-                    techPoints = 5;
-                    cbills = 100;
-                    break;
+                    return 100;
                 case ComponentType.JumpJet:
                 case ComponentType.HeatSink:
-                    techPoints = 5;
-                    cbills = 250;
-                    break;
+                    return 250;
                 default:
-                    techPoints = 5;
-                    cbills = 500;
-                    break;
+                    return 500;
             }
         }
     }

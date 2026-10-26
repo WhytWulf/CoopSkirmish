@@ -208,7 +208,7 @@ namespace CoopSkirmish
                         if (mech != null && order.Result != null)
                         {
                             mech.MechDefJson = order.Result;
-                            company.Note($"{CompanyDefs.MechName(CompanyDefs.Mech(mech))} repaired");
+                            company.Note($"Done: {order.Description}");
                         }
                     }
                 }
@@ -245,7 +245,7 @@ namespace CoopSkirmish
             {
                 return "Already in the mech lab.";
             }
-            var plan = CompanyDefs.PlanRepair(mech);
+            var plan = CompanyDefs.PlanRepair(company, mech);
             if (plan == null)
             {
                 return "Mech data is still loading; try again in a moment.";
@@ -257,6 +257,14 @@ namespace CoopSkirmish
             if (company.Funds < plan.CBills)
             {
                 return $"Repairs cost {plan.CBills:N0} C-bills.";
+            }
+            if (plan.Spares.Any(id => CompanyInventory.Undamaged(company, id) < plan.Spares.Count(s => s == id)))
+            {
+                return "The spare parts changed; try again.";
+            }
+            foreach (string id in plan.Spares)
+            {
+                CompanyInventory.Take(company, id, false);
             }
             company.Funds -= plan.CBills;
             int points = Math.Max(1, plan.TechPoints);

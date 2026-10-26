@@ -40,11 +40,12 @@ Decided 2026-10-26:
   experience and skill training, injuries and healing time, repair and refit
   costs and time, salaries and upkeep, salvage, and a store.
 
-Stages (A and B built in 0.5.0, not yet play-tested):
+Stages (A and B built in 0.5.0, C in 0.6.0; none play-tested yet):
 - A: company save and roster, deploy the company lance from the lobby, and
   after each mission record pay, experience, injuries, deaths and mech damage.
 - B: skill training, repairs and refits that take time, salaries and upkeep.
 - C: salvage after missions and a store, refits (swapping components), selling
   mechs, and buying new ones.
 - Later: company options from the campaign's difficulty settings, med-bay and
-  mech-bay upgrades.
+  mech-bay upgrades, rare salvage (SP swaps some salvaged parts for rarer ones),
+  storing mechs without upkeep, a per-killer salvage split.

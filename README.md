@@ -31,6 +31,8 @@ this repository contains no game code or assets.
 - 0.3.0 adds the turn-order panel (roadmap item 1).
 - 0.4.0 adds campaign mission types in co-op (roadmap item 2). Not yet play-tested.
 - 0.5.0 adds a persistent company (roadmap item 3, stages A and B). Not yet play-tested.
+- 0.6.0 completes the company (stage C): salvage, spare parts, refits, a store,
+  and buying and selling mechs. Not yet play-tested.
 - Next ideas are in [ROADMAP.md](ROADMAP.md).
 
 ## Install and play
@@ -80,6 +82,16 @@ can take it to anyone's lobby.
 - **Barracks:** spend XP on skills at the campaign's costs, with the campaign's
   abilities at each level. Hire pilots, or dismiss them. Injured pilots heal in
   the med bay and can't deploy until they're fit.
+- **Salvage:** after a co-op match, wrecked enemies give components and mech parts
+  by the campaign's rules (your share depends on the result and the mission).
+  Choose your priority picks in the **Salvage** tab; the rest are drawn at random.
+  Three parts of one mech assemble into that mech.
+- **Refit** (Mech Bay): move components and armor on an undamaged mech, using spare
+  parts. The campaign's hardpoint, slot, tonnage and jump-jet rules apply;
+  installs cost C-bills and tech time, removing is free.
+- **Store:** ammo, base gear, weapons, mech parts and whole mechs, at list price.
+  The stock changes every 14 days. Sell spare parts here; sell whole mechs from
+  the Mech Bay (the chassis is sold, its components become spares).
 - **Monthly costs** every 30 days: ship, mechs and pilot salaries.
 - **Pass time** buttons move the calendar on, for repairs and healing.
 
@@ -129,8 +141,12 @@ which verifies that all target methods resolve.
 
 ## Known limitations (company)
 
-- No salvage, store or refits yet (stage C). A destroyed component is replaced
-  by buying a new one as part of the repair.
+- A destroyed component is replaced from spares if you have one, otherwise
+  bought new as part of the repair.
+- Salvage has no rare swaps yet, and every player gets their own share of the
+  same wrecks, whoever made the kill.
+- Bought mechs are ready at once and cost upkeep like any other; there is no
+  storage.
 - Only co-op matches count. A versus match with the company lance changes nothing.
 - Companies are trusted: nothing stops a player editing their own save.
 - Leaving a match early records nothing.

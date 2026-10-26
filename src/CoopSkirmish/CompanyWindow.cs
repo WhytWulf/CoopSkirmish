@@ -9,16 +9,17 @@ namespace CoopSkirmish
 {
     /// <summary>
     /// IMGUI company screen on the multiplayer lobby, for every player: found or open a
-    /// company, pick its lance, repair mechs, train and hire pilots, and pass time.
+    /// company, pick its lance, repair and refit mechs, train and hire pilots, buy and
+    /// sell, pick salvage, and pass time.
     /// </summary>
-    internal class CompanyWindow : MonoBehaviour
+    internal partial class CompanyWindow : MonoBehaviour
     {
         private const float ReferenceHeight = 1080f;
         private const int WindowId = 0x0C0B0A;
-        private static readonly string[] Tabs = { "Lance", "Mech Bay", "Barracks", "Ledger" };
+        private static readonly string[] Tabs = { "Lance", "Mech Bay", "Barracks", "Store", "Salvage", "Ledger" };
 
         private MultiplayerSkirmishLobby lobby;
-        private Rect window = new Rect(20, 120, 560, 10);
+        private Rect window = new Rect(20, 120, 660, 10);
         private bool shown = true;
         private int tab;
         private Vector2 scroll;
@@ -26,6 +27,7 @@ namespace CoopSkirmish
         private string message;
         private bool showHiring;
         private string confirmDismiss;
+        private string confirmSell;
         private GUIStyle wrap;
         private readonly Dictionary<string, CompanyDefs.RepairPlan> plans = new Dictionary<string, CompanyDefs.RepairPlan>();
 
@@ -34,6 +36,7 @@ namespace CoopSkirmish
             this.lobby = lobby;
             CompanySession.RestoreLast();
             CompanyTraining.Warm();
+            CompanyInventory.Warm();
         }
 
         private void Update()
@@ -113,6 +116,7 @@ namespace CoopSkirmish
             if (GUILayout.Button("Close", GUILayout.Width(60)))
             {
                 CompanySession.Close();
+                refit = null;
                 return;
             }
             GUILayout.EndHorizontal();
@@ -121,8 +125,17 @@ namespace CoopSkirmish
             {
                 GUILayout.Label("<color=#ff6666>In debt: no repairs or hiring until a mission pays.</color>", wrap);
             }
+            if (company.PendingSalvage != null)
+            {
+                GUILayout.Label($"<color=#66ccff>Salvage from {company.PendingSalvage.Mission} is waiting in the Salvage tab.</color>", wrap);
+            }
             CompanySession.Deploy = GUILayout.Toggle(CompanySession.Deploy, " Deploy the company lance in co-op matches");
+            int previousTab = tab;
             tab = GUILayout.Toolbar(tab, Tabs);
+            if (tab != previousTab)
+            {
+                message = null;
+            }
             scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(420));
             switch (tab)
             {
@@ -134,6 +147,12 @@ namespace CoopSkirmish
                     break;
                 case 2:
                     DrawBarracks(company);
+                    break;
+                case 3:
+                    DrawStore(company);
+                    break;
+                case 4:
+                    DrawSalvage(company);
                     break;
                 default:
                     DrawLedger(company);
@@ -222,6 +241,11 @@ namespace CoopSkirmish
 
         private void DrawMechBay(Company company)
         {
+            if (refit != null)
+            {
+                DrawRefit(company);
+                return;
+            }
             GUILayout.Label($"Mech techs work {company.MechTechSkill} tech points a day, one job at a time.", wrap);
             foreach (var order in company.MechLab)
             {
@@ -232,15 +256,36 @@ namespace CoopSkirmish
             {
                 var def = CompanyDefs.Mech(mech);
                 GUILayout.BeginHorizontal();
-                GUILayout.Label($"{CompanyDefs.MechName(def)} — {CompanySession.MechStatus(company, mech)}", wrap, GUILayout.Width(300));
-                if (!company.InMechLab(mech.Uid) && CompanyDefs.IsDamaged(def))
+                GUILayout.Label($"{CompanyDefs.MechName(def)} — {CompanySession.MechStatus(company, mech)}", wrap, GUILayout.Width(260));
+                bool inLab = company.InMechLab(mech.Uid);
+                if (!inLab && CompanyDefs.IsDamaged(def))
                 {
-                    var plan = Plan(mech);
+                    var plan = Plan(company, mech);
                     string label = plan == null ? "Repair (loading)"
                         : $"Repair: {plan.CBills:N0}, {CompanyEconomy.DaysFor(plan.TechPoints, company.MechTechSkill)} days";
                     if (GUILayout.Button(label))
                     {
                         message = CompanySession.StartRepair(company, mech);
+                    }
+                }
+                else if (!inLab && GUILayout.Button("Refit", GUILayout.Width(60)))
+                {
+                    refit = CompanyRefit.Begin(company, mech, out message);
+                    refitLocation = 0;
+                }
+                if (!inLab)
+                {
+                    if (confirmSell == mech.Uid)
+                    {
+                        if (GUILayout.Button($"Sell: {CompanyShop.MechSellPrice(def):N0}", GUILayout.Width(130)))
+                        {
+                            message = CompanyShop.SellMech(company, mech);
+                            confirmSell = null;
+                        }
+                    }
+                    else if (GUILayout.Button("Sell", GUILayout.Width(50)))
+                    {
+                        confirmSell = mech.Uid;
                     }
                 }
                 GUILayout.EndHorizontal();
@@ -251,16 +296,18 @@ namespace CoopSkirmish
             }
         }
 
-        private CompanyDefs.RepairPlan Plan(CompanyMech mech)
+        private CompanyDefs.RepairPlan Plan(Company company, CompanyMech mech)
         {
-            if (plans.TryGetValue(mech.MechDefJson, out var plan))
+            // Spares change the price, so the inventory is part of the key.
+            string key = mech.MechDefJson + "|" + string.Join(",", company.Inventory.Select(i => i.Id + ":" + i.Undamaged));
+            if (plans.TryGetValue(key, out var plan))
             {
                 return plan;
             }
-            plan = CompanyDefs.PlanRepair(mech);
+            plan = CompanyDefs.PlanRepair(company, mech);
             if (plan != null)
             {
-                plans[mech.MechDefJson] = plan;
+                plans[key] = plan;
             }
             return plan;
         }

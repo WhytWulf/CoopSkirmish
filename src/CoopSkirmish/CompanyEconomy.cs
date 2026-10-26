@@ -1,4 +1,5 @@
 using System;
+using BattleTech;
 
 namespace CoopSkirmish
 {
@@ -15,8 +16,11 @@ namespace CoopSkirmish
         public const double ContractFloorSalaryMultiplier = 0.1;
         public const double GoodFaithModifier = 0.3;
 
-        /// <summary>Share of the contract value taken as C-bills; the rest is salvage (stage C).</summary>
+        /// <summary>Share of the contract value taken as C-bills; the rest is salvage.</summary>
         public const double CBillShare = 0.75;
+
+        /// <summary>Salvage share of the negotiation; with the C-bill share it adds up to 1 as in SP.</summary>
+        public const double SalvageShare = 0.25;
 
         public const int BaseXpPerMission = 500;
         public const double XpFailureMod = 0.2;
@@ -51,6 +55,25 @@ namespace CoopSkirmish
         public const int MechWarriorBaseCostPerPoint = 1900;
         public const int MechWarriorBonusCostPerPoint = 1000;
         public const int MechWarriorHiringCostPerPoint = 2800;
+
+        public const int DefaultSalvagePotential = 8;
+        public const int ContractFloorSalvageBonus = 3;
+        public const double VictorySalvageChance = 1;
+        public const double RetreatSalvageChance = 0.5;
+        public const double DefeatSalvageChance = 0.2;
+        public const double RetreatSalvageLostPerMechDestroyed = 0.2;
+        public const double DefeatSalvageLostPerMechDestroyed = 0.25;
+        public const double PrioritySalvageModifier = 0.25;
+        public const int MaxPrioritySalvage = 8;
+        public const int WeaponSalvageWeight = 6;
+        public const int ComponentSalvageWeight = 3;
+        public const int MechPartSalvageWeight = 6;
+        public const int ItemAutoCullLevel = 10;
+
+        public const double ShopSellModifier = 0.1024;
+        public const double ShopSellDamagedModifier = 0.08;
+        public const int MechPartMax = 3;
+        public const int ShopRefreshDays = 14;
 
         /// <summary>Days that pass for each mission: travel there, fight, travel back.</summary>
         public const int DaysPerMission = 7;
@@ -137,6 +160,37 @@ namespace CoopSkirmish
 
         public static int StructureCBills(float missing, bool zero) =>
             (int)Math.Ceiling(missing * StructureRepairCost * (zero ? ZeroStructureCBillModifier : 1));
+
+        /// <summary>Salvage units for a mission (spec/12 section 5.1, 9.3.3).</summary>
+        public static int SalvageCount(int potential, MissionResult result, int ownUnitsLost)
+        {
+            if (potential < 0)
+            {
+                potential = DefaultSalvagePotential;
+            }
+            double share = potential * SalvageShare + (potential > 0 ? ContractFloorSalvageBonus : 0);
+            double chance;
+            switch (result)
+            {
+                case MissionResult.Victory:
+                    chance = VictorySalvageChance;
+                    break;
+                case MissionResult.Retreat:
+                    chance = RetreatSalvageChance - RetreatSalvageLostPerMechDestroyed * ownUnitsLost;
+                    break;
+                default:
+                    chance = DefeatSalvageChance - DefeatSalvageLostPerMechDestroyed * ownUnitsLost;
+                    break;
+            }
+            return (int)Math.Floor(share * Math.Max(0, chance));
+        }
+
+        public static int PrioritySalvage(int total) => Math.Min(MaxPrioritySalvage, (int)Math.Floor(total * PrioritySalvageModifier));
+
+        public static long SellPrice(int cost, bool damaged) => (long)Math.Floor(cost * (damaged ? ShopSellDamagedModifier : ShopSellModifier));
+
+        /// <summary>A mech part costs its share of the whole mech (a mod choice; SP never prices them).</summary>
+        public static long MechPartPrice(int mechCost) => (long)Math.Ceiling(mechCost / (double)MechPartMax);
 
         /// <summary>Days for a job of this many tech points, at techSkill points a day.</summary>
         public static int DaysFor(int points, int skillPerDay) => skillPerDay <= 0 ? int.MaxValue : (points + skillPerDay - 1) / skillPerDay;
