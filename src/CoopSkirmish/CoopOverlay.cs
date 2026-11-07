@@ -44,6 +44,7 @@ namespace CoopSkirmish
             {
                 return;
             }
+            UiSkin.Use();
             window = GUILayout.Window(GetInstanceID(), window, DrawWindow, "Co-op vs AI");
         }
 

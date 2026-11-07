@@ -106,13 +106,13 @@ namespace CoopSkirmish.Patches
     {
         public static void Postfix(AAR_SkirmishResult_Screen __instance)
         {
-            var report = CompanyResults.LastReport;
-            if (report == null || CompanySession.Active == null)
+            var report = CompanySession.Active == null ? null : CompanyResults.LastReport;
+            if (report == null && !CombatLog.HasData)
             {
                 return;
             }
-            var window = __instance.gameObject.GetComponent<CompanyReport>() ?? __instance.gameObject.AddComponent<CompanyReport>();
-            window.Show(CompanySession.Active.Name, report);
+            var window = __instance.gameObject.GetComponent<MissionReport>() ?? __instance.gameObject.AddComponent<MissionReport>();
+            window.Show(CompanySession.Active?.Name, report);
         }
     }
 
@@ -123,7 +123,7 @@ namespace CoopSkirmish.Patches
         {
             CompanyResults.Abandon();
             CompanyResults.LastReport = null;
-            foreach (var report in UnityEngine.Object.FindObjectsOfType<CompanyReport>())
+            foreach (var report in UnityEngine.Object.FindObjectsOfType<MissionReport>())
             {
                 UnityEngine.Object.Destroy(report);
             }

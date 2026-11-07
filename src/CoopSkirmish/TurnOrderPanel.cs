@@ -185,31 +185,7 @@ namespace CoopSkirmish
                 return Color(LocalColor, "<b>You</b>");
             }
             bool friendly = combat.HostilityMatrix.IsLocalPlayerFriendly(team.GUID);
-            return Color(friendly ? AllyColor : EnemyColor, TeamName(team));
-        }
-
-        private static string TeamName(Team team)
-        {
-            switch (team.GUID)
-            {
-                case TeamGuids.Target:
-                    return "Opposing Force";
-                case TeamGuids.TargetsAlly:
-                    return "Opposing Force 2";
-            }
-            for (int slot = 1; slot <= CoopSlots.MaxCoopPlayers; slot++)
-            {
-                if (CoopSlots.TeamForSlot(slot) == team.GUID)
-                {
-                    var players = UnityGameInstance.BattleTechGame?.NetworkGameInstance?.ActiveSession?.AllPlayers;
-                    var player = players?.FirstOrDefault(p => p.PlayerSlot == slot);
-                    if (!string.IsNullOrEmpty(player?.Handle))
-                    {
-                        return player.Handle;
-                    }
-                }
-            }
-            return team.DisplayName;
+            return Color(friendly ? AllyColor : EnemyColor, TeamNames.Of(team));
         }
 
         // Enemy units the local side cannot see are not named.
@@ -240,6 +216,7 @@ namespace CoopSkirmish
             {
                 return;
             }
+            UiSkin.Use();
             if (rowStyle == null)
             {
                 rowStyle = new GUIStyle(GUI.skin.label) { richText = true, wordWrap = true, fontSize = 14 };

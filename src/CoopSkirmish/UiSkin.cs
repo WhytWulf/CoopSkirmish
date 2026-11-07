@@ -1,0 +1,252 @@
+using UnityEngine;
+
+namespace CoopSkirmish
+{
+    /// <summary>
+    /// One solid, flat look for every mod window. Unity's default IMGUI skin is
+    /// see-through, which made text hard to read over the game. Call Use() first
+    /// thing in OnGUI; styles made from GUI.skin after that pick up this look.
+    /// </summary>
+    internal static class UiSkin
+    {
+        public const string AccentHex = "#F2A900";
+        public const string MutedHex = "#8C99A6";
+        public const string GoodHex = "#7CD992";
+        public const string BadHex = "#FF7A6B";
+
+        private static readonly Color Body = Hex("#12161B");
+        private static readonly Color Header = Hex("#1F262E");
+        private static readonly Color Edge = Hex("#3B4652");
+        private static readonly Color Accent = Hex(AccentHex);
+        private static readonly Color AccentHover = Hex("#FFC233");
+        private static readonly Color Text = Hex("#DCE3EA");
+        private static readonly Color DarkText = Hex("#111418");
+        private static readonly Color Button = Hex("#26303A");
+        private static readonly Color ButtonHover = Hex("#313D49");
+        private static readonly Color Field = Hex("#0B0E12");
+        private static readonly Color Panel = Hex("#1A2027");
+
+        private const int TitleHeight = 28;
+
+        private static GUISkin skin;
+        private static GUIStyle sectionStyle;
+        private static GUIStyle mutedStyle;
+        private static GUIStyle cellStyle;
+        private static GUIStyle headCellStyle;
+        private static GUIStyle panelStyle;
+
+        /// <summary>Switch this OnGUI call to the mod's skin.</summary>
+        public static void Use()
+        {
+            if (skin == null)
+            {
+                skin = Build();
+            }
+            GUI.skin = skin;
+        }
+
+        /// <summary>Amber section heading.</summary>
+        public static GUIStyle Section => sectionStyle;
+
+        /// <summary>Grey secondary text that wraps.</summary>
+        public static GUIStyle Muted => mutedStyle;
+
+        /// <summary>Table cell: one line, rich text.</summary>
+        public static GUIStyle Cell => cellStyle;
+
+        /// <summary>Table header cell.</summary>
+        public static GUIStyle HeadCell => headCellStyle;
+
+        /// <summary>A slightly lighter inset block for grouping rows.</summary>
+        public static GUIStyle PanelBox => panelStyle;
+
+        public static string Color(string hex, string text) => $"<color={hex}>{text}</color>";
+
+        private static GUISkin Build()
+        {
+            var built = Object.Instantiate(GUI.skin);
+            built.hideFlags = HideFlags.HideAndDontSave;
+
+            var window = built.window;
+            var windowTexture = WindowTexture();
+            window.normal.background = windowTexture;
+            window.onNormal.background = windowTexture;
+            window.normal.textColor = Text;
+            window.onNormal.textColor = Text;
+            window.border = new RectOffset(1, 1, TitleHeight + 2, 1);
+            window.padding = new RectOffset(12, 12, TitleHeight + 10, 12);
+            window.contentOffset = new Vector2(0f, -(TitleHeight + 4));
+            window.alignment = TextAnchor.UpperLeft;
+            window.fontSize = 15;
+            window.fontStyle = FontStyle.Bold;
+            window.wordWrap = false;
+
+            built.label.normal.textColor = Text;
+            built.label.richText = true;
+            built.label.fontSize = 14;
+
+            built.box.normal.background = Framed(Panel, Edge);
+            built.box.normal.textColor = Text;
+            built.box.border = new RectOffset(1, 1, 1, 1);
+            built.box.richText = true;
+
+            Flat(built.button, 14);
+            built.button.padding = new RectOffset(10, 10, 6, 6);
+            built.button.margin = new RectOffset(3, 3, 3, 3);
+
+            built.toggle.normal.textColor = Text;
+            built.toggle.hover.textColor = AccentHover;
+            built.toggle.onNormal.textColor = Accent;
+            built.toggle.onHover.textColor = AccentHover;
+            built.toggle.active.textColor = Accent;
+            built.toggle.onActive.textColor = Accent;
+            built.toggle.fontSize = 14;
+
+            foreach (var field in new[] { built.textField, built.textArea })
+            {
+                field.normal.background = Framed(Field, Edge);
+                field.hover.background = Framed(Field, ButtonHover);
+                field.focused.background = Framed(Field, Accent);
+                field.onNormal.background = field.normal.background;
+                field.onFocused.background = field.focused.background;
+                field.normal.textColor = Text;
+                field.hover.textColor = Text;
+                field.focused.textColor = Text;
+                field.border = new RectOffset(1, 1, 1, 1);
+                field.padding = new RectOffset(6, 6, 5, 5);
+                field.fontSize = 14;
+            }
+
+            built.scrollView.normal.background = null;
+            built.verticalScrollbar.normal.background = Solid(Field);
+            built.verticalScrollbar.border = new RectOffset(0, 0, 0, 0);
+            built.verticalScrollbar.fixedWidth = 10f;
+            built.verticalScrollbarThumb.normal.background = Solid(Edge);
+            built.verticalScrollbarThumb.fixedWidth = 10f;
+            built.verticalScrollbarThumb.border = new RectOffset(0, 0, 0, 0);
+            built.horizontalScrollbar.normal.background = Solid(Field);
+            built.horizontalScrollbar.fixedHeight = 10f;
+            built.horizontalScrollbarThumb.normal.background = Solid(Edge);
+            built.horizontalScrollbarThumb.fixedHeight = 10f;
+            foreach (var arrow in new[]
+                     {
+                         built.verticalScrollbarUpButton, built.verticalScrollbarDownButton,
+                         built.horizontalScrollbarLeftButton, built.horizontalScrollbarRightButton
+                     })
+            {
+                arrow.fixedWidth = 0f;
+                arrow.fixedHeight = 0f;
+            }
+
+            sectionStyle = new GUIStyle(built.label)
+            {
+                fontSize = 13,
+                fontStyle = FontStyle.Bold,
+                margin = new RectOffset(4, 4, 10, 2)
+            };
+            sectionStyle.normal.textColor = Accent;
+            mutedStyle = new GUIStyle(built.label) { wordWrap = true, fontSize = 13 };
+            mutedStyle.normal.textColor = Hex(MutedHex);
+            cellStyle = new GUIStyle(built.label) { wordWrap = false, clipping = TextClipping.Clip, fontSize = 13 };
+            headCellStyle = new GUIStyle(cellStyle) { fontStyle = FontStyle.Bold };
+            headCellStyle.normal.textColor = Hex(MutedHex);
+            panelStyle = new GUIStyle(built.box) { padding = new RectOffset(8, 8, 6, 6), margin = new RectOffset(0, 0, 4, 4) };
+            return built;
+        }
+
+        // Selected buttons (toolbars, selection grids) use the "on" states: amber with dark text.
+        private static void Flat(GUIStyle style, int fontSize)
+        {
+            style.normal.background = Framed(Button, Edge);
+            style.hover.background = Framed(ButtonHover, Edge);
+            style.active.background = Solid(Accent);
+            style.focused.background = style.normal.background;
+            style.onNormal.background = Solid(Accent);
+            style.onHover.background = Solid(AccentHover);
+            style.onActive.background = Solid(AccentHover);
+            style.onFocused.background = Solid(Accent);
+            style.normal.textColor = Text;
+            style.hover.textColor = UnityEngine.Color.white;
+            style.active.textColor = DarkText;
+            style.focused.textColor = Text;
+            style.onNormal.textColor = DarkText;
+            style.onHover.textColor = DarkText;
+            style.onActive.textColor = DarkText;
+            style.onFocused.textColor = DarkText;
+            style.border = new RectOffset(1, 1, 1, 1);
+            style.fontSize = fontSize;
+            style.richText = true;
+        }
+
+        // 3 px wide: a 1 px edge on each side. Rows from the top: edge, title bar,
+        // a 2 px amber rule, body, edge. The body row and middle column stretch.
+        private static Texture2D WindowTexture()
+        {
+            int height = TitleHeight + 5;
+            var texture = NewTexture(3, height);
+            for (int top = 0; top < height; top++)
+            {
+                Color fill;
+                if (top == 0 || top == height - 1)
+                {
+                    fill = Edge;
+                }
+                else if (top <= TitleHeight)
+                {
+                    fill = Header;
+                }
+                else if (top <= TitleHeight + 2)
+                {
+                    fill = Accent;
+                }
+                else
+                {
+                    fill = Body;
+                }
+                int y = height - 1 - top;
+                texture.SetPixel(0, y, Edge);
+                texture.SetPixel(1, y, fill);
+                texture.SetPixel(2, y, Edge);
+            }
+            texture.Apply();
+            return texture;
+        }
+
+        private static Texture2D Framed(Color fill, Color edge)
+        {
+            var texture = NewTexture(3, 3);
+            for (int x = 0; x < 3; x++)
+            {
+                for (int y = 0; y < 3; y++)
+                {
+                    texture.SetPixel(x, y, x == 1 && y == 1 ? fill : edge);
+                }
+            }
+            texture.Apply();
+            return texture;
+        }
+
+        private static Texture2D Solid(Color fill)
+        {
+            var texture = NewTexture(1, 1);
+            texture.SetPixel(0, 0, fill);
+            texture.Apply();
+            return texture;
+        }
+
+        private static Texture2D NewTexture(int width, int height) =>
+            new Texture2D(width, height, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+
+        private static Color Hex(string hex)
+        {
+            ColorUtility.TryParseHtmlString(hex, out var color);
+            color.a = 1f;
+            return color;
+        }
+    }
+}

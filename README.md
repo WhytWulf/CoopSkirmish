@@ -35,6 +35,9 @@ this repository contains no game code or assets.
   and buying and selling mechs.
 - 0.6.1 fixes a host playing alone getting stuck on the first turn.
 - 2026-10-29: 0.6.1 play-tested; everything up to and including 0.6.1 works.
+- 0.6.2 adds logging for the operations investigation.
+- 0.7.0: solid window backgrounds, a post-combat report (who killed what), and
+  humans 2-4 no longer start on ground they can't walk off. Not yet play-tested.
 - Next ideas are in [ROADMAP.md](ROADMAP.md).
 
 ## Install and play

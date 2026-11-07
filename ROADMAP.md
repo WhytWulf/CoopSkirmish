@@ -59,3 +59,28 @@ finishing. Players stay together between missions instead of going back to the
 game browser. Details and open questions: `spec/13-operations.md`.
 
 - Next: a logging build to see when the game drops the network after a mission.
+
+## Feedback from 2026-11-07
+
+In the agreed order:
+
+1. Solid window backgrounds (done in 0.7.0). Every mod window now uses one solid,
+   flat skin with an amber title rule instead of Unity's see-through default.
+   Later: a more modern look across the board, built on that skin.
+2. Post-combat report (done in 0.7.0). The after-action screen shows a Combat tab
+   for every co-op mission: kills and damage per unit and player, losses, a top
+   gun, and a kill feed by round. The company report moved to a Company tab.
+3. Spawn fix (done in 0.7.0). Humans 2-4 could start in a pocket ringed by
+   cliffs. Their spawn points now have to be reachable on foot from Player 1's
+   start (spec/05 section 2.4).
+4. More weapons. First make sure what the game already has (Narc, TAG, Inferno,
+   LB-X, Ultra ACs, COIL, ER and pulse lasers, Snub PPC) shows up in the store and
+   on AI lances; then add Streak SRMs, Inferno SRM ammo, MRMs, ATMs and others.
+   Look at BattletechModders' CustomAmmoCategories before writing our own.
+5. Aerospace support: a recon flyover that reveals an area for a round, and a
+   bombing run that hits an area after a delay, a few uses per mission.
+6. Vehicles on the player side (for example the LRM Carrier). Look at
+   BattletechModders' CustomUnits first.
+7. Clan and omni mechs. Use the community Clan mech models
+   (github.com/BattletechModders/Community-Asset-Bundle-Clan-Mech) if their licence
+   and loader allow it, plus Clan technology and omni variants with pod space.

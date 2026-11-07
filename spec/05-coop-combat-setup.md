@@ -143,6 +143,11 @@ Optional, both [I]:
   - Terrain: `combat.MapMetaData.GetCellAt(pos)` returns a `MapTerrainDataCell` whose `terrainMask` can be tested with `SplatMapInfo.IsImpassable(...)` and `IsDeepWater(...)` [O for the API].
   - Fallback order: +right, −right, −forward (behind). If all fail, use a hex-ring search around the source spawner.
   - The editor's `UnitSpawnPointGameLogic.Validate` complains about out-of-bounds spawns, but nothing enforces them at runtime [O].
+- **Reachability (0.7.0).** A passable cell can still sit in a pocket ringed by cliffs. Play-testing on 2026-11-07 found Player 2 stuck that way. The mod now flood-fills the 4 m terrain cells (up to 80 cells out) from the source spawner's points and accepts a spawn point only if it lands in that region.
+  - Walking rule, from `PathNodeGrid` [O]: a step between neighbouring cells is blocked when |Δheight| / distance exceeds `MaxGrade × PathBlockerGradeMultiplier`. A cell steeper than `MaxSteepness` gets a cost multiplier of 99999.9 (`GradeMultMaxAscending`/`Descending`), so it is never used.
+  - Values: all four mech pathing defs use MaxGrade 0.8 and MaxSteepness 40. `PathBlockerGradeMultiplier` is 1.05 [O, shipped data].
+  - The fill uses raw `terrainHeight`/`terrainSteepness`. The cached values that include buildings are filled in by `EncounterLayerData.ContractInitialize → CalculateBuildingCells`, which may run after this prefix [O/I].
+  - Candidates: ±right, behind and both back corners, at 1-4 rings. If none fits the whole lance, the one with the most good points is used, and each bad point moves to the nearest reachable unclaimed cell. Ties go to the lower cell index, so every client picks the same cell.
 - The spawn itself happens later, in `EncounterStart`, so transforms changed in the prefix take effect [O].
 - **Determinism:** the offset uses only the transforms, the HexGrid and MapMetaData from shipped data, on identical binaries [I: float results match on the same build].
 

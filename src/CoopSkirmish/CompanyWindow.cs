@@ -53,6 +53,7 @@ namespace CoopSkirmish
             {
                 return;
             }
+            UiSkin.Use();
             if (wrap == null)
             {
                 wrap = new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true };
