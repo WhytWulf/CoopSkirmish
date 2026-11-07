@@ -3,3 +3,4 @@ reference/
 bin/
 obj/
 *.user
+__pycache__/
