@@ -84,7 +84,8 @@ In the agreed order:
    on AI lances; then add Streak SRMs, Inferno SRM ammo, MRMs, ATMs and others.
    Look at BattletechModders' CustomAmmoCategories before writing our own.
 5. Aerospace support: a recon flyover that reveals an area for a round, and a
-   bombing run that hits an area after a delay, a few uses per mission.
+   bombing run that hits an area, a few uses per mission. **Built in 0.9.0, not yet
+   play-tested** (spec/15).
 6. Vehicles on the player side (for example the LRM Carrier). Look at
    BattletechModders' CustomUnits first.
 7. Clan and omni mechs. Use the community Clan mech models

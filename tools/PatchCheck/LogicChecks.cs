@@ -50,6 +50,7 @@ internal static class LogicChecks
         CheckCampaignStart();
         CheckEconomy();
         CheckWeaponData();
+        CheckAirSupport();
         CheckStageC();
         CheckGameDefs();
 
@@ -288,6 +289,28 @@ internal static class LogicChecks
             return def.Description.Id;
         });
         Expect(parsed >= 30, $"parsed {parsed} item files");
+    }
+
+    // The air support call rides on a MechMortarInvocation built by reflection (spec/15).
+    private static void CheckAirSupport()
+    {
+        try
+        {
+            var center = new UnityEngine.Vector3(10f, 5f, -20f);
+            var a = AirSupport.BuildInvocation("caller-guid", AirMission.Bombing, center, new UnityEngine.Vector3(0f, 3f, 2f));
+            var b = AirSupport.BuildInvocation("caller-guid", AirMission.Recon, center, UnityEngine.Vector3.right);
+            Expect(a.SourceGUID == "caller-guid" && a.ReferenceAbilityID == "CoopAir:Bombing", "invocation source and ability id");
+            Expect(a.TargetPositions.Count == 2 && a.TargetPositions[0] == center, "invocation carries the target point");
+            var dir = a.TargetPositions[1] - a.TargetPositions[0];
+            Expect(System.Math.Abs(dir.y) < 1e-6 && System.Math.Abs(dir.z - 1f) < 1e-4, "direction is flattened and normalised");
+            Expect(a.TargetGUIDs != null && a.ReferenceWeaponGUID == "", "invocation has empty target and weapon lists");
+            Expect(!string.IsNullOrEmpty(a.InvocationID) && a.InvocationID != b.InvocationID, "invocation ids are unique");
+            Expect(b.ReferenceAbilityID == "CoopAir:Recon", "recon ability id");
+        }
+        catch (Exception ex)
+        {
+            Expect(false, "air support invocation builds: " + ex.GetBaseException().Message);
+        }
     }
 
     private static void Expect(bool condition, string what)

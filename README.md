@@ -40,6 +40,9 @@ this repository contains no game code or assets.
   humans 2-4 no longer start on ground they can't walk off. Not yet play-tested.
 - 0.8.0 adds 21 weapons, new ammo (Streak, MRM, Inferno, iNarc and more) and
   Artemis IV, in the company store and on AI field refits. Not yet play-tested.
+- 0.9.0 adds aerospace support: an "Air support" panel in combat (F9) to call a
+  recon flyover (2 per mission) or a carpet-bombing run (1 per mission) on the point
+  at the centre of the screen. Not yet play-tested.
 - Next ideas are in [ROADMAP.md](ROADMAP.md).
 
 ## Install and play

@@ -69,6 +69,21 @@ namespace CoopSkirmish
             }
         }
 
+        /// <summary>Damage that doesn't come through a weapon hit, such as a called bombing run.</summary>
+        public static void Attacked(AbstractActor target, AbstractActor attacker)
+        {
+            if (!Track(target?.Combat) || attacker == null)
+            {
+                return;
+            }
+            var victim = Record(target);
+            var by = Record(attacker);
+            if (by != victim)
+            {
+                victim.LastAttacker = by.Guid;
+            }
+        }
+
         /// <summary>A mech, vehicle or turret was just flagged for death.</summary>
         public static void Died(AbstractActor target, DeathMethod method, string attackerGuid)
         {
@@ -82,7 +97,7 @@ namespace CoopSkirmish
             var attacker = Record(combat.FindActorByGUID(attackerGuid));
             if (attacker == null || attacker == victim)
             {
-                // Ammo explosions, ejections and falls credit whoever hurt it last.
+                // Ammo explosions, ejections, falls and bombs credit whoever hurt it last.
                 attacker = Find(victim.LastAttacker);
             }
             if (attacker != null)
