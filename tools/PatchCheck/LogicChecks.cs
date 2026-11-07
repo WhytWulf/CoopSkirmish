@@ -51,6 +51,7 @@ internal static class LogicChecks
         CheckEconomy();
         CheckWeaponData();
         CheckAirSupport();
+        CheckVehicleHud();
         CheckStageC();
         CheckGameDefs();
 
@@ -311,6 +312,19 @@ internal static class LogicChecks
         {
             Expect(false, "air support invocation builds: " + ex.GetBaseException().Message);
         }
+    }
+
+    // Each vehicle HUD transpiler must find the mech-only cast it replaces (spec/16).
+    private static void CheckVehicleHud()
+    {
+        foreach (string method in new[] { "InitAbilityButtons", "RefreshDisplayedWeapons", "ShowWeaponsUpTo", "UpdateToolTipsSelf", "UpdateToolTipsFiring" })
+        {
+            CoopSkirmish.Patches.VehicleHud.Changed.TryGetValue(method, out int changed);
+            Expect(changed > 0, $"vehicle HUD fix changes {method} ({changed} casts)");
+            Console.WriteLine($"vehicle HUD fix {method}: {changed} casts");
+        }
+        Expect(CoopSkirmish.SupportVehicles.Catalog.Select(e => e.Id).Distinct().Count() == CoopSkirmish.SupportVehicles.Catalog.Length,
+            "support vehicle ids are unique");
     }
 
     private static void Expect(bool condition, string what)

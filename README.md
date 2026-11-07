@@ -43,6 +43,9 @@ this repository contains no game code or assets.
 - 0.9.0 adds aerospace support: an "Air support" panel in combat (F9) to call a
   recon flyover (2 per mission) or a carpet-bombing run (1 per mission) on the point
   at the centre of the screen. Not yet play-tested.
+- 0.10.0 adds player-crewed support vehicles: a "Support vehicle" lobby window
+  (F7) to bring an LRM Carrier, Demolisher, Schrek or another base-game combat
+  vehicle in a free lance slot. Not yet play-tested.
 - Next ideas are in [ROADMAP.md](ROADMAP.md).
 
 ## Install and play

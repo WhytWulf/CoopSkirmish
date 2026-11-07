@@ -86,8 +86,9 @@ In the agreed order:
 5. Aerospace support: a recon flyover that reveals an area for a round, and a
    bombing run that hits an area, a few uses per mission. **Built in 0.9.0, not yet
    play-tested** (spec/15).
-6. Vehicles on the player side (for example the LRM Carrier). Look at
-   BattletechModders' CustomUnits first.
+6. Vehicles on the player side (for example the LRM Carrier). **Built in 0.10.0, not yet
+   play-tested** (spec/16). CustomUnits was not needed: the engine already spawns player
+   vehicles, and five HUD casts are patched.
 7. Clan and omni mechs. Use the community Clan mech models
    (github.com/BattletechModders/Community-Asset-Bundle-Clan-Mech) if their licence
    and loader allow it, plus Clan technology and omni variants with pod space.
