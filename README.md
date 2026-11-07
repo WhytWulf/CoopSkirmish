@@ -24,16 +24,17 @@ this repository contains no game code or assets.
 
 ## Status
 
-- Milestone 1 (1-2 humans co-op vs AI) is implemented but not yet play-tested.
+- Milestone 1 (1-2 humans co-op vs AI) is implemented.
 - Milestone 2 (3-4 humans co-op vs AI, and a mod-version handshake) is
   implemented. Versus stays 2-player.
 - 2026-10-25: a full two-player co-op skirmish was played through successfully.
 - 0.3.0 adds the turn-order panel (roadmap item 1).
-- 0.4.0 adds campaign mission types in co-op (roadmap item 2). Not yet play-tested.
-- 0.5.0 adds a persistent company (roadmap item 3, stages A and B). Not yet play-tested.
+- 0.4.0 adds campaign mission types in co-op (roadmap item 2).
+- 0.5.0 adds a persistent company (roadmap item 3, stages A and B).
 - 0.6.0 completes the company (stage C): salvage, spare parts, refits, a store,
-  and buying and selling mechs. Not yet play-tested.
+  and buying and selling mechs.
 - 0.6.1 fixes a host playing alone getting stuck on the first turn.
+- 2026-10-29: 0.6.1 play-tested; everything up to and including 0.6.1 works.
 - Next ideas are in [ROADMAP.md](ROADMAP.md).
 
 ## Install and play

@@ -2,7 +2,7 @@
 
 Wish list from play-testing on 2026-10-25, smallest first.
 
-## 1. Clearer turn order (done in 0.3.0, not yet play-tested)
+## 1. Clearer turn order (done in 0.3.0, play-tested 2026-10-29)
 
 Make it obvious whose turn it is, who is next, and which mech is up.
 
@@ -11,7 +11,7 @@ Make it obvious whose turn it is, who is next, and which mech is up.
 - Highlight the local player's next mech, and say when it's their turn.
 - Not done: a sound when your turn comes up.
 
-## 2. Mission variety (first part done in 0.4.0, not yet play-tested)
+## 2. Mission variety (first part done in 0.4.0, play-tested 2026-10-29)
 
 Skirmish is a deathmatch on skirmish maps. The campaign's contract types
 (for example Assassinate, Defend Base, Capture Base, Escort, Destroy Base) have
@@ -28,7 +28,7 @@ their own encounter layers, objectives and AI behaviour on the same biomes.
 - Next: Capture Base, Defend Base and Rescue once those four play well; a map
   picker; including DLC content when every player owns it.
 
-## 3. Persistent campaign between skirmishes (in progress)
+## 3. Persistent campaign between skirmishes (stages A-C done)
 
 A series of skirmishes that feels like a campaign: pilots and money carry over.
 
@@ -40,7 +40,7 @@ Decided 2026-10-26:
   experience and skill training, injuries and healing time, repair and refit
   costs and time, salaries and upkeep, salvage, and a store.
 
-Stages (A and B built in 0.5.0, C in 0.6.0; none play-tested yet):
+Stages (A and B built in 0.5.0, C in 0.6.0; play-tested 2026-10-29):
 - A: company save and roster, deploy the company lance from the lobby, and
   after each mission record pay, experience, injuries, deaths and mech damage.
 - B: skill training, repairs and refits that take time, salaries and upkeep.
@@ -49,3 +49,13 @@ Stages (A and B built in 0.5.0, C in 0.6.0; none play-tested yet):
 - Later: company options from the campaign's difficulty settings, med-bay and
   mech-bay upgrades, rare salvage (SP swaps some salvaged parts for rarer ones),
   storing mechs without upkeep, a per-killer salvage split.
+
+## 4. Operations: several missions in one session (investigating)
+
+Optional. The host picks "Single mission" (the default) or "Operation" in the
+co-op panel. An operation is 2-5 campaign missions in a row, on one map where
+possible, with damage and injuries carried between them and a bonus for
+finishing. Players stay together between missions instead of going back to the
+game browser. Details and open questions: `spec/13-operations.md`.
+
+- Next: a logging build to see when the game drops the network after a mission.
