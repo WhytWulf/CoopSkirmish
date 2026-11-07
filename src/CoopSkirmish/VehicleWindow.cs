@@ -52,10 +52,16 @@ namespace CoopSkirmish
                 window.height = 10f;
                 window = GUILayout.Window(WindowId, window, Draw, "Support vehicle (F7)");
             }
-            else if (SupportVehicles.Chosen != null)
+            else
             {
-                GUI.Label(new Rect(window.x, window.y, 380, 24),
-                    UiSkin.Color(UiSkin.AccentHex, $"Support vehicle: {SupportVehicles.Chosen.Name} (F7)"));
+                // Always on screen, so players can find the option without knowing the hotkey.
+                string text = SupportVehicles.Chosen == null
+                    ? "Add a support vehicle (F7)"
+                    : $"Support vehicle: {SupportVehicles.Chosen.Name} (F7)";
+                if (GUI.Button(new Rect(window.x, window.y, 300, 34), text))
+                {
+                    shown = true;
+                }
             }
             GUI.matrix = previous;
         }
@@ -109,6 +115,10 @@ namespace CoopSkirmish
                     }
                 }
                 GUILayout.EndHorizontal();
+            }
+            if (GUILayout.Button("Close"))
+            {
+                shown = false;
             }
             GUI.DragWindow();
         }

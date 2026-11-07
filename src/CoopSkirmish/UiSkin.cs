@@ -9,7 +9,8 @@ namespace CoopSkirmish
     /// </summary>
     internal static class UiSkin
     {
-        public const string AccentHex = "#F2A900";
+        // Light amber: readable as text on the dark panels (it is never used as a fill behind text).
+        public const string AccentHex = "#FFCF66";
         public const string MutedHex = "#8C99A6";
         public const string GoodHex = "#7CD992";
         public const string BadHex = "#FF7A6B";
@@ -18,9 +19,10 @@ namespace CoopSkirmish
         private static readonly Color Header = Hex("#1F262E");
         private static readonly Color Edge = Hex("#3B4652");
         private static readonly Color Accent = Hex(AccentHex);
-        private static readonly Color AccentHover = Hex("#FFC233");
+        private static readonly Color Rule = Hex("#F2A900");
+        private static readonly Color Selected = Hex("#2E4A66");
+        private static readonly Color SelectedHover = Hex("#3A5C7D");
         private static readonly Color Text = Hex("#DCE3EA");
-        private static readonly Color DarkText = Hex("#111418");
         private static readonly Color Button = Hex("#26303A");
         private static readonly Color ButtonHover = Hex("#313D49");
         private static readonly Color Field = Hex("#0B0E12");
@@ -83,24 +85,24 @@ namespace CoopSkirmish
 
             built.label.normal.textColor = Text;
             built.label.richText = true;
-            built.label.fontSize = 14;
+            built.label.fontSize = 15;
 
             built.box.normal.background = Framed(Panel, Edge);
             built.box.normal.textColor = Text;
             built.box.border = new RectOffset(1, 1, 1, 1);
             built.box.richText = true;
 
-            Flat(built.button, 14);
+            Flat(built.button, 15);
             built.button.padding = new RectOffset(10, 10, 6, 6);
             built.button.margin = new RectOffset(3, 3, 3, 3);
 
             built.toggle.normal.textColor = Text;
-            built.toggle.hover.textColor = AccentHover;
+            built.toggle.hover.textColor = UnityEngine.Color.white;
             built.toggle.onNormal.textColor = Accent;
-            built.toggle.onHover.textColor = AccentHover;
+            built.toggle.onHover.textColor = Accent;
             built.toggle.active.textColor = Accent;
             built.toggle.onActive.textColor = Accent;
-            built.toggle.fontSize = 14;
+            built.toggle.fontSize = 15;
 
             foreach (var field in new[] { built.textField, built.textArea })
             {
@@ -140,39 +142,40 @@ namespace CoopSkirmish
 
             sectionStyle = new GUIStyle(built.label)
             {
-                fontSize = 13,
+                fontSize = 14,
                 fontStyle = FontStyle.Bold,
                 margin = new RectOffset(4, 4, 10, 2)
             };
             sectionStyle.normal.textColor = Accent;
-            mutedStyle = new GUIStyle(built.label) { wordWrap = true, fontSize = 13 };
+            mutedStyle = new GUIStyle(built.label) { wordWrap = true, fontSize = 14 };
             mutedStyle.normal.textColor = Hex(MutedHex);
-            cellStyle = new GUIStyle(built.label) { wordWrap = false, clipping = TextClipping.Clip, fontSize = 13 };
+            cellStyle = new GUIStyle(built.label) { wordWrap = false, clipping = TextClipping.Clip, fontSize = 14 };
             headCellStyle = new GUIStyle(cellStyle) { fontStyle = FontStyle.Bold };
             headCellStyle.normal.textColor = Hex(MutedHex);
             panelStyle = new GUIStyle(built.box) { padding = new RectOffset(8, 8, 6, 6), margin = new RectOffset(0, 0, 4, 4) };
             return built;
         }
 
-        // Selected buttons (toolbars, selection grids) use the "on" states: amber with dark text.
+        // Selected buttons (toolbars, selection grids) use the "on" states: a blue fill with an
+        // amber frame and white text, so coloured rich text inside stays readable.
         private static void Flat(GUIStyle style, int fontSize)
         {
             style.normal.background = Framed(Button, Edge);
             style.hover.background = Framed(ButtonHover, Edge);
-            style.active.background = Solid(Accent);
+            style.active.background = Framed(SelectedHover, Accent);
             style.focused.background = style.normal.background;
-            style.onNormal.background = Solid(Accent);
-            style.onHover.background = Solid(AccentHover);
-            style.onActive.background = Solid(AccentHover);
-            style.onFocused.background = Solid(Accent);
+            style.onNormal.background = Framed(Selected, Accent);
+            style.onHover.background = Framed(SelectedHover, Accent);
+            style.onActive.background = Framed(SelectedHover, Accent);
+            style.onFocused.background = Framed(Selected, Accent);
             style.normal.textColor = Text;
             style.hover.textColor = UnityEngine.Color.white;
-            style.active.textColor = DarkText;
+            style.active.textColor = UnityEngine.Color.white;
             style.focused.textColor = Text;
-            style.onNormal.textColor = DarkText;
-            style.onHover.textColor = DarkText;
-            style.onActive.textColor = DarkText;
-            style.onFocused.textColor = DarkText;
+            style.onNormal.textColor = UnityEngine.Color.white;
+            style.onHover.textColor = UnityEngine.Color.white;
+            style.onActive.textColor = UnityEngine.Color.white;
+            style.onFocused.textColor = UnityEngine.Color.white;
             style.border = new RectOffset(1, 1, 1, 1);
             style.fontSize = fontSize;
             style.richText = true;
@@ -197,7 +200,7 @@ namespace CoopSkirmish
                 }
                 else if (top <= TitleHeight + 2)
                 {
-                    fill = Accent;
+                    fill = Rule;
                 }
                 else
                 {
