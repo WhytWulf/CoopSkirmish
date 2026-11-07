@@ -14,6 +14,9 @@ namespace CoopSkirmish
         /// <summary>The store a "local" system has: ammo, base gear, weapons, mechs and mech parts.</summary>
         public const string LocalCollection = "itemCollection_major_Locals";
 
+        /// <summary>The mod's weapons, ammo and Artemis IV (spec/14).</summary>
+        public const string CoopCollection = "itemCollection_coop_weapons";
+
         /// <summary>One of these joins the local store each time it restocks.</summary>
         public static readonly string[] Industries = { "mining", "manufacturing", "battlefield", "chemicals", "electronics", "research", "starleague" };
 
@@ -37,6 +40,8 @@ namespace CoopSkirmish
             Func<string, ItemCollectionDef> find = id => dm.ItemCollectionDefs.TryGet(id, out var def) ? def : null;
             Generate(find(LocalCollection), 0, random, find, Available, items, 0);
             Generate(find("itemCollection_shop_" + industry), 0, random, find, Available, items, 0);
+            // The mod's own weapons (spec/14 section 5) are in every store.
+            Generate(find(CoopCollection), 0, random, find, Available, items, 0);
             company.Store = new StoreStock { RefreshedOnDay = company.Day, Industry = industry, Items = items };
             Log.Info($"Store restocked on day {company.Day} ({industry}): {items.Count} lines");
             return true;

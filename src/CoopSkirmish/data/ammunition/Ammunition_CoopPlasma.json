@@ -1,0 +1,18 @@
+{
+  "Description": {
+    "Id": "Ammunition_CoopPlasma",
+    "Name": "Plasma Rifle Ammo",
+    "Details": "Plasma pellets for Plasma Rifles. Each bin holds 10 shots.",
+    "Icon": null,
+    "Cost": 0,
+    "Rarity": 0,
+    "Purchasable": false
+  },
+  "ammunitionTypeID": "Normal",
+  "ammoCategoryID": "CoopPlasma",
+  "HeatGenerated": 0,
+  "HeatGeneratedModifier": 1,
+  "ArmorDamageModifier": 1,
+  "ISDamageModifier": 1,
+  "CriticalDamageModifier": 1
+}

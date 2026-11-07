@@ -1,0 +1,36 @@
+{
+  "AmmoID": "Ammunition_CoopPlasma",
+  "Capacity": 10,
+  "Description": {
+    "Cost": 30000,
+    "Rarity": 1,
+    "Purchasable": true,
+    "Manufacturer": "Generic",
+    "Model": "Plasma Rifle Ammo",
+    "UIName": "Plasma Rifle Ammo",
+    "Id": "Ammo_AmmunitionBox_CoopPlasma",
+    "Name": "Plasma Rifle Ammo",
+    "Details": "Plasma pellets for Plasma Rifles. Each bin holds 10 shots.",
+    "Icon": "uixSvgIcon_ammoBox_Ballistic"
+  },
+  "BonusValueA": "",
+  "BonusValueB": "",
+  "ComponentType": "AmmunitionBox",
+  "ComponentSubType": "Ammunition",
+  "PrefabIdentifier": "",
+  "BattleValue": 0,
+  "InventorySize": 1,
+  "Tonnage": 1,
+  "CanExplode": true,
+  "AllowedLocations": "All",
+  "DisallowedLocations": "All",
+  "CriticalComponent": false,
+  "statusEffects": [],
+  "ComponentTags": {
+    "items": [
+      "component_type_stock",
+      "coop_weapon"
+    ],
+    "tagSetSourceFile": ""
+  }
+}

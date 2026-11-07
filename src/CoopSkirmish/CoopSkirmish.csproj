@@ -28,5 +28,6 @@
 
   <ItemGroup>
     <None Include="mod.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="data\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

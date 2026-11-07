@@ -1,0 +1,62 @@
+{
+  "Category": "Ballistic",
+  "Type": "Autocannon",
+  "WeaponSubType": "AC5",
+  "MinRange": 0,
+  "MaxRange": 450,
+  "RangeSplit": [
+    300,
+    300,
+    450
+  ],
+  "ammoCategoryID": "CoopRAC5",
+  "StartingAmmoCapacity": 0,
+  "HeatGenerated": 16,
+  "Damage": 32,
+  "OverheatedDamageMultiplier": 0,
+  "EvasiveDamageMultiplier": 0,
+  "EvasivePipsIgnored": 0,
+  "DamageVariance": 0,
+  "HeatDamage": 0,
+  "AccuracyModifier": 1,
+  "CriticalChanceMultiplier": 1,
+  "AOECapable": false,
+  "IndirectFireCapable": false,
+  "RefireModifier": 1,
+  "ShotsWhenFired": 4,
+  "ProjectilesPerShot": 1,
+  "AttackRecoil": 2,
+  "Instability": 6,
+  "WeaponEffectID": "WeaponEffect-Weapon_AC5",
+  "Description": {
+    "Cost": 900000,
+    "Rarity": 2,
+    "Purchasable": true,
+    "Manufacturer": "Imperator",
+    "Model": "Rotary Autocannon/5",
+    "UIName": "RAC/5",
+    "Id": "Weapon_Coop_RAC5",
+    "Name": "Rotary AC/5",
+    "Details": "A multi-barrelled AC/5 that fires four rounds an attack. Devastating up close, hard to keep cool and on target.",
+    "Icon": "uixSvgIcon_weapon_Ballistic"
+  },
+  "BonusValueA": "",
+  "BonusValueB": "",
+  "ComponentType": "Weapon",
+  "ComponentSubType": "Weapon",
+  "PrefabIdentifier": "AC5",
+  "BattleValue": 0,
+  "InventorySize": 4,
+  "Tonnage": 10,
+  "AllowedLocations": "All",
+  "DisallowedLocations": "All",
+  "CriticalComponent": false,
+  "statusEffects": [],
+  "ComponentTags": {
+    "items": [
+      "component_type_stock",
+      "coop_weapon"
+    ],
+    "tagSetSourceFile": ""
+  }
+}

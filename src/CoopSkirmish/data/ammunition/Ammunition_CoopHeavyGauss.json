@@ -1,0 +1,18 @@
+{
+  "Description": {
+    "Id": "Ammunition_CoopHeavyGauss",
+    "Name": "Heavy Gauss Ammo",
+    "Details": "Slugs for Heavy Gauss Rifles. Each bin holds 6 slugs.",
+    "Icon": null,
+    "Cost": 0,
+    "Rarity": 0,
+    "Purchasable": false
+  },
+  "ammunitionTypeID": "Normal",
+  "ammoCategoryID": "CoopHeavyGauss",
+  "HeatGenerated": 0,
+  "HeatGeneratedModifier": 1,
+  "ArmorDamageModifier": 1,
+  "ISDamageModifier": 1,
+  "CriticalDamageModifier": 1
+}

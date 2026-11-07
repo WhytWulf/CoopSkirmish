@@ -1,0 +1,62 @@
+{
+  "Category": "Missile",
+  "Type": "SRM",
+  "WeaponSubType": "SRM6",
+  "MinRange": 0,
+  "MaxRange": 450,
+  "RangeSplit": [
+    270,
+    270,
+    450
+  ],
+  "ammoCategoryID": "CoopRocket",
+  "StartingAmmoCapacity": 10,
+  "HeatGenerated": 3,
+  "Damage": 6,
+  "OverheatedDamageMultiplier": 0,
+  "EvasiveDamageMultiplier": 0,
+  "EvasivePipsIgnored": 0,
+  "DamageVariance": 0,
+  "HeatDamage": 0,
+  "AccuracyModifier": 1,
+  "CriticalChanceMultiplier": 1,
+  "AOECapable": false,
+  "IndirectFireCapable": false,
+  "RefireModifier": 0,
+  "ShotsWhenFired": 10,
+  "ProjectilesPerShot": 1,
+  "AttackRecoil": 1,
+  "Instability": 2,
+  "WeaponEffectID": "WeaponEffect-Weapon_LRM10",
+  "Description": {
+    "Cost": 30000,
+    "Rarity": 2,
+    "Purchasable": true,
+    "Manufacturer": "Irian",
+    "Model": "RL-10",
+    "UIName": "RL10",
+    "Id": "Weapon_Coop_RocketLauncher10",
+    "Name": "Rocket Launcher 10",
+    "Details": "A cheap, light, one-shot rocket pod. It carries its own rockets and is empty after one attack.",
+    "Icon": "uixSvgIcon_weapon_Missile"
+  },
+  "BonusValueA": "",
+  "BonusValueB": "",
+  "ComponentType": "Weapon",
+  "ComponentSubType": "Weapon",
+  "PrefabIdentifier": "lrm10",
+  "BattleValue": 0,
+  "InventorySize": 1,
+  "Tonnage": 0.5,
+  "AllowedLocations": "All",
+  "DisallowedLocations": "All",
+  "CriticalComponent": false,
+  "statusEffects": [],
+  "ComponentTags": {
+    "items": [
+      "component_type_stock",
+      "coop_weapon"
+    ],
+    "tagSetSourceFile": ""
+  }
+}

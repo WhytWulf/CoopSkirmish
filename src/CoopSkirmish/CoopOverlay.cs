@@ -78,6 +78,8 @@ namespace CoopSkirmish
             GUILayout.Label("AI lance budget");
             GUI.enabled = enabled && mission == MissionType.Skirmish;
             budget = BudgetValues[GUILayout.Toolbar(System.Array.IndexOf(BudgetValues, budget), BudgetNames)];
+            GUI.enabled = enabled;
+            bool refits = GUILayout.Toggle(CoopSettings.AiRefits, " AI field refits (new weapons on some AI mechs)");
             GUI.enabled = true;
 
             if (session != null)
@@ -92,13 +94,14 @@ namespace CoopSkirmish
 
             if (enabled != CoopSettings.Enabled || lances != CoopSettings.AiLanceCount
                 || difficulty != CoopSettings.Difficulty || budget != CoopSettings.BudgetCBills
-                || mission != CoopSettings.Mission)
+                || mission != CoopSettings.Mission || refits != CoopSettings.AiRefits)
             {
                 CoopSettings.Enabled = enabled;
                 CoopSettings.AiLanceCount = lances;
                 CoopSettings.Difficulty = difficulty;
                 CoopSettings.BudgetCBills = budget;
                 CoopSettings.Mission = mission;
+                CoopSettings.AiRefits = refits;
                 lobby.RefreshLobbyStatusMessage();
                 CoopNotice.SendIfGuestsPresent();
             }
@@ -118,7 +121,8 @@ namespace CoopSkirmish
             }
             int index = System.Array.IndexOf(BudgetValues, CoopSettings.BudgetCBills);
             string budget = index >= 0 ? BudgetNames[index] : CoopSettings.BudgetCBills.ToString();
-            return $"CO-OP vs AI: {CoopSettings.AiLanceCount} AI lance(s), {difficultyName}, budget {budget}";
+            string refitNote = CoopSettings.AiRefits ? ", AI field refits" : "";
+            return $"CO-OP vs AI: {CoopSettings.AiLanceCount} AI lance(s), {difficultyName}, budget {budget}{refitNote}";
         }
     }
 

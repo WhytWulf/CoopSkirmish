@@ -26,5 +26,8 @@ namespace CoopSkirmish
 
         /// <summary>Lance budget for each AI lance; 0 means use the lobby's lance size.</summary>
         public static int BudgetCBills { get; set; }
+
+        /// <summary>Some AI mechs carry the mod's weapons (spec/14 section 5).</summary>
+        public static bool AiRefits { get; set; } = true;
     }
 }

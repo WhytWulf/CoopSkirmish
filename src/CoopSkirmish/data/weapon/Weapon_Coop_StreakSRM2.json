@@ -1,0 +1,63 @@
+{
+  "Category": "Missile",
+  "Type": "SRM",
+  "WeaponSubType": "SRM2",
+  "MinRange": 0,
+  "MaxRange": 270,
+  "RangeSplit": [
+    180,
+    180,
+    270
+  ],
+  "ammoCategoryID": "CoopStreakSRM",
+  "StartingAmmoCapacity": 0,
+  "HeatGenerated": 4,
+  "Damage": 8,
+  "OverheatedDamageMultiplier": 0,
+  "EvasiveDamageMultiplier": 0,
+  "EvasivePipsIgnored": 0,
+  "DamageVariance": 0,
+  "HeatDamage": 0,
+  "AccuracyModifier": 0,
+  "CriticalChanceMultiplier": 1,
+  "AOECapable": false,
+  "IndirectFireCapable": false,
+  "RefireModifier": 0,
+  "ShotsWhenFired": 2,
+  "ProjectilesPerShot": 1,
+  "AttackRecoil": 1,
+  "Instability": 3,
+  "WeaponEffectID": "WeaponEffect-Weapon_SRM2",
+  "Description": {
+    "Cost": 150000,
+    "Rarity": 2,
+    "Purchasable": true,
+    "Manufacturer": "Holly",
+    "Model": "Streak SRM-2",
+    "UIName": "Streak SRM2",
+    "Id": "Weapon_Coop_StreakSRM2",
+    "Name": "Streak SRM2",
+    "Details": "A Streak launcher needs a lock: one roll decides the whole volley. With a lock every missile hits; without one every missile misses, but no ammo is used and no heat is generated.",
+    "Icon": "uixSvgIcon_weapon_Missile"
+  },
+  "BonusValueA": "",
+  "BonusValueB": "",
+  "ComponentType": "Weapon",
+  "ComponentSubType": "Weapon",
+  "PrefabIdentifier": "srm2",
+  "BattleValue": 0,
+  "InventorySize": 1,
+  "Tonnage": 1.5,
+  "AllowedLocations": "All",
+  "DisallowedLocations": "All",
+  "CriticalComponent": false,
+  "statusEffects": [],
+  "ComponentTags": {
+    "items": [
+      "component_type_stock",
+      "coop_weapon",
+      "coop_streak"
+    ],
+    "tagSetSourceFile": ""
+  }
+}

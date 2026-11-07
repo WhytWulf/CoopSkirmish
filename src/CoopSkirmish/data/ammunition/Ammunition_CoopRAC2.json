@@ -1,0 +1,18 @@
+{
+  "Description": {
+    "Id": "Ammunition_CoopRAC2",
+    "Name": "Rotary AC/2 Ammo",
+    "Details": "Rounds for Rotary AC/2s. Each bin holds 30 rounds; a rotary cannon fires 4 per attack.",
+    "Icon": null,
+    "Cost": 0,
+    "Rarity": 0,
+    "Purchasable": false
+  },
+  "ammunitionTypeID": "Normal",
+  "ammoCategoryID": "CoopRAC2",
+  "HeatGenerated": 0,
+  "HeatGeneratedModifier": 1,
+  "ArmorDamageModifier": 1,
+  "ISDamageModifier": 1,
+  "CriticalDamageModifier": 1
+}

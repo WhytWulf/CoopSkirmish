@@ -38,6 +38,8 @@ this repository contains no game code or assets.
 - 0.6.2 adds logging for the operations investigation.
 - 0.7.0: solid window backgrounds, a post-combat report (who killed what), and
   humans 2-4 no longer start on ground they can't walk off. Not yet play-tested.
+- 0.8.0 adds 21 weapons, new ammo (Streak, MRM, Inferno, iNarc and more) and
+  Artemis IV, in the company store and on AI field refits. Not yet play-tested.
 - Next ideas are in [ROADMAP.md](ROADMAP.md).
 
 ## Install and play

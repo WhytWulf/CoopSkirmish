@@ -1,0 +1,62 @@
+{
+  "Category": "Ballistic",
+  "Type": "Autocannon",
+  "WeaponSubType": "AC2",
+  "MinRange": 0,
+  "MaxRange": 540,
+  "RangeSplit": [
+    300,
+    300,
+    540
+  ],
+  "ammoCategoryID": "AC2",
+  "StartingAmmoCapacity": 0,
+  "HeatGenerated": 3,
+  "Damage": 25,
+  "OverheatedDamageMultiplier": 0,
+  "EvasiveDamageMultiplier": 0,
+  "EvasivePipsIgnored": 0,
+  "DamageVariance": 0,
+  "HeatDamage": 0,
+  "AccuracyModifier": 0,
+  "CriticalChanceMultiplier": 1,
+  "AOECapable": false,
+  "IndirectFireCapable": false,
+  "RefireModifier": 0,
+  "ShotsWhenFired": 1,
+  "ProjectilesPerShot": 1,
+  "AttackRecoil": 1,
+  "Instability": 5,
+  "WeaponEffectID": "WeaponEffect-Weapon_AC2",
+  "Description": {
+    "Cost": 120000,
+    "Rarity": 2,
+    "Purchasable": true,
+    "Manufacturer": "Imperator",
+    "Model": "Light Autocannon/2",
+    "UIName": "LAC/2",
+    "Id": "Weapon_Coop_LAC2",
+    "Name": "Light AC/2",
+    "Details": "A lighter, shorter-barrelled AC/2. It trades range for tonnage and fires standard AC/2 ammo.",
+    "Icon": "uixSvgIcon_weapon_Ballistic"
+  },
+  "BonusValueA": "",
+  "BonusValueB": "",
+  "ComponentType": "Weapon",
+  "ComponentSubType": "Weapon",
+  "PrefabIdentifier": "AC2",
+  "BattleValue": 0,
+  "InventorySize": 1,
+  "Tonnage": 4,
+  "AllowedLocations": "All",
+  "DisallowedLocations": "All",
+  "CriticalComponent": false,
+  "statusEffects": [],
+  "ComponentTags": {
+    "items": [
+      "component_type_stock",
+      "coop_weapon"
+    ],
+    "tagSetSourceFile": ""
+  }
+}

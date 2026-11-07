@@ -32,7 +32,7 @@ namespace CoopSkirmish
                     {
                         continue;
                     }
-                    units.Add(new SpawnableUnit(teamGuid, mechDef, pilot));
+                    units.Add(new SpawnableUnit(teamGuid, AiRefit.Maybe(dataManager, mechDef, difficulty), pilot));
                 }
                 Log.Info($"AI lance {i + 1}: {lances[i].Description.Id} for team {teamGuid}");
             }

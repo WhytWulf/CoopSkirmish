@@ -1,0 +1,62 @@
+{
+  "Category": "AntiPersonnel",
+  "Type": "Flamer",
+  "WeaponSubType": "Flamer",
+  "MinRange": 0,
+  "MaxRange": 150,
+  "RangeSplit": [
+    120,
+    120,
+    150
+  ],
+  "ammoCategoryID": "NotSet",
+  "StartingAmmoCapacity": 0,
+  "HeatGenerated": 6,
+  "Damage": 5,
+  "OverheatedDamageMultiplier": 0,
+  "EvasiveDamageMultiplier": 0,
+  "EvasivePipsIgnored": 0,
+  "DamageVariance": 0,
+  "HeatDamage": 8,
+  "AccuracyModifier": 0,
+  "CriticalChanceMultiplier": 1,
+  "AOECapable": false,
+  "IndirectFireCapable": false,
+  "RefireModifier": 0,
+  "ShotsWhenFired": 1,
+  "ProjectilesPerShot": 1,
+  "AttackRecoil": 1,
+  "Instability": 0,
+  "WeaponEffectID": "WeaponEffect-Weapon_Flamer",
+  "Description": {
+    "Cost": 120000,
+    "Rarity": 2,
+    "Purchasable": true,
+    "Manufacturer": "Olympus",
+    "Model": "ER Flamer",
+    "UIName": "ER Flamer",
+    "Id": "Weapon_Coop_ERFlamer",
+    "Name": "ER Flamer",
+    "Details": "A flamer with a longer reach that needs no fuel, at the cost of some heat for the user.",
+    "Icon": "uixSvgIcon_weapon_Support"
+  },
+  "BonusValueA": "",
+  "BonusValueB": "",
+  "ComponentType": "Weapon",
+  "ComponentSubType": "Weapon",
+  "PrefabIdentifier": "Flamer",
+  "BattleValue": 0,
+  "InventorySize": 1,
+  "Tonnage": 1,
+  "AllowedLocations": "All",
+  "DisallowedLocations": "All",
+  "CriticalComponent": false,
+  "statusEffects": [],
+  "ComponentTags": {
+    "items": [
+      "component_type_stock",
+      "coop_weapon"
+    ],
+    "tagSetSourceFile": ""
+  }
+}

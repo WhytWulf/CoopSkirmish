@@ -1,0 +1,18 @@
+{
+  "Description": {
+    "Id": "Ammunition_CoopLightGauss",
+    "Name": "Light Gauss Ammo",
+    "Details": "Slugs for Light Gauss Rifles. Each bin holds 12 slugs.",
+    "Icon": null,
+    "Cost": 0,
+    "Rarity": 0,
+    "Purchasable": false
+  },
+  "ammunitionTypeID": "Normal",
+  "ammoCategoryID": "CoopLightGauss",
+  "HeatGenerated": 0,
+  "HeatGeneratedModifier": 1,
+  "ArmorDamageModifier": 1,
+  "ISDamageModifier": 1,
+  "CriticalDamageModifier": 1
+}

@@ -1,0 +1,18 @@
+{
+  "Description": {
+    "Id": "Ammunition_CoopINarc",
+    "Name": "iNarc Pods",
+    "Details": "Homing pods for iNarc launchers. Each bin holds 4 pods.",
+    "Icon": null,
+    "Cost": 0,
+    "Rarity": 0,
+    "Purchasable": false
+  },
+  "ammunitionTypeID": "Normal",
+  "ammoCategoryID": "CoopINarc",
+  "HeatGenerated": 0,
+  "HeatGeneratedModifier": 1,
+  "ArmorDamageModifier": 1,
+  "ISDamageModifier": 1,
+  "CriticalDamageModifier": 1
+}

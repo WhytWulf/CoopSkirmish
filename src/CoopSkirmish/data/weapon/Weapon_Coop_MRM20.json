@@ -1,0 +1,62 @@
+{
+  "Category": "Missile",
+  "Type": "SRM",
+  "WeaponSubType": "SRM6",
+  "MinRange": 0,
+  "MaxRange": 450,
+  "RangeSplit": [
+    270,
+    270,
+    450
+  ],
+  "ammoCategoryID": "CoopMRM",
+  "StartingAmmoCapacity": 0,
+  "HeatGenerated": 10,
+  "Damage": 4,
+  "OverheatedDamageMultiplier": 0,
+  "EvasiveDamageMultiplier": 0,
+  "EvasivePipsIgnored": 0,
+  "DamageVariance": 0,
+  "HeatDamage": 0,
+  "AccuracyModifier": 2,
+  "CriticalChanceMultiplier": 1,
+  "AOECapable": false,
+  "IndirectFireCapable": false,
+  "RefireModifier": 0,
+  "ShotsWhenFired": 20,
+  "ProjectilesPerShot": 1,
+  "AttackRecoil": 1,
+  "Instability": 2,
+  "WeaponEffectID": "WeaponEffect-Weapon_LRM20",
+  "Description": {
+    "Cost": 220000,
+    "Rarity": 2,
+    "Purchasable": true,
+    "Manufacturer": "Irian",
+    "Model": "MRM-20",
+    "UIName": "MRM20",
+    "Id": "Weapon_Coop_MRM20",
+    "Name": "MRM20",
+    "Details": "A medium-range missile launcher: a huge, inaccurate swarm of direct-fire missiles.",
+    "Icon": "uixSvgIcon_weapon_Missile"
+  },
+  "BonusValueA": "",
+  "BonusValueB": "",
+  "ComponentType": "Weapon",
+  "ComponentSubType": "Weapon",
+  "PrefabIdentifier": "lrm20",
+  "BattleValue": 0,
+  "InventorySize": 2,
+  "Tonnage": 7,
+  "AllowedLocations": "All",
+  "DisallowedLocations": "All",
+  "CriticalComponent": false,
+  "statusEffects": [],
+  "ComponentTags": {
+    "items": [
+      "component_type_stock",
+      "coop_weapon"
+    ],
+    "tagSetSourceFile": ""
+  }
+}

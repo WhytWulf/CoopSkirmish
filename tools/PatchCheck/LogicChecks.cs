@@ -49,6 +49,7 @@ internal static class LogicChecks
         CheckTurnOrder();
         CheckCampaignStart();
         CheckEconomy();
+        CheckWeaponData();
         CheckStageC();
         CheckGameDefs();
 
@@ -230,6 +231,63 @@ internal static class LogicChecks
             failures++;
             Console.WriteLine($"FAILED: game def checks threw at {step}: " + ex.GetBaseException().Message);
         }
+    }
+
+    // The mod's generated item files (spec/14) must parse with the game's own readers.
+    private static void CheckWeaponData()
+    {
+        string data = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "data");
+        if (!System.IO.Directory.Exists(data))
+        {
+            Expect(false, "mod data folder copied next to PatchCheck: " + data);
+            return;
+        }
+        int parsed = 0;
+        void Each(string sub, Func<string, string> parse)
+        {
+            foreach (string file in System.IO.Directory.GetFiles(System.IO.Path.Combine(data, sub), "*.json"))
+            {
+                try
+                {
+                    string id = parse(System.IO.File.ReadAllText(file));
+                    Expect(id == System.IO.Path.GetFileNameWithoutExtension(file), $"{sub}: id matches file name ({id})");
+                    parsed++;
+                }
+                catch (Exception ex)
+                {
+                    Expect(false, $"{sub}/{System.IO.Path.GetFileName(file)} parses: {ex.GetBaseException().Message}");
+                }
+            }
+        }
+        Each("weapon", json =>
+        {
+            var def = new WeaponDef();
+            def.FromJSON(json);
+            Expect(def.ShotsWhenFired > 0 && def.Tonnage > 0 && def.InventorySize > 0, def.Description.Id + " has shots, tons, slots");
+            Expect(def.RangeSplit != null && def.RangeSplit.Length == 3 && def.MaxRange >= def.MinRange, def.Description.Id + " ranges");
+            return def.Description.Id;
+        });
+        Each("ammunitionBox", json =>
+        {
+            var def = new AmmunitionBoxDef();
+            def.FromJSON(json);
+            Expect(def.Capacity > 0, def.Description.Id + " capacity");
+            return def.Description.Id;
+        });
+        Each("ammunition", json =>
+        {
+            var def = new AmmunitionDef();
+            def.FromJSON(json);
+            return def.Description.Id;
+        });
+        Each("upgrades", json =>
+        {
+            var def = new UpgradeDef();
+            def.FromJSON(json);
+            Expect(def.statusEffects != null && def.statusEffects.Length == 2, "Artemis has two effects");
+            return def.Description.Id;
+        });
+        Expect(parsed >= 30, $"parsed {parsed} item files");
     }
 
     private static void Expect(bool condition, string what)

@@ -1,0 +1,62 @@
+{
+  "Category": "Energy",
+  "Type": "PPC",
+  "WeaponSubType": "PPC",
+  "MinRange": 0,
+  "MaxRange": 450,
+  "RangeSplit": [
+    300,
+    300,
+    450
+  ],
+  "ammoCategoryID": "CoopPlasma",
+  "StartingAmmoCapacity": 0,
+  "HeatGenerated": 25,
+  "Damage": 50,
+  "OverheatedDamageMultiplier": 0,
+  "EvasiveDamageMultiplier": 0,
+  "EvasivePipsIgnored": 0,
+  "DamageVariance": 0,
+  "HeatDamage": 15,
+  "AccuracyModifier": 0,
+  "CriticalChanceMultiplier": 1,
+  "AOECapable": false,
+  "IndirectFireCapable": false,
+  "RefireModifier": 0,
+  "ShotsWhenFired": 1,
+  "ProjectilesPerShot": 1,
+  "AttackRecoil": 1,
+  "Instability": 10,
+  "WeaponEffectID": "WeaponEffect-Weapon_PPC",
+  "Description": {
+    "Cost": 1300000,
+    "Rarity": 2,
+    "Purchasable": true,
+    "Manufacturer": "Ceres Arms",
+    "Model": "Plasma Rifle",
+    "UIName": "Plasma Rifle",
+    "Id": "Weapon_Coop_PlasmaRifle",
+    "Name": "Plasma Rifle",
+    "Details": "Fires superheated plasma that both damages and overheats the target. Needs plasma ammo.",
+    "Icon": "uixSvgIcon_weapon_Energy"
+  },
+  "BonusValueA": "",
+  "BonusValueB": "",
+  "ComponentType": "Weapon",
+  "ComponentSubType": "Weapon",
+  "PrefabIdentifier": "PPC",
+  "BattleValue": 0,
+  "InventorySize": 2,
+  "Tonnage": 6,
+  "AllowedLocations": "All",
+  "DisallowedLocations": "All",
+  "CriticalComponent": false,
+  "statusEffects": [],
+  "ComponentTags": {
+    "items": [
+      "component_type_stock",
+      "coop_weapon"
+    ],
+    "tagSetSourceFile": ""
+  }
+}

@@ -73,7 +73,13 @@ In the agreed order:
 3. Spawn fix (done in 0.7.0). Humans 2-4 could start in a pocket ringed by
    cliffs. Their spawn points now have to be reachable on foot from Player 1's
    start (spec/05 section 2.4).
-4. More weapons. First make sure what the game already has (Narc, TAG, Inferno,
+4. More weapons (built in 0.8.0, see spec/14). 21 weapons, 9 ammo types and
+   Artemis IV, all using base-game models: Light/Rotary ACs, Light/Heavy Gauss,
+   Light/Heavy MGs, Light/Heavy PPCs, ER Flamer, Plasma Rifle, Streak SRMs (lock or
+   nothing), MRMs, Rocket Launchers, an iNarc beacon and Inferno SRM ammo. They are
+   in every company store, and AI mechs can get field refits that use them.
+   Still to do: choosing ammo in combat (needs a sync channel), MRM 30/40, and
+   refits for campaign-mission AI. The original note was: First make sure what the game already has (Narc, TAG, Inferno,
    LB-X, Ultra ACs, COIL, ER and pulse lasers, Snub PPC) shows up in the store and
    on AI lances; then add Streak SRMs, Inferno SRM ammo, MRMs, ATMs and others.
    Look at BattletechModders' CustomAmmoCategories before writing our own.
