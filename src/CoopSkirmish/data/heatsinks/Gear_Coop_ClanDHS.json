@@ -1,0 +1,35 @@
+{
+  "DissipationCapacity": 6,
+  "Description": {
+    "Cost": 400000,
+    "Rarity": 4,
+    "Purchasable": true,
+    "Manufacturer": "Clan",
+    "Model": "Double Heat Sink",
+    "UIName": "C-Heat Sink (D)",
+    "Id": "Gear_Coop_ClanDHS",
+    "Name": "Clan Double Heat Sink",
+    "Details": "A compact Clan double heat sink: twice the cooling of a standard sink in two critical slots.",
+    "Icon": "uixSvgIcon_equipment_Heatsink"
+  },
+  "BonusValueA": "- 6 Heat / Turn",
+  "BonusValueB": "",
+  "ComponentType": "HeatSink",
+  "ComponentSubType": "Heatsink",
+  "PrefabIdentifier": "",
+  "BattleValue": 0,
+  "InventorySize": 2,
+  "Tonnage": 1,
+  "AllowedLocations": "All",
+  "DisallowedLocations": "All",
+  "CriticalComponent": false,
+  "statusEffects": [],
+  "ComponentTags": {
+    "items": [
+      "component_type_variant",
+      "coop_weapon",
+      "coop_clan"
+    ],
+    "tagSetSourceFile": ""
+  }
+}

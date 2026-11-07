@@ -1,0 +1,59 @@
+{
+  "Description": {
+    "Id": "lancedef_coop_clan_mixed",
+    "Name": "Clan Mixed Star",
+    "Details": "A Clan Star.",
+    "Icon": "",
+    "Cost": 42340000,
+    "Rarity": 0,
+    "Purchasable": false
+  },
+  "Difficulty": 8,
+  "LanceTags": {
+    "items": [
+      "lance_bracket_high",
+      "lance_bracket_skirmish",
+      "lance_release",
+      "lance_coop_clan"
+    ],
+    "tagSetSourceFile": ""
+  },
+  "LanceUnits": [
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_kodiak",
+      "pilotId": "pilot_kbeta_kraken",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_highlanderiic",
+      "pilotId": "pilot_kbeta_mockingbird",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_linebacker_Prime",
+      "pilotId": "pilot_kbeta_ozone",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_ebonjaguar_Prime",
+      "pilotId": "pilot_kbeta_paradise",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    }
+  ]
+}

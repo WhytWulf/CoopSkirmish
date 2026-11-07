@@ -52,6 +52,7 @@ internal static class LogicChecks
         CheckWeaponData();
         CheckAirSupport();
         CheckVehicleHud();
+        CheckClanData();
         CheckStageC();
         CheckGameDefs();
 
@@ -289,7 +290,14 @@ internal static class LogicChecks
             Expect(def.statusEffects != null && def.statusEffects.Length == 2, "Artemis has two effects");
             return def.Description.Id;
         });
-        Expect(parsed >= 30, $"parsed {parsed} item files");
+        Each("heatsinks", json =>
+        {
+            var def = new HeatSinkDef();
+            def.FromJSON(json);
+            Expect(def.DissipationCapacity > 0, def.Description.Id + " dissipates heat");
+            return def.Description.Id;
+        });
+        Expect(parsed >= 50, $"parsed {parsed} item files");
     }
 
     // The air support call rides on a MechMortarInvocation built by reflection (spec/15).
@@ -325,6 +333,141 @@ internal static class LogicChecks
         }
         Expect(CoopSkirmish.SupportVehicles.Catalog.Select(e => e.Id).Distinct().Count() == CoopSkirmish.SupportVehicles.Catalog.Length,
             "support vehicle ids are unique");
+    }
+
+    // The Clan pack's generated defs (spec/17): parse, cross-reference, and the stock hardpoint and weight rules.
+    private static void CheckClanData()
+    {
+        string dir = AppDomain.CurrentDomain.BaseDirectory;
+        while (dir != null && !System.IO.Directory.Exists(System.IO.Path.Combine(dir, "src", "CoopClan")))
+        {
+            dir = System.IO.Path.GetDirectoryName(dir.TrimEnd('\\', '/'));
+        }
+        if (dir == null)
+        {
+            Expect(false, "src/CoopClan found above " + AppDomain.CurrentDomain.BaseDirectory);
+            return;
+        }
+        string pack = System.IO.Path.Combine(dir, "src", "CoopClan");
+        string core = System.IO.Path.Combine(dir, "src", "CoopSkirmish", "data");
+        var categories = new Dictionary<string, string>();
+        var tons = new Dictionary<string, double>();
+        foreach (string sub in new[] { "weapon", "heatsinks", "ammunitionBox" })
+        {
+            foreach (string file in System.IO.Directory.GetFiles(System.IO.Path.Combine(core, sub), "*.json"))
+            {
+                var j = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(file));
+                string id = (string)j["Description"]["Id"];
+                tons[id] = (double)j["Tonnage"];
+                if (sub == "weapon")
+                {
+                    categories[id] = (string)j["Category"];
+                }
+            }
+        }
+        // Stock items the pack uses.
+        foreach (var stock in new Dictionary<string, double>
+                 {
+                     ["Ammo_AmmunitionBox_Generic_LRM"] = 1, ["Ammo_AmmunitionBox_Generic_SRM"] = 1, ["Ammo_AmmunitionBox_Generic_AC2"] = 1,
+                     ["Ammo_AmmunitionBox_Generic_AC5"] = 1, ["Ammo_AmmunitionBox_Generic_AC10"] = 1, ["Ammo_AmmunitionBox_Generic_AC20"] = 1,
+                     ["Ammo_AmmunitionBox_Generic_GAUSS"] = 1, ["Ammo_AmmunitionBox_Generic_MG"] = 1,
+                     ["Gear_JumpJet_Generic_Standard"] = 0.5, ["Gear_JumpJet_Generic_Heavy"] = 1, ["Gear_JumpJet_Generic_Assault"] = 2,
+                 })
+        {
+            tons[stock.Key] = stock.Value;
+        }
+
+        var chassis = new Dictionary<string, Newtonsoft.Json.Linq.JObject>();
+        foreach (string file in System.IO.Directory.GetFiles(System.IO.Path.Combine(pack, "chassis"), "*.json"))
+        {
+            string json = System.IO.File.ReadAllText(file);
+            try
+            {
+                var def = new ChassisDef();
+                def.FromJSON(json);
+                Expect(def.Description.Id == System.IO.Path.GetFileNameWithoutExtension(file), "chassis id matches file " + file);
+                chassis[def.Description.Id] = Newtonsoft.Json.Linq.JObject.Parse(json);
+            }
+            catch (Exception ex)
+            {
+                Expect(false, $"{System.IO.Path.GetFileName(file)} parses: {ex.GetBaseException().Message}");
+            }
+        }
+        var mechs = new HashSet<string>();
+        foreach (string file in System.IO.Directory.GetFiles(System.IO.Path.Combine(pack, "mech"), "*.json"))
+        {
+            string json = System.IO.File.ReadAllText(file);
+            string name = System.IO.Path.GetFileNameWithoutExtension(file);
+            try
+            {
+                var def = new MechDef();
+                def.FromJSON(json);
+                Expect(def.Description.Id == name, "mech id matches file " + name);
+                mechs.Add(def.Description.Id);
+            }
+            catch (Exception ex)
+            {
+                Expect(false, $"{name} parses: {ex.GetBaseException().Message}");
+                continue;
+            }
+            var mech = Newtonsoft.Json.Linq.JObject.Parse(json);
+            if (!chassis.TryGetValue((string)mech["ChassisID"], out var c))
+            {
+                Expect(false, name + " has its chassis");
+                continue;
+            }
+            double weight = (double)c["InitialTonnage"];
+            foreach (var loc in mech["Locations"])
+            {
+                weight += ((int)loc["AssignedArmor"] + Math.Max(0, (int)loc["AssignedRearArmor"])) / 80.0;
+            }
+            var used = new Dictionary<string, Dictionary<string, int>>();
+            foreach (var item in mech["inventory"])
+            {
+                string id = (string)item["ComponentDefID"];
+                if (!tons.TryGetValue(id, out double t))
+                {
+                    Expect(false, $"{name}: component {id} exists");
+                    continue;
+                }
+                weight += t;
+                if (categories.TryGetValue(id, out string category))
+                {
+                    string loc = (string)item["MountedLocation"];
+                    if (!used.ContainsKey(loc))
+                    {
+                        used[loc] = new Dictionary<string, int>();
+                    }
+                    used[loc].TryGetValue(category, out int n);
+                    used[loc][category] = n + 1;
+                }
+            }
+            Expect(weight <= (double)c["Tonnage"] + 1e-6, $"{name} weighs {weight:0.##} of {c["Tonnage"]} t");
+            foreach (var loc in c["Locations"])
+            {
+                string location = (string)loc["Location"];
+                if (!used.TryGetValue(location, out var counts))
+                {
+                    continue;
+                }
+                foreach (var pair in counts)
+                {
+                    int hardpoints = loc["Hardpoints"].Count(h => (string)h["WeaponMount"] == pair.Key);
+                    Expect(pair.Value <= hardpoints, $"{name} {location}: {pair.Value} {pair.Key} weapons, {hardpoints} hardpoints");
+                }
+            }
+        }
+        int lances = 0;
+        foreach (string file in System.IO.Directory.GetFiles(System.IO.Path.Combine(pack, "lance"), "*.json"))
+        {
+            var def = new LanceDef();
+            def.FromJSON(System.IO.File.ReadAllText(file));
+            Expect(MechValidationRules.LanceIsValidForSkirmish(def, true, false), def.Description.Id + " is a valid skirmish lance");
+            Expect(def.LanceUnits.All(u => mechs.Contains(u.unitId)), def.Description.Id + " units exist");
+            lances++;
+        }
+        Console.WriteLine($"Clan pack: {chassis.Count} chassis, {mechs.Count} mechs, {lances} lances checked");
+        Expect(mechs.Count >= 20 && lances >= 6, "Clan pack has its mechs and lances");
     }
 
     private static void Expect(bool condition, string what)

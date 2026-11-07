@@ -1,7 +1,7 @@
 {
   "Name": "CoopSkirmish",
   "Enabled": true,
-  "Version": "0.10.0",
+  "Version": "0.11.0",
   "Description": "Co-op multiplayer skirmish: 1-4 human players allied against AI teams.",
   "Author": "rogerw",
   "DLL": "CoopSkirmish.dll",
@@ -26,6 +26,10 @@
     {
       "Type": "UpgradeDef",
       "Path": "data/upgrades"
+    },
+    {
+      "Type": "HeatSinkDef",
+      "Path": "data/heatsinks"
     },
     {
       "Type": "ItemCollectionDef",

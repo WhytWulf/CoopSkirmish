@@ -1,0 +1,63 @@
+{
+  "Category": "Energy",
+  "Type": "Laser",
+  "WeaponSubType": "SmallLaserPulse",
+  "MinRange": 0,
+  "MaxRange": 120,
+  "RangeSplit": [
+    90,
+    90,
+    120
+  ],
+  "ammoCategoryID": "NotSet",
+  "StartingAmmoCapacity": 0,
+  "HeatGenerated": 5,
+  "Damage": 20,
+  "OverheatedDamageMultiplier": 0,
+  "EvasiveDamageMultiplier": 0,
+  "EvasivePipsIgnored": 0,
+  "DamageVariance": 0,
+  "HeatDamage": 0,
+  "AccuracyModifier": -3,
+  "CriticalChanceMultiplier": 1,
+  "AOECapable": false,
+  "IndirectFireCapable": false,
+  "RefireModifier": 0,
+  "ShotsWhenFired": 1,
+  "ProjectilesPerShot": 1,
+  "AttackRecoil": 1,
+  "Instability": 0,
+  "WeaponEffectID": "WeaponEffect-Weapon_LaserPulse_Small",
+  "Description": {
+    "Cost": 100000,
+    "Rarity": 4,
+    "Purchasable": true,
+    "Manufacturer": "Clan",
+    "Model": "Small Pulse Laser",
+    "UIName": "C-S Pulse",
+    "Id": "Weapon_Coop_C_SPL",
+    "Name": "C-Small Pulse Laser",
+    "Details": "A Clan pulse laser: a burst of pulses that is very hard to dodge.",
+    "Icon": "uixSvgIcon_weapon_Energy"
+  },
+  "BonusValueA": "",
+  "BonusValueB": "",
+  "ComponentType": "Weapon",
+  "ComponentSubType": "Weapon",
+  "PrefabIdentifier": "Laser",
+  "BattleValue": 0,
+  "InventorySize": 1,
+  "Tonnage": 1,
+  "AllowedLocations": "All",
+  "DisallowedLocations": "All",
+  "CriticalComponent": false,
+  "statusEffects": [],
+  "ComponentTags": {
+    "items": [
+      "component_type_stock",
+      "coop_weapon",
+      "coop_clan"
+    ],
+    "tagSetSourceFile": ""
+  }
+}

@@ -45,6 +45,15 @@ namespace CoopSkirmish
                 .Select(entry => entry.Value)
                 .Where(lance => IsUsable(dataManager, lance, budgetCBills))
                 .ToList();
+            var allowed = candidates.Where(ClanPack.Allowed).ToList();
+            if (allowed.Count > 0)
+            {
+                candidates = allowed;
+            }
+            else if (candidates.Count > 0)
+            {
+                Log.Error($"No lance fits {CoopSettings.Opposition} opposition at a budget of {budgetCBills}; using any lance");
+            }
             if (candidates.Count == 0)
             {
                 Log.Error($"No stock skirmish lance fits a budget of {budgetCBills}");

@@ -1,0 +1,4 @@
+The 3D models these 'Mechs use come from the community asset bundle CAB-Clan Mech
+(https://github.com/BattletechModders/Community-Asset-Bundle-Clan-Mech), which you install
+yourself. Its models are by the artists listed in its 'Attributions for CAB-Clan.txt' and are
+used under its licence. Nothing from the CAB is included in this pack.

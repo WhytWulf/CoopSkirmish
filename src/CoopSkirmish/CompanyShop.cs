@@ -16,6 +16,8 @@ namespace CoopSkirmish
 
         /// <summary>The mod's weapons, ammo and Artemis IV (spec/14).</summary>
         public const string CoopCollection = "itemCollection_coop_weapons";
+        public const string ClanCollection = "itemCollection_coop_clan";
+        public const int ClanMechsPerRestock = 2;
 
         /// <summary>One of these joins the local store each time it restocks.</summary>
         public static readonly string[] Industries = { "mining", "manufacturing", "battlefield", "chemicals", "electronics", "research", "starleague" };
@@ -42,6 +44,8 @@ namespace CoopSkirmish
             Generate(find("itemCollection_shop_" + industry), 0, random, find, Available, items, 0);
             // The mod's own weapons (spec/14 section 5) are in every store.
             Generate(find(CoopCollection), 0, random, find, Available, items, 0);
+            // With the Clan pack installed (spec/17), a couple of Clan 'Mechs as well.
+            Generate(find(ClanCollection), ClanMechsPerRestock, random, find, Available, items, 0);
             company.Store = new StoreStock { RefreshedOnDay = company.Day, Industry = industry, Items = items };
             Log.Info($"Store restocked on day {company.Day} ({industry}): {items.Count} lines");
             return true;

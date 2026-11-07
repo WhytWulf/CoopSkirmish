@@ -1,0 +1,59 @@
+{
+  "Description": {
+    "Id": "lancedef_coop_clan_medium",
+    "Name": "Clan Striker Star",
+    "Details": "A Clan Star.",
+    "Icon": "",
+    "Cost": 25800000,
+    "Rarity": 0,
+    "Purchasable": false
+  },
+  "Difficulty": 8,
+  "LanceTags": {
+    "items": [
+      "lance_bracket_med",
+      "lance_bracket_skirmish",
+      "lance_release",
+      "lance_coop_clan"
+    ],
+    "tagSetSourceFile": ""
+  },
+  "LanceUnits": [
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_stormcrow_Prime",
+      "pilotId": "pilot_kbeta_kraken",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_nova_Prime",
+      "pilotId": "pilot_kbeta_mockingbird",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_shadowcat_Prime",
+      "pilotId": "pilot_kbeta_ozone",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_iceferret_Prime",
+      "pilotId": "pilot_kbeta_paradise",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    }
+  ]
+}

@@ -32,6 +32,13 @@ namespace CoopSkirmish
             string hardpoints = string.Join(", ", Enumerable.Range(0, 4)
                 .Where(m => refit.Hardpoints(loc, m) > 0)
                 .Select(m => $"{MountLabels[m]} {refit.HardpointsUsed(loc, m)}/{refit.Hardpoints(loc, m)}"));
+            int omni = chassis.Hardpoints?.Count(h => h.Omni) ?? 0;
+            if (omni > 0)
+            {
+                // Omni hardpoints take any weapon (spec/17).
+                int weapons = Enumerable.Range(0, 4).Sum(m => refit.HardpointsUsed(loc, m));
+                hardpoints = $"Omni {weapons}/{omni}";
+            }
             GUILayout.Label($"Structure {location.CurrentInternalStructure:0}/{chassis.InternalStructure:0}   "
                             + $"Slots {refit.SlotsUsed(loc)}/{refit.Slots(loc)}   Hardpoints: {(hardpoints.Length == 0 ? "none" : hardpoints)}", wrap);
             ArmorRow(loc, false, location.AssignedArmor, chassis.MaxArmor);

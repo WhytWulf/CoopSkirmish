@@ -1,0 +1,63 @@
+{
+  "Category": "Ballistic",
+  "Type": "Gauss",
+  "WeaponSubType": "Gauss",
+  "MinRange": 180,
+  "MaxRange": 690,
+  "RangeSplit": [
+    420,
+    420,
+    690
+  ],
+  "ammoCategoryID": "GAUSS",
+  "StartingAmmoCapacity": 0,
+  "HeatGenerated": 3,
+  "Damage": 75,
+  "OverheatedDamageMultiplier": 0,
+  "EvasiveDamageMultiplier": 0,
+  "EvasivePipsIgnored": 0,
+  "DamageVariance": 0,
+  "HeatDamage": 0,
+  "AccuracyModifier": -1,
+  "CriticalChanceMultiplier": 1,
+  "AOECapable": false,
+  "IndirectFireCapable": false,
+  "RefireModifier": 0,
+  "ShotsWhenFired": 1,
+  "ProjectilesPerShot": 1,
+  "AttackRecoil": 1,
+  "Instability": 40,
+  "WeaponEffectID": "WeaponEffect-Weapon_GaussRifle",
+  "Description": {
+    "Cost": 1500000,
+    "Rarity": 4,
+    "Purchasable": true,
+    "Manufacturer": "Clan",
+    "Model": "Gauss Rifle",
+    "UIName": "C-Gauss",
+    "Id": "Weapon_Coop_C_Gauss",
+    "Name": "C-Gauss Rifle",
+    "Details": "The Clan Gauss rifle is lighter and more compact than the Inner Sphere version. Fires standard Gauss ammo.",
+    "Icon": "uixSvgIcon_weapon_Ballistic"
+  },
+  "BonusValueA": "",
+  "BonusValueB": "",
+  "ComponentType": "Weapon",
+  "ComponentSubType": "Weapon",
+  "PrefabIdentifier": "Gauss",
+  "BattleValue": 0,
+  "InventorySize": 5,
+  "Tonnage": 12,
+  "AllowedLocations": "All",
+  "DisallowedLocations": "All",
+  "CriticalComponent": false,
+  "statusEffects": [],
+  "ComponentTags": {
+    "items": [
+      "component_type_stock",
+      "coop_weapon",
+      "coop_clan"
+    ],
+    "tagSetSourceFile": ""
+  }
+}

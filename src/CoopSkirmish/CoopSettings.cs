@@ -12,6 +12,13 @@ namespace CoopSkirmish
     /// Co-op options chosen by the host in the lobby overlay. Only the host's
     /// in-process server reads them; guests learn about co-op from the contract.
     /// </summary>
+    internal enum Opposition
+    {
+        InnerSphere,
+        Mixed,
+        Clan
+    }
+
     internal static class CoopSettings
     {
         public const int MaxAiLances = 2;
@@ -29,5 +36,8 @@ namespace CoopSkirmish
 
         /// <summary>Some AI mechs carry the mod's weapons (spec/14 section 5).</summary>
         public static bool AiRefits { get; set; } = true;
+
+        /// <summary>Which AI lances to field when the Clan pack is installed (spec/17).</summary>
+        public static Opposition Opposition { get; set; } = Opposition.Mixed;
     }
 }

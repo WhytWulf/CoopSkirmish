@@ -1,0 +1,58 @@
+{
+  "Description": {
+    "Id": "lancedef_coop_clan_assault",
+    "Name": "Clan Command Star",
+    "Details": "A Clan Star.",
+    "Icon": "",
+    "Cost": 48570000,
+    "Rarity": 0,
+    "Purchasable": false
+  },
+  "Difficulty": 8,
+  "LanceTags": {
+    "items": [
+      "lance_bracket_skirmish",
+      "lance_release",
+      "lance_coop_clan"
+    ],
+    "tagSetSourceFile": ""
+  },
+  "LanceUnits": [
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_direwolf_Prime",
+      "pilotId": "pilot_kbeta_showboat",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_warhawk_Prime",
+      "pilotId": "pilot_kbeta_sumo",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_executioner_Prime",
+      "pilotId": "pilot_kbeta_wildfire",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_gargoyle_Prime",
+      "pilotId": "pilot_kbeta_witness",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    }
+  ]
+}

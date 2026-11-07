@@ -13,6 +13,7 @@ namespace CoopSkirmish
     internal class CoopOverlay : MonoBehaviour
     {
         private static readonly string[] DifficultyNames = { "Green", "Regular", "Veteran", "Elite" };
+        private static readonly string[] OppositionNames = { "Inner Sphere", "Mixed", "Clan" };
         private static readonly string[] BudgetNames = { "Lobby", "15M", "20M", "25M", "Unlimited" };
         private static readonly int[] BudgetValues = { 0, 15000000, 20000000, 25000000, 999999999 };
 
@@ -80,6 +81,12 @@ namespace CoopSkirmish
             budget = BudgetValues[GUILayout.Toolbar(System.Array.IndexOf(BudgetValues, budget), BudgetNames)];
             GUI.enabled = enabled;
             bool refits = GUILayout.Toggle(CoopSettings.AiRefits, " AI field refits (new weapons on some AI mechs)");
+            var opposition = CoopSettings.Opposition;
+            if (ClanPack.Installed)
+            {
+                GUILayout.Label("Opposition");
+                opposition = (Opposition)GUILayout.Toolbar((int)opposition, OppositionNames);
+            }
             GUI.enabled = true;
 
             if (session != null)
@@ -94,7 +101,8 @@ namespace CoopSkirmish
 
             if (enabled != CoopSettings.Enabled || lances != CoopSettings.AiLanceCount
                 || difficulty != CoopSettings.Difficulty || budget != CoopSettings.BudgetCBills
-                || mission != CoopSettings.Mission || refits != CoopSettings.AiRefits)
+                || mission != CoopSettings.Mission || refits != CoopSettings.AiRefits
+                || opposition != CoopSettings.Opposition)
             {
                 CoopSettings.Enabled = enabled;
                 CoopSettings.AiLanceCount = lances;
@@ -102,6 +110,7 @@ namespace CoopSkirmish
                 CoopSettings.BudgetCBills = budget;
                 CoopSettings.Mission = mission;
                 CoopSettings.AiRefits = refits;
+                CoopSettings.Opposition = opposition;
                 lobby.RefreshLobbyStatusMessage();
                 CoopNotice.SendIfGuestsPresent();
             }
@@ -122,7 +131,9 @@ namespace CoopSkirmish
             int index = System.Array.IndexOf(BudgetValues, CoopSettings.BudgetCBills);
             string budget = index >= 0 ? BudgetNames[index] : CoopSettings.BudgetCBills.ToString();
             string refitNote = CoopSettings.AiRefits ? ", AI field refits" : "";
-            return $"CO-OP vs AI: {CoopSettings.AiLanceCount} AI lance(s), {difficultyName}, budget {budget}{refitNote}";
+            string clanNote = !ClanPack.Installed ? "" : CoopSettings.Opposition == Opposition.Clan ? ", Clan opposition"
+                : CoopSettings.Opposition == Opposition.Mixed ? ", Inner Sphere and Clan opposition" : "";
+            return $"CO-OP vs AI: {CoopSettings.AiLanceCount} AI lance(s), {difficultyName}, budget {budget}{refitNote}{clanNote}";
         }
     }
 

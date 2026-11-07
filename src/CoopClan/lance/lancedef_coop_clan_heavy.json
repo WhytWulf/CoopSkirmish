@@ -1,0 +1,59 @@
+{
+  "Description": {
+    "Id": "lancedef_coop_clan_heavy",
+    "Name": "Clan Battle Star",
+    "Details": "A Clan Star.",
+    "Icon": "",
+    "Cost": 36660000,
+    "Rarity": 0,
+    "Purchasable": false
+  },
+  "Difficulty": 8,
+  "LanceTags": {
+    "items": [
+      "lance_bracket_high",
+      "lance_bracket_skirmish",
+      "lance_release",
+      "lance_coop_clan"
+    ],
+    "tagSetSourceFile": ""
+  },
+  "LanceUnits": [
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_madcat_Prime",
+      "pilotId": "pilot_kbeta_apex",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_maddog_Prime",
+      "pilotId": "pilot_kbeta_arclight",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_hellbringer_Prime",
+      "pilotId": "pilot_kbeta_buckshot",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_summoner_Prime",
+      "pilotId": "pilot_kbeta_bulwark",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    }
+  ]
+}

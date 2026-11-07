@@ -92,3 +92,5 @@ In the agreed order:
 7. Clan and omni mechs. Use the community Clan mech models
    (github.com/BattletechModders/Community-Asset-Bundle-Clan-Mech) if their licence
    and loader allow it, plus Clan technology and omni variants with pod space.
+   **Built in 0.11.0, not yet play-tested** (spec/17). The licence allows it if players
+   install the CAB themselves, unchanged. 30 Clan variants, 6 Clan Stars and 24 Clan weapons.

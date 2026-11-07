@@ -1,0 +1,34 @@
+{
+  "Name": "CoopSkirmish Clan",
+  "Enabled": true,
+  "Version": "1.0.0",
+  "Description": "Clan OmniMechs and second-line 'Mechs for CoopSkirmish. Needs the community asset bundle 'CAB-Clan Mech', installed separately.",
+  "Author": "CoopSkirmish",
+  "Website": "",
+  "Contact": "",
+  "DependsOn": [
+    "CAB-Clan Mech",
+    "CoopSkirmish"
+  ],
+  "OptionallyDependsOn": [],
+  "IgnoreLoadFailure": true,
+  "LoadImplicitManifest": false,
+  "Manifest": [
+    {
+      "Type": "ChassisDef",
+      "Path": "chassis"
+    },
+    {
+      "Type": "MechDef",
+      "Path": "mech"
+    },
+    {
+      "Type": "LanceDef",
+      "Path": "lance"
+    },
+    {
+      "Type": "ItemCollectionDef",
+      "Path": "itemCollections"
+    }
+  ]
+}

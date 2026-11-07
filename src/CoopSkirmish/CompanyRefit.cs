@@ -128,14 +128,35 @@ namespace CoopSkirmish
             return category.IsSupport ? 3 : -1;
         }
 
+        /// <summary>Fixed hardpoints of this mount. Omni hardpoints are counted by OmniFree.</summary>
         public int Hardpoints(ChassisLocations loc, int mount)
         {
             var hardpoints = Def.Chassis.GetLocationDef(loc).Hardpoints;
-            return hardpoints == null ? 0 : hardpoints.Count(h => Mount(h.WeaponMountValue) == mount);
+            return hardpoints == null ? 0 : hardpoints.Count(h => !h.Omni && Mount(h.WeaponMountValue) == mount);
         }
 
         public int HardpointsUsed(ChassisLocations loc, int mount) =>
             In(loc).Count(r => r.DamageLevel != ComponentDamageLevel.Destroyed && r.Def is WeaponDef w && Mount(w.WeaponCategoryValue) == mount);
+
+        /// <summary>
+        /// Free omni hardpoints (spec/17): an omni hardpoint takes any weapon, after the location's
+        /// fixed hardpoints of that weapon's mount are full.
+        /// </summary>
+        public int OmniFree(ChassisLocations loc)
+        {
+            var hardpoints = Def.Chassis.GetLocationDef(loc).Hardpoints;
+            int omni = hardpoints?.Count(h => h.Omni) ?? 0;
+            if (omni == 0)
+            {
+                return 0;
+            }
+            int overflow = 0;
+            for (int mount = 0; mount <= 3; mount++)
+            {
+                overflow += System.Math.Max(0, HardpointsUsed(loc, mount) - Hardpoints(loc, mount));
+            }
+            return omni - overflow;
+        }
 
         /// <summary>Why this component can't go here, or null: MechLabLocationWidget.ValidateAdd's rules.</summary>
         public string CanAdd(MechComponentDef def, ChassisLocations loc)
@@ -151,7 +172,7 @@ namespace CoopSkirmish
             if (def is WeaponDef weapon)
             {
                 int mount = Mount(weapon.WeaponCategoryValue);
-                if (mount < 0 || HardpointsUsed(loc, mount) + 1 > Hardpoints(loc, mount))
+                if (mount < 0 || (HardpointsUsed(loc, mount) + 1 > Hardpoints(loc, mount) && OmniFree(loc) <= 0))
                 {
                     return "no free hardpoint";
                 }

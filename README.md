@@ -46,6 +46,9 @@ this repository contains no game code or assets.
 - 0.10.0 adds player-crewed support vehicles: a "Support vehicle" lobby window
   (F7) to bring an LRM Carrier, Demolisher, Schrek or another base-game combat
   vehicle in a free lance slot. Not yet play-tested.
+- 0.11.0 adds Clan technology (24 Clan weapons and a Clan double heat sink) and an
+  optional Clan pack: 30 Clan OmniMech and second-line variants, 6 Clan Stars for the
+  AI, and Clan mechs in the company store. Not yet play-tested.
 - Next ideas are in [ROADMAP.md](ROADMAP.md).
 
 ## Install and play
@@ -173,3 +176,22 @@ which verifies that all target methods resolve.
   waiting at the briefing.
 - The lobby's own header still shows only one guest; the co-op panel lists
   everyone.
+
+## Clan 'Mechs (optional)
+
+The Clan pack uses the 3D models from the community asset bundle
+[CAB-Clan Mech](https://github.com/BattletechModders/Community-Asset-Bundle-Clan-Mech).
+That bundle is not included with this mod. Its licence requires each player to get it
+themselves and use it unchanged.
+
+1. Download the repository (Code, then Download ZIP, about 2.8 GB) or `git clone` it.
+2. Copy its `CAB-Clan Mech` folder, unchanged, into `Documents\My Games\BattleTech\mods\`.
+3. Install this mod as usual. `tools/install.sh` also installs the `CoopSkirmishClan` pack.
+
+Without the bundle, the Clan pack switches itself off and everything else works. In
+multiplayer, every player needs the same setup: all with the bundle, or all without.
+The game refuses a join if the setups differ.
+
+Clan 'Mech models are by the artists credited in the bundle's
+`Attributions for CAB-Clan.txt` (Piranha Games, IonRaptor, Lt. Shade, GentlePayload,
+SirMortimer, Transient74, FrostRaptor and others), used under the bundle's licence.

@@ -98,14 +98,14 @@ W = []
 
 def weapon(wid, name, ui, category, wtype, subtype, ammo, dmg, shots, heat, stab, heat_dmg, min_r, short_r, long_r,
            tons, slots, acc, cost, prefab, effect, details, manufacturer, model, recoil=1, internal=0, tags=(), effects=(),
-           refire=0, icon=None, rarity=2):
+           refire=0, icon=None, rarity=2, indirect=False):
     W.append({
         "Category": category, "Type": wtype, "WeaponSubType": subtype,
         "MinRange": min_r, "MaxRange": long_r, "RangeSplit": [short_r, short_r, long_r],
         "ammoCategoryID": ammo, "StartingAmmoCapacity": internal, "HeatGenerated": heat, "Damage": dmg,
         "OverheatedDamageMultiplier": 0, "EvasiveDamageMultiplier": 0, "EvasivePipsIgnored": 0, "DamageVariance": 0,
         "HeatDamage": heat_dmg, "AccuracyModifier": acc, "CriticalChanceMultiplier": 1, "AOECapable": False,
-        "IndirectFireCapable": False, "RefireModifier": refire, "ShotsWhenFired": shots, "ProjectilesPerShot": 1,
+        "IndirectFireCapable": indirect, "RefireModifier": refire, "ShotsWhenFired": shots, "ProjectilesPerShot": 1,
         "AttackRecoil": recoil, "Instability": stab, "WeaponEffectID": effect,
         "Description": description(wid, name, ui, details, cost,
                                    icon or {"Ballistic": "uixSvgIcon_weapon_Ballistic", "Energy": "uixSvgIcon_weapon_Energy",
@@ -185,6 +185,79 @@ weapon("Weapon_Coop_INarc", "iNarc Launcher", "iNarc", "Missile", "SRM", "SRM2",
        "Fires a homing pod that sticks to the target. For 3 rounds, missile attacks against it have -2 Difficulty.",
        "Holly", "iNarc Missile Beacon", effects=[NARC_MARK])
 
+# --- Clan weapons (spec/17). Stock visuals only, so they need no community assets. ---
+CLAN = "Clan"
+CLAN_TAG = "coop_clan"
+
+
+def clan(code, name, ui, category, wtype, subtype, ammo, dmg, shots, heat, stab, min_r, short_r, long_r, tons, slots, acc,
+         cost, prefab, effect, details, model, **kw):
+    weapon(f"Weapon_Coop_C_{code}", name, ui, category, wtype, subtype, ammo, dmg, shots, heat, stab, kw.pop("heat_dmg", 0),
+           min_r, short_r, long_r, tons, slots, acc, cost, prefab, effect, details, CLAN, model,
+           tags=[CLAN_TAG] + list(kw.pop("tags", ())), rarity=4, **kw)
+
+
+for code, name, ui, dmg, heat, short_r, long_r, tons, slots, cost, effect, sub in (
+        ("ERSL", "C-ER Small Laser", "C-ER S Laser", 20, 7, 120, 180, 0.5, 1, 90000, "LaserER_Small", "SmallLaserER"),
+        ("ERML", "C-ER Medium Laser", "C-ER M Laser", 35, 15, 270, 360, 1, 1, 200000, "LaserER_Medium", "MediumLaserER"),
+        ("ERLL", "C-ER Large Laser", "C-ER L Laser", 60, 28, 420, 600, 4, 1, 600000, "LaserER_Large", "LargeLaserER")):
+    clan(code, name, ui, "Energy", "Laser", sub, "NotSet", dmg, 1, heat, 0, 0, short_r, long_r, tons, slots, -1, cost, "Laser",
+         f"WeaponEffect-Weapon_{effect}",
+         "A Clan extended-range laser: longer reach and harder hitting than any Inner Sphere laser of its class, but hot.",
+         name[2:])
+for code, name, ui, dmg, heat, short_r, long_r, tons, slots, cost, effect in (
+        ("SPL", "C-Small Pulse Laser", "C-S Pulse", 20, 5, 90, 120, 1, 1, 100000, "LaserPulse_Small"),
+        ("MPL", "C-Medium Pulse Laser", "C-M Pulse", 30, 10, 180, 270, 2, 1, 250000, "LaserPulse_Medium"),
+        ("LPL", "C-Large Pulse Laser", "C-L Pulse", 50, 20, 300, 450, 6, 2, 700000, "LaserPulse_Large")):
+    clan(code, name, ui, "Energy", "Laser", effect.split("_")[1] + "LaserPulse", "NotSet", dmg, 1, heat, 0, 0, short_r, long_r, tons, slots, -3, cost,
+         "Laser", f"WeaponEffect-Weapon_{effect}",
+         "A Clan pulse laser: a burst of pulses that is very hard to dodge.", name[2:])
+clan("ERPPC", "C-ER PPC", "C-ER PPC", "Energy", "PPC", "PPC", "NotSet", 75, 1, 45, 25, 0, 420, 630, 6, 2, 0, 900000,
+     "PPC", "WeaponEffect-Weapon_PPC",
+     "The Clan ER PPC has no minimum range and hits harder than any Inner Sphere PPC. Hits impair the target's sensors.",
+     "ER PPC", effects=[SENSORS_IMPAIRED])
+for size, tons, slots, heat, cost in ((5, 1, 1, 4, 100000), (10, 2.5, 1, 6, 180000), (15, 3.5, 2, 9, 260000), (20, 5, 3, 12, 360000)):
+    clan(f"LRM{size}", f"C-LRM{size}", f"C-LRM{size}", "Missile", "LRM", f"LRM{size}", "LRM", 4, size, heat, 2, 0, 420, 630,
+         tons, slots, 0, cost, f"lrm{size}", f"WeaponEffect-Weapon_LRM{size}",
+         "A Clan LRM rack: half the weight of an Inner Sphere launcher and no minimum range. Fires standard LRM ammo.",
+         f"LRM-{size}", indirect=True)
+for size, tons, cost in ((2, 0.5, 40000), (4, 1, 80000), (6, 1.5, 120000)):
+    clan(f"SRM{size}", f"C-SRM{size}", f"C-SRM{size}", "Missile", "SRM", f"SRM{size}", "SRM", 8, size, size + 2, 3, 0, 180,
+         270, tons, 1 if size < 6 else 2, 0, cost, f"srm{size}", f"WeaponEffect-Weapon_SRM{size}",
+         "A Clan SRM rack: lighter and more compact than its Inner Sphere equivalent. Fires standard SRM ammo.", f"SRM-{size}")
+for size, tons, cost in ((2, 1, 120000), (4, 2, 240000), (6, 3, 360000)):
+    clan(f"SSRM{size}", f"C-Streak SRM{size}", f"C-Streak{size}", "Missile", "SRM", f"SRM{size}", "CoopStreakSRM", 8, size,
+         2 * size, 3, 0, 180, 270, tons, 1 if size < 6 else 2, 0, cost, f"srm{size}", f"WeaponEffect-Weapon_SRM{size}",
+         "A Clan Streak launcher: with a lock every missile hits; without one it doesn't fire and uses no ammo or heat.",
+         f"Streak SRM-{size}", tags=["coop_streak"])
+# Ultra ACs: two rounds an attack. They use the AC/5 effect, which fires each round.
+for size, dmg, heat, stab, short_r, long_r, tons, slots, cost in (
+        (2, 20, 5, 4, 480, 720, 5, 1, 300000), (5, 36, 9, 8, 360, 600, 7, 2, 500000),
+        (10, 50, 14, 15, 300, 480, 10, 3, 800000), (20, 80, 26, 30, 180, 300, 12, 4, 1200000)):
+    clan(f"UAC{size}", f"C-Ultra AC/{size}", f"C-UAC/{size}", "Ballistic", "Autocannon", f"AC{size}", f"AC{size}", dmg, 2,
+         heat, stab, 0, short_r, long_r, tons, slots, 0, cost, f"AC{size}", "WeaponEffect-Weapon_AC5",
+         "A Clan Ultra autocannon fires two rounds an attack. Recoil makes follow-up shots harder. Fires standard AC ammo.",
+         f"Ultra AC/{size}", recoil=2, refire=1)
+clan("Gauss", "C-Gauss Rifle", "C-Gauss", "Ballistic", "Gauss", "Gauss", "GAUSS", 75, 1, 3, 40, 180, 420, 690, 12, 5, -1,
+     1500000, "Gauss", "WeaponEffect-Weapon_GaussRifle",
+     "The Clan Gauss rifle is lighter and more compact than the Inner Sphere version. Fires standard Gauss ammo.", "Gauss Rifle")
+clan("MG", "C-Machine Gun", "C-MG", "AntiPersonnel", "MachineGun", "MachineGun", "MG", 3, 5, 0, 0, 0, 90, 120, 0.25, 1, 0,
+     15000, "MachineGun", "WeaponEffect-Weapon_MachineGun", "A light Clan machine gun. Fires standard MG ammo.", "Machine Gun")
+clan("Flamer", "C-Flamer", "C-Flamer", "AntiPersonnel", "Flamer", "Flamer", "NotSet", 5, 1, 3, 0, 0, 90, 120, 0.5, 1, 0,
+     30000, "Flamer", "WeaponEffect-Weapon_Flamer", "A light Clan flamer that sets targets' heat soaring.", "Flamer",
+     heat_dmg=10)
+
+CLAN_DHS = {
+    "DissipationCapacity": 6,
+    "Description": description("Gear_Coop_ClanDHS", "Clan Double Heat Sink", "C-Heat Sink (D)",
+                               "A compact Clan double heat sink: twice the cooling of a standard sink in two critical slots.",
+                               400000, "uixSvgIcon_equipment_Heatsink", CLAN, "Double Heat Sink", 4),
+    "BonusValueA": "- 6 Heat / Turn", "BonusValueB": "", "ComponentType": "HeatSink", "ComponentSubType": "Heatsink",
+    "PrefabIdentifier": "", "BattleValue": 0, "InventorySize": 2, "Tonnage": 1, "AllowedLocations": "All",
+    "DisallowedLocations": "All", "CriticalComponent": False, "statusEffects": [],
+    "ComponentTags": {"items": ["component_type_variant", "coop_weapon", CLAN_TAG], "tagSetSourceFile": ""},
+}
+
 # --- Upgrades ---
 ARTEMIS = {
     "StatName": None, "RelativeModifier": 0, "AbsoluteModifier": 0,
@@ -243,16 +316,18 @@ def main():
     for w in W:
         write("weapon", w["Description"]["Id"] + ".json", w)
     write("upgrades", ARTEMIS["Description"]["Id"] + ".json", ARTEMIS)
+    write("heatsinks", CLAN_DHS["Description"]["Id"] + ".json", CLAN_DHS)
 
     # Store collection: every weapon in stock once, Artemis once, ammo unlimited.
     rows = ["itemCollection_coop_weapons,,,"]
     rows += [f"{w['Description']['Id']},Weapon,1,1" for w in W]
     rows.append(f"{ARTEMIS['Description']['Id']},Upgrade,1,1")
+    rows.append(f"{CLAN_DHS['Description']['Id']},HeatSink,2,1")
     rows += [f"Ammo_AmmunitionBox_{c},AmmunitionBox,0,1" for c in AMMO]
     os.makedirs(os.path.join(OUT, "itemCollections"), exist_ok=True)
     with open(os.path.join(OUT, "itemCollections", "itemCollection_coop_weapons.csv"), "w", newline="\n") as f:
         f.write("\n".join(rows) + "\n")
-    print(f"{len(W)} weapons, {len(AMMO)} ammo types, 1 upgrade -> {OUT}")
+    print(f"{len(W)} weapons, {len(AMMO)} ammo types, 1 upgrade, 1 heat sink -> {OUT}")
 
 
 if __name__ == "__main__":

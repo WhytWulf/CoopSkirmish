@@ -1,0 +1,59 @@
+{
+  "Description": {
+    "Id": "lancedef_coop_clan_light",
+    "Name": "Clan Recon Star",
+    "Details": "A Clan Star.",
+    "Icon": "",
+    "Cost": 17525000,
+    "Rarity": 0,
+    "Purchasable": false
+  },
+  "Difficulty": 8,
+  "LanceTags": {
+    "items": [
+      "lance_bracket_low",
+      "lance_bracket_skirmish",
+      "lance_release",
+      "lance_coop_clan"
+    ],
+    "tagSetSourceFile": ""
+  },
+  "LanceUnits": [
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_kitfox_Prime",
+      "pilotId": "pilot_kbeta_apex",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_adder_Prime",
+      "pilotId": "pilot_kbeta_arclight",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_mistlynx_Prime",
+      "pilotId": "pilot_kbeta_buckshot",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_viper_Prime",
+      "pilotId": "pilot_kbeta_bulwark",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    }
+  ]
+}
