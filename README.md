@@ -73,7 +73,19 @@ this repository contains no game code or assets.
    The panel also lists who is in the lobby. The host can start alone or with
    up to three other players. Guests see the settings as a chat message.
 
-### Joining by address or code (0.12.0)
+### Joining by address or code (0.12.0), no HBS services (0.13.0)
+
+Since 0.13.0 multiplayer no longer uses HBS's online services at all, so **BtMpFix is no
+longer needed** (it can stay installed). When you click Multiplayer, the mod signs you in
+offline:
+- **On Steam:** your Steam name and Steam ID.
+- **On GOG or Epic:** an ID kept in `mods/CoopSkirmish/identity.json`. Set your name there
+  with `"Callsign"` if you want.
+
+Your normal game profile is untouched and comes back when you return to the main menu.
+Hosting no longer waits on "Initializing ComStar Simulation". Blocks you make in
+multiplayer are kept in `identity.json`; delete that file's `"Blocked"` entries to undo
+them.
 
 HBS's lobby list is unreliable now that its online services are partly shut down. A
 host can be joined directly instead:

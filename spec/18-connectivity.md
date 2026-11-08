@@ -1,6 +1,6 @@
 # 18 – Multiplayer connectivity without HBS services (design decisions)
 
-Status: decisions settled with the user (grilling, 2026-11-09). Steps 1-2 built in 0.11.3 and 0.12.0; not yet tested between two machines.
+Status: decisions settled with the user (grilling, 2026-11-09). Steps 1-3 built in 0.11.3-0.13.0; not yet tested between two machines.
 Background: spec/01 §5 (Direct/LAN path), spec/02 (lobby).
 
 ## Problem
@@ -39,11 +39,21 @@ The game's own Direct path (Lidgren UDP 16052, no HBS token) works, but has no U
    - **Steam launching the game with the connect string:** the mod goes into multiplayer and joins automatically. This needs step 3; until then it pre-fills the join box.
    - **Privacy:** advertising the address shows it to the host's Steam friends. It happens only while the Co-op window's **"Let Steam friends join"** box is ticked (on by default). A hidden-address Steam lobby was rejected as too many moving parts.
    - Steam only carries the invite; game traffic still goes direct. Steam relay is a possible later phase.
-7. **BtMpFix becomes optional.**
-   - The mod handles the things the game still needs without HBS services: the online login check, the lobby browser waiting on HBS, ComStar chat, and matchmaking updates on join and leave.
-   - What the game needs is established from the game's own code, not from BtMpFix.
-   - If BtMpFix is installed, the mod detects it and stays out of its way. If they actually conflict, the player is told to remove it.
-8. **Lobby chat** is kept, carried over the mod's own connection. Low priority and kept minimal: the users talk over Steam voice chat, and most others probably use Discord.
+7. **Offline identity; BtMpFix becomes optional.**
+   - **Identity:** multiplayer always runs on an in-memory `ProfileType.Local` profile, the same shape as the game's own LAN test path (`ProfileManager.LoadSaveData`, `DebugBridge.LANDisplayName`) [O]. With it:
+     - the main-menu gate (`TryLaunchMultiplayer`) passes;
+     - the browser uses LAN discovery;
+     - `GetGames` and `GetLobbyChannels` return early.
+   - **Player ID and callsign:**
+     - On Steam: `steam_<SteamID>`, with the Steam name as callsign.
+     - Otherwise: an ID generated once into `identity.json`, with the callsign from that file, then the real profile, then a default.
+   - The player's multiplayer heraldry and backer unlock are copied across.
+   - **Your real profile:** it is swapped back in `MainMenu.Init`. `ProfileManager.Save` never writes `profiles.dat` while the co-op identity is active.
+   - **Block list:** it starts fresh and is kept in `identity.json` (the user's choice).
+   - **Hosting:** the lobby always called `StartServer(localOnly: false)`. That registered with HBS matchmaking and waited up to 10 s ("Initializing ComStar Simulation..."). With the identity it now hosts local-only, so the server initialises at once.
+   - **HBS calls skipped:** `CreateLobby`, `UpdateLobby`, `LobbyKeepalive`, `SetLobbyType` and `GetGames`.
+   - **BtMpFix:** if installed, it is logged as no longer needed.
+8. **Lobby chat** is kept. `LobbyChatModule` publishes a `ChatMessage` on the game's message system, so it goes over the game connection, not an HBS service [O; to confirm in play]. Low priority and kept minimal: the users talk over Steam voice chat, and most others probably use Discord.
 
 9. **Mid-mission drops.**
    - The turn-sync hang is fixed first: the remaining players never freeze.

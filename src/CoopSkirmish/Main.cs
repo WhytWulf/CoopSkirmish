@@ -16,6 +16,7 @@ namespace CoopSkirmish
             ModDirectory = modDirectory;
             Log.Init(modDirectory);
             NetLog.Init(modDirectory);
+            CoopIdentity.Init(modDirectory);
             Settings.Load(settingsJson);
             PatchAll(HarmonyInstance.Create(HarmonyId));
             Log.Info("CoopSkirmish loaded");
