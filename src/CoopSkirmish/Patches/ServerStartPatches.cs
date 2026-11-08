@@ -44,6 +44,8 @@ namespace CoopSkirmish.Patches
         {
             Armed = false;
             GameContractNetworkMessage_Ctor_Patch.Pending = null;
+            MatchConditions.HostSuffix = null;
+            Contract_Accept_Patch.Accepted = null;
         }
 
         // Vanilla starts only when there is more than one session. Replace that
@@ -80,12 +82,17 @@ namespace CoopSkirmish.Patches
     [HarmonyPatch(typeof(Contract), nameof(Contract.Accept))]
     internal static class Contract_Accept_Patch
     {
+        /// <summary>The co-op contract being started, for the match conditions (spec/19).</summary>
+        public static Contract Accepted { get; set; }
+
         public static void Prefix(Contract __instance)
         {
             if (!BattleTechServerInstance_CheckForGameStart_Patch.Armed)
             {
                 return;
             }
+            Accepted = __instance;
+            MatchConditions.HostSuffix = null;
             BattleTechServerInstance_CheckForGameStart_Patch.Armed = false;
             try
             {

@@ -95,11 +95,10 @@ In the agreed order:
    **Built in 0.11.0, not yet play-tested** (spec/17). The licence allows it if players
    install the CAB themselves, unchanged. 30 Clan variants, 6 Clan Stars and 24 Clan weapons.
 
-## Requested 2026-11-09 (not started)
-- **Larger battle maps:** widen a mission's play area toward the whole map (Normal / Large /
-  Full), and check each map's edges.
-- **Environmental conditions:** extreme heat on desert maps (heat sinks shed less), wind and
-  dust storms with very poor visibility, and snow blizzards with white-out, cutting sensor and
-  visual ranges. Decided: the host picks a condition per mission in the Co-op window, or
-  "Random", which rolls one that suits the map's biome (blizzards only on snow maps).
+## Requested 2026-11-09
+- **Larger battle maps and weather: built in 0.16.0** (spec/19). Normal / Large / Huge battle
+  areas with spread spawns; Random-by-biome or chosen weather with Severe variants. Awaiting
+  play-test.
+- **Procedural maps:** declined for now (huge effort, no map tools exist); a short research
+  spike may follow once random operations, size and weather are tested.
 

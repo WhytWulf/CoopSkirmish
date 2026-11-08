@@ -73,7 +73,15 @@ this repository contains no game code or assets.
    The panel also lists who is in the lobby. The host can start alone or with
    up to three other players. Guests see the settings as a chat message.
 
-### Joining by address or code (0.12.0), no HBS services (0.13.0)
+### Weather and battle area (0.16.0)
+The host sets these in the Co-op window:
+- **Weather:** Random, Clear, Extreme heat, Dust storm, Blizzard, Heavy rain or Night fog, plus a **Severe** box for white-outs and scorching heat.
+  - **Random** rolls weather that suits the map, and is clear 40% of the time.
+  - The map's lighting changes to match where the map has a fitting look.
+- **Effects:** weather cuts sight and sensor range, makes long shots harder, and changes heat sinking. It stacks on the map's own effects, but heat sinks never drop below 40% and sight never below 15%. The terrain indicator in combat shows the active weather.
+- **Battle area:** Normal, Large (×1.5) or Huge (×2), kept inside the map's terrain. On skirmish and battle maps the lances also start further apart.
+
+## Joining by address or code (0.12.0), no HBS services (0.13.0)
 
 Since 0.13.0 multiplayer no longer uses HBS's online services at all, so **BtMpFix is no
 longer needed** (it can stay installed). When you click Multiplayer, the mod signs you in

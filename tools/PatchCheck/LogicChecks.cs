@@ -54,6 +54,7 @@ internal static class LogicChecks
         CheckVehicleHud();
         CheckClanData();
         CheckJoinCode();
+        CheckConditions();
         CheckStageC();
         CheckGameDefs();
 
@@ -365,6 +366,59 @@ internal static class LogicChecks
     }
 
     // Each vehicle HUD transpiler must find the mech-only cast it replaces (spec/16).
+    private static void CheckConditions()
+    {
+        // Start record round trip, with campaign and skirmish records in front.
+        foreach (string record in new[] { "coopsk|3", new CampaignStart("ovr_battle", 42, 5).Encode() })
+        {
+            string rest = MatchConditions.Strip(record + "~wx:4:1:2:ArcticDayFrozen", out var got);
+            Expect(rest == record, "conditions strip leaves the start record intact");
+            Expect(got != null && got.Weather == WeatherKind.Blizzard && got.Severe && got.Size == MapSize.Huge && got.Mood == "ArcticDayFrozen",
+                "conditions survive the start record");
+        }
+        Expect(MatchConditions.Strip("coopsk|3", out var none) == "coopsk|3" && none == null, "no conditions on an old record");
+        MatchConditions.Strip("coopsk|3~wx:0:0:0:", out var random);
+        Expect(random == null, "an unresolved Random is refused");
+        MatchConditions.Strip("coopsk|3~wx:6:0:1:", out var fog);
+        Expect(fog != null && fog.Weather == WeatherKind.Fog && fog.Mood == "", "empty mood kept as unchanged");
+
+        // Caps when weather stacks on the biome.
+        Expect(Math.Abs(WeatherEffects.CombinedHeatSinks(0.6f, 0.6f) - WeatherEffects.MinHeatSinks) < 1e-4, "heat-sink cap");
+        Expect(Math.Abs(WeatherEffects.CombinedHeatSinks(1f, 0.75f) - 0.75f) < 1e-4, "heat sinks stack below the cap");
+        foreach (WeatherKind w in Enum.GetValues(typeof(WeatherKind)))
+        {
+            foreach (bool severe in new[] { false, true })
+            {
+                var e = MatchConditions.EffectOf(w, severe);
+                Expect(e.Sight >= WeatherEffects.MinSight && e.Sensors > 0f, $"{w} sight within caps");
+            }
+        }
+
+        // Random only rolls conditions that suit the biome.
+        var rng = new Random(7);
+        for (int i = 0; i < 500; i++)
+        {
+            Expect(MatchConditions.Roll("lunarVacuum", rng) == WeatherKind.Clear, "no weather on the moon");
+            var desert = MatchConditions.Roll("desertParched", rng);
+            Expect(desert != WeatherKind.Blizzard && desert != WeatherKind.Rain && desert != WeatherKind.Random, "no snow or rain in the desert");
+            var polar = MatchConditions.Roll("polarFrozen", rng);
+            Expect(polar != WeatherKind.ExtremeHeat && polar != WeatherKind.DustStorm, "no heat or dust on ice");
+        }
+
+        // Visual moods.
+        var arctic = new[] { "ArcticDayFoggy", "ArcticDayFrozen", "ArcticNightFoggy", "Mission6" };
+        Expect(MatchConditions.PickMood(WeatherKind.Blizzard, arctic, rng) == "ArcticDayFrozen", "blizzard picks a frozen mood");
+        Expect(MatchConditions.PickMood(WeatherKind.Fog, arctic, rng) == "ArcticNightFoggy", "fog prefers a night fog");
+        Expect(MatchConditions.PickMood(WeatherKind.Rain, new[] { "AridDayClear" }, rng) == null, "no matching mood keeps the contract's");
+        Expect(MatchConditions.PickMood(WeatherKind.Clear, arctic, rng) == null, "clear keeps the contract's mood");
+
+        // Battle area: scaled, inside the terrain, never smaller than designed.
+        Expect(MapSizing.Widen(400, 0f, 2f, 924f) == 800, "huge doubles a central area");
+        Expect(MapSizing.Widen(600, 0f, 1.5f, 924f) == 900, "large is x1.5");
+        Expect(MapSizing.Widen(800, 600f, 2f, 924f) == 800, "an off-centre area keeps its designed size");
+        Expect(MapSizing.Widen(800, 500f, 1.5f, 924f) == 848, "clamped to the terrain edge");
+    }
+
     private static void CheckVehicleHud()
     {
         foreach (string method in new[] { "InitAbilityButtons", "RefreshDisplayedWeapons", "ShowWeaponsUpTo", "UpdateToolTipsSelf", "UpdateToolTipsFiring" })

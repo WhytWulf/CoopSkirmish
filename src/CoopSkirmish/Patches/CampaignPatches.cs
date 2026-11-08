@@ -26,7 +26,11 @@ namespace CoopSkirmish.Patches
         {
             if (Pending != null)
             {
-                __instance.ContractOverrideId = Pending;
+                if (MatchConditions.HostSuffix == null && Contract_Accept_Patch.Accepted != null)
+                {
+                    MatchConditions.HostSuffix = MatchConditions.Resolve(Contract_Accept_Patch.Accepted).Encode();
+                }
+                __instance.ContractOverrideId = Pending + MatchConditions.HostSuffix;
             }
         }
     }

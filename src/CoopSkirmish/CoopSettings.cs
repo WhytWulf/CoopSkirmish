@@ -39,5 +39,12 @@ namespace CoopSkirmish
 
         /// <summary>Which AI lances to field when the Clan pack is installed (spec/17).</summary>
         public static Opposition Opposition { get; set; } = Opposition.Mixed;
+
+        /// <summary>Weather for the next match (spec/19); Random rolls one suited to the map.</summary>
+        public static WeatherKind Weather { get; set; } = WeatherKind.Random;
+
+        public static bool Severe { get; set; }
+
+        public static MapSize Size { get; set; } = MapSize.Normal;
     }
 }

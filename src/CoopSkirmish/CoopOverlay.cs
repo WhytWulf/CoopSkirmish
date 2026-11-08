@@ -88,6 +88,16 @@ namespace CoopSkirmish
                 GUILayout.Label("Opposition");
                 opposition = (Opposition)GUILayout.Toolbar((int)opposition, OppositionNames);
             }
+            GUILayout.Label("Weather");
+            var weather = (WeatherKind)GUILayout.SelectionGrid((int)CoopSettings.Weather, MatchConditions.WeatherNames, 4);
+            GUI.enabled = enabled && weather != WeatherKind.Clear;
+            bool severe = GUILayout.Toggle(CoopSettings.Severe, " Severe (white-outs, scorching heat)");
+            GUI.enabled = enabled;
+            GUILayout.Label(weather == WeatherKind.Random ? "Random rolls weather that suits the map: clear 40% of the time."
+                : weather == WeatherKind.Clear ? "No weather effects."
+                : WeatherEffects.Describe(MatchConditions.Preview(weather, severe)), UiSkin.Muted);
+            GUILayout.Label("Battle area");
+            var size = (MapSize)GUILayout.Toolbar((int)CoopSettings.Size, new[] { "Normal", "Large (x1.5)", "Huge (x2)" });
             GUI.enabled = true;
 
             if (session != null)
@@ -103,8 +113,12 @@ namespace CoopSkirmish
             if (enabled != CoopSettings.Enabled || lances != CoopSettings.AiLanceCount
                 || difficulty != CoopSettings.Difficulty || budget != CoopSettings.BudgetCBills
                 || mission != CoopSettings.Mission || refits != CoopSettings.AiRefits
-                || opposition != CoopSettings.Opposition)
+                || opposition != CoopSettings.Opposition || weather != CoopSettings.Weather
+                || severe != CoopSettings.Severe || size != CoopSettings.Size)
             {
+                CoopSettings.Weather = weather;
+                CoopSettings.Severe = severe;
+                CoopSettings.Size = size;
                 CoopSettings.Enabled = enabled;
                 CoopSettings.AiLanceCount = lances;
                 CoopSettings.Difficulty = difficulty;
@@ -237,16 +251,20 @@ namespace CoopSkirmish
                 return "CO-OP vs AI: off (versus match)";
             }
             string difficultyName = DifficultyNames[(int)CoopSettings.Difficulty];
+            string weatherName = CoopSettings.Weather == WeatherKind.Random ? "random weather"
+                : CoopSettings.Weather == WeatherKind.Clear ? "clear weather"
+                : MatchConditions.Preview(CoopSettings.Weather, CoopSettings.Severe).Name.ToLowerInvariant();
+            string conditions = $", {weatherName}, {MatchConditions.SizeNames[(int)CoopSettings.Size].ToLowerInvariant()} battle area";
             if (CoopSettings.Mission != MissionType.Skirmish)
             {
-                return $"CO-OP vs AI: {CampaignMissions.Labels[(int)CoopSettings.Mission]} mission on a random campaign map, {difficultyName}";
+                return $"CO-OP vs AI: {CampaignMissions.Labels[(int)CoopSettings.Mission]} mission on a random campaign map, {difficultyName}{conditions}";
             }
             int index = System.Array.IndexOf(BudgetValues, CoopSettings.BudgetCBills);
             string budget = index >= 0 ? BudgetNames[index] : CoopSettings.BudgetCBills.ToString();
             string refitNote = CoopSettings.AiRefits ? ", AI field refits" : "";
             string clanNote = !ClanPack.Installed ? "" : CoopSettings.Opposition == Opposition.Clan ? ", Clan opposition"
                 : CoopSettings.Opposition == Opposition.Mixed ? ", Inner Sphere and Clan opposition" : "";
-            return $"CO-OP vs AI: {CoopSettings.AiLanceCount} AI lance(s), {difficultyName}, budget {budget}{refitNote}{clanNote}";
+            return $"CO-OP vs AI: {CoopSettings.AiLanceCount} AI lance(s), {difficultyName}, budget {budget}{refitNote}{clanNote}{conditions}";
         }
     }
 

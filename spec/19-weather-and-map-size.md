@@ -1,6 +1,6 @@
 # 19 – Weather and larger battle maps (design decisions)
 
-Status: decisions being settled with the user (grilling, 2026-11-09). Not built.
+Status: decisions settled with the user (grilling, 2026-11-09). Built in 0.16.0; not yet play-tested. Procedural maps: declined for now (option a); a research spike may follow later.
 
 Evidence tags: **[O]** observed in decompiled code (`reference/`) or the shipped data manifest. **[I]** inferred.
 
@@ -50,5 +50,43 @@ Evidence tags: **[O]** observed in decompiled code (`reference/`) or the shipped
 - **Spawns:** pushed apart from the centre by **half** the extra size, then snapped to valid ground nearby.
 - **Edges:** maps with rough or empty edges are capped at Large, using a list kept from play-test reports.
 
-## Open questions
-- How a contract's mood is chosen (needed for weather visuals).
+## Moods [O MetadataDatabase]
+- `Contract.GetMood` picks a random mood among those whose tags match the biome's required tags. The multiplayer server copies the lobby's mood into `contract.mapMood`, and combat reads `ActiveContract.mapMood`.
+- Supported moods per biome include:
+  - **Arctic** (polar/tundra): Day/Night/Sunset × Foggy/Frozen.
+  - **Arid** (desert/badlands): Day/Night/Sunset/Twilight Clear, DayWindy, Night/SunsetFoggy.
+  - **Verdant** (highlands/lowlands/coastal): AfternoonCloudy, …Foggy, DayRainy, DayWindy.
+  - **Jungle:** AfternoonMonsoon, DayMisty, NightMisty, SunsetFoggy.
+  - **Urban:** DaySmoggy, NightFoggy, Overcast.
+  - **Martian:** AfternoonDusty, Night, Sunset.
+  - **Lunar:** Night, Sunset.
+
+## Implementation (0.16.0)
+- **Host choice:** the Co-op window has Weather (Random, Clear, Extreme heat, Dust storm, Blizzard, Heavy rain, Night fog), a Severe box and Battle area (Normal, Large ×1.5, Huge ×2). The lobby chat summary includes them.
+- **Resolving:** when the StartGame messages are built, the host resolves Random (`MatchConditions.Roll`):
+  - Clear 40% of the time; otherwise one of the conditions suited to the biome.
+  - No weather on lunar maps; no snow or rain on desert maps; no heat or dust on ice.
+  - The Severe box applies to Random too.
+
+  It also picks the biome mood whose name best fits, by keyword (`PickMood`; for example "Frozen" for a blizzard, "Rainy" or "Monsoon" for rain). The result is appended to the start record as `~wx:<weather>:<severe>:<size>:<mood>`.
+- **Every machine:** a first-priority `LaunchContract` prefix strips the suffix, sets `MatchConditions.Current` and sets `contract.mapMood`. The campaign and skirmish parsers then see the old record.
+- **Heat:** `MapMetaData.TrackLoadedMaskDef` swaps the biome mask for a weathered copy (via JSON clone). The copy has heat sinks = biome × weather (minimum 40%), heat per turn added, and the weather named in the description. The HUD's terrain indicator shows it.
+- **Sight and sensors:** postfixes on `LineOfSight.GetSpotterRange` (minimum 15%) and `GetSensorRange`. The mask's `visibilityMultiplier` was not used, because it only applies to rays low through a cell (canopy), not to range.
+- **Accuracy:** `ToHit.GetRangeModifierForDist` adds the penalty at medium range and beyond. The attack preview and the AI see it too.
+- **Battle area:**
+  - The `RebuildEncounterBoundaryRectList` prefix widens each `EncounterBoundaryRectGameLogic` once: width = max(designed, min(designed × scale, 2 × (limit − |centre|))), where limit = 1024 − 50 (map edge band) − 50 m. The cached boundary texture is reset.
+  - **Precedent:** MissionControl's extended boundaries.
+- **Spawns (skirmish and SimpleBattle only):** in the `EncounterLayerData.ContractInitialize` prefix, each lance spawner moves outward from the designed centre by (scale − 1)/2 of its offset. If any unit point would be out of the area (40 m margin), in deep water, impassable or on the map boundary, it steps back toward the designed spot in tenths. Unit points are then dropped to the terrain height. Objective missions keep their designed spawns, because routes and bases are laid out around them.
+- **Cleared** on `OnCombatGameDestroyed`.
+- **PatchCheck:**
+  - start-record round trip (skirmish and campaign);
+  - unresolved Random refused;
+  - caps;
+  - Random by biome (500 rolls each);
+  - mood picks;
+  - widening maths.
+
+## Risks to watch in play
+- **Spawns:** whether every machine runs `EncounterLayerData.ContractInitialize` with the same result. If guests see units in different places, spawns must be moved only on the host, or before the scene is serialized.
+- **Map edges:** maps with rough or empty terrain at Huge go on the cap list.
+- **Weather visuals:** limited to each biome's mood presets. Weather on a map with no fitting mood keeps the contract's mood.
