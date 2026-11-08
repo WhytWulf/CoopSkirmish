@@ -73,6 +73,30 @@ this repository contains no game code or assets.
    The panel also lists who is in the lobby. The host can start alone or with
    up to three other players. Guests see the settings as a chat message.
 
+### Joining by address or code (0.12.0)
+
+HBS's lobby list is unreliable now that its online services are partly shut down. A
+host can be joined directly instead:
+
+1. **Host:** create the lobby. The **Co-op vs AI** window's **Invite players** section
+   shows your internet address and a join code (like `KX7M-4Q2P-DAB`), each with a
+   Copy button. Send one of them to your friends (Discord, Steam chat, anything).
+2. **Guest:** on the multiplayer lobby screen, click **Join by address or code**, paste
+   it and click **Join**. Players on the same home network can use the "Same network"
+   address instead.
+
+The game uses **UDP port 16052** on the host. When you host, the mod asks your router to
+open it automatically (UPnP). If the window says the router didn't, either let a friend
+host, or forward UDP 16052 to your PC in your router's settings (look for "port
+forwarding"). To keep strangers out, set a lobby password when creating the lobby. A
+password is now required from every guest; before, the game let in anyone who didn't
+send one.
+
+To find your internet address, the mod asks your router first. If the router doesn't
+say, it makes one request to `api.ipify.org`, a public "what is my IP" service; nothing
+else is sent. Every machine keeps a connection history in
+`mods/CoopSkirmish/CoopNetwork.log`. Send it along with any connection problem.
+
 In combat a **Turn order** window shows who is acting now and the predicted
 activations for the rest of the round: player, mech and phase. A "Your turn"
 banner appears when your activation starts. Enemy mechs you can't see are not

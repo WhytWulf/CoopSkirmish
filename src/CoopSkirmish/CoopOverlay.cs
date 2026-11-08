@@ -115,7 +115,62 @@ namespace CoopSkirmish
                 lobby.RefreshLobbyStatusMessage();
                 CoopNotice.SendIfGuestsPresent();
             }
+            DrawInvite();
             GUI.DragWindow();
+        }
+
+        // Where guests connect (spec/18 decisions 2-4).
+        private void DrawInvite()
+        {
+            if (HostAddress.Router == HostAddress.PortState.Unknown)
+            {
+                return;
+            }
+            GUILayout.Label("Invite players", UiSkin.Section);
+            if (HostAddress.PublicIp == null)
+            {
+                GUILayout.Label(HostAddress.Busy ? "Finding your internet address..." : UiSkin.Color(UiSkin.BadHex, "Could not find your internet address. See CoopNetwork.log."), UiSkin.Muted);
+            }
+            else
+            {
+                InviteRow("Address", HostAddress.PublicAddress);
+                InviteRow("Join code", HostAddress.Code);
+            }
+            if (!string.IsNullOrEmpty(HostAddress.LanIp))
+            {
+                InviteRow("Same network", $"{HostAddress.LanIp}:{HostAddress.Port}");
+            }
+            string port;
+            switch (HostAddress.Router)
+            {
+                case HostAddress.PortState.Opened:
+                    port = UiSkin.Color(UiSkin.GoodHex, $"Your router opened UDP {HostAddress.Port} automatically.");
+                    break;
+                case HostAddress.PortState.Checking:
+                    port = "Asking your router to open the game port...";
+                    break;
+                case HostAddress.PortState.RouterRefused:
+                case HostAddress.PortState.NoRouterSupport:
+                    port = UiSkin.Color(UiSkin.BadHex, $"Your router didn't open the port automatically. Forward UDP {HostAddress.Port} to this PC (see the README), or let your friend host.");
+                    break;
+                default:
+                    port = "";
+                    break;
+            }
+            GUILayout.Label(port, UiSkin.Muted);
+            GUILayout.Label("Guests use \"Join by address or code\" on the multiplayer screen. Set a lobby password when creating the lobby to keep strangers out.", UiSkin.Muted);
+        }
+
+        private static void InviteRow(string label, string value)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(label, GUILayout.Width(110));
+            GUILayout.Label(UiSkin.Color(UiSkin.AccentHex, value));
+            if (GUILayout.Button("Copy", GUILayout.Width(64)))
+            {
+                GUIUtility.systemCopyBuffer = value;
+            }
+            GUILayout.EndHorizontal();
         }
 
         public static string Describe()

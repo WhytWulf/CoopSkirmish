@@ -53,6 +53,7 @@ internal static class LogicChecks
         CheckAirSupport();
         CheckVehicleHud();
         CheckClanData();
+        CheckJoinCode();
         CheckStageC();
         CheckGameDefs();
 
@@ -320,6 +321,47 @@ internal static class LogicChecks
         {
             Expect(false, "air support invocation builds: " + ex.GetBaseException().Message);
         }
+    }
+
+    // Join codes round-trip, reject typos, and addresses parse (spec/18).
+    private static void CheckJoinCode()
+    {
+        var random = new Random(7);
+        int ok = 0;
+        for (int i = 0; i < 2000; i++)
+        {
+            var bytes = new byte[4];
+            random.NextBytes(bytes);
+            int port = random.Next(1, 65536);
+            string code = JoinCode.Encode(new System.Net.IPAddress(bytes), port);
+            if (JoinCode.TryDecode(code.ToLowerInvariant(), out var back) && back.Port == port
+                && back.Address.Equals(new System.Net.IPAddress(bytes)) && code.Length == 13)
+            {
+                ok++;
+            }
+        }
+        Expect(ok == 2000, $"join codes round-trip ({ok}/2000)");
+        string sample = JoinCode.Encode(System.Net.IPAddress.Parse("203.0.113.7"), 16052);
+        int caught = 0;
+        for (int i = 0; i < sample.Length; i++)
+        {
+            if (sample[i] == '-')
+            {
+                continue;
+            }
+            char other = sample[i] == '7' ? '8' : '7';
+            if (!JoinCode.TryDecode(sample.Substring(0, i) + other + sample.Substring(i + 1), out _))
+            {
+                caught++;
+            }
+        }
+        Console.WriteLine($"join code {sample}: {caught}/11 single-character typos rejected");
+        Expect(caught == 11, "every single-character typo in a join code is rejected");
+        Expect(JoinCode.TryParse("203.0.113.7", 16052, out var a, out _) && a.Port == 16052, "bare address uses the game port");
+        Expect(JoinCode.TryParse(" 203.0.113.7:2000 ", 16052, out var b, out _) && b.Port == 2000, "address with port");
+        Expect(JoinCode.TryParse(sample, 16052, out var c, out _) && c.ToString() == "203.0.113.7:16052", "code parses as an address");
+        Expect(!JoinCode.TryParse("203.0.113.7:99999", 16052, out _, out _), "bad port refused");
+        Expect(!JoinCode.TryParse("", 16052, out _, out _), "empty input refused");
     }
 
     // Each vehicle HUD transpiler must find the mech-only cast it replaces (spec/16).

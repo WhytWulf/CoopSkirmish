@@ -1,6 +1,6 @@
 # 18 – Multiplayer connectivity without HBS services (design decisions)
 
-Status: decisions being settled with the user (grilling, 2026-11-09). Implementation not started.
+Status: decisions settled with the user (grilling, 2026-11-09). Steps 1-2 built in 0.11.3 and 0.12.0; not yet tested between two machines.
 Background: spec/01 §5 (Direct/LAN path), spec/02 (lobby).
 
 ## Problem
@@ -23,10 +23,15 @@ The game's own Direct path (Lidgren UDP 16052, no HBS token) works, but has no U
 3. **Finding the lobby.**
    - The host's lobby shows its public address (`ip:port`) with a Copy button, and also a short **join code** that encodes the same address. No server is involved.
    - The multiplayer screen has a "Join by address or code" box that accepts either.
+   - **Join code:** 48 bits (IPv4 and port) as 10 Crockford base-32 characters, plus one Luhn mod-32 check character, shown as `XXXX-XXXX-XXX`. Every single-character typo is rejected (PatchCheck).
+   - **Join flow:** Lidgren `DiscoverKnownPeer(ip:port)` returns the host's game info, including the server token. The mod replaces its `LocalAddresses` with the typed address and hands it to `GameBrowser.JoinGame`, so the stock password prompt, curtain and errors apply.
+   - **Placement:** the browser button is the main route, and main-menu entries are the fallback for when the browser won't load (step 3).
+   - **Player name:** the Steam name on Steam; otherwise the local profile callsign (step 3).
 4. **Public IP.**
    - It comes from the router (UPnP) first.
    - Failing that, one request to a public what-is-my-IP service (allowed by the user; documented in the README).
-5. **Optional lobby password,** off by default. The handshake already carries a password hash.
+5. **Optional lobby password,** off by default, set with the stock lobby password field. The handshake already carries a password hash.
+   - The stock check is skipped when the guest sends no hash [O `NetworkServerAuthentication`], so a password protected nothing. With a password set, every guest must now match it. The host's own connection is exempt, matched by `SessionState.HostPlayerID`.
 6. **Steam extras (later phase):**
    - Join through the Steam friends list.
    - Possibly Steam relay, for players who can't open a port.

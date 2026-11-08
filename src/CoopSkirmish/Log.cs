@@ -6,6 +6,7 @@ namespace CoopSkirmish
     internal static class Log
     {
         private static string path;
+        private static readonly object Gate = new object();
 
         public static void Init(string modDirectory)
         {
@@ -36,7 +37,10 @@ namespace CoopSkirmish
             {
                 return;
             }
-            File.AppendAllText(path, $"{DateTime.Now:HH:mm:ss.fff} [{level}] {message}{Environment.NewLine}");
+            lock (Gate)
+            {
+                File.AppendAllText(path, $"{DateTime.Now:HH:mm:ss.fff} [{level}] {message}{Environment.NewLine}");
+            }
         }
     }
 }
