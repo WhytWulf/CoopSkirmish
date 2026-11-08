@@ -78,6 +78,15 @@ this repository contains no game code or assets.
 - **AI variety:** AI lances now often field a different variant of each chassis, so a 55-tonner's silhouette no longer tells you its weapons.
 - **Era:** the host picks one in the Co-op window (Any, Star League, Succession Wars, Clan Invasion or Civil War). Enemy 'Mechs are then only ones in service by that era's end; Clan opposition still appears if chosen.
 
+## Era for the lobby and store (0.22.0)
+The host's era now also limits what players are **offered**:
+- **Lobby:** the 'Mech list and the preset lances.
+- **Company store:** 'Mechs, parts and equipment. There are no Clan weapons for sale before 3050, and no rotary autocannons before 3062.
+
+'Mechs and parts you already own are never taken away. But a Clan 'Mech in the Succession Wars can only be repaired from salvage, so field it carefully.
+
+Each player can tick **Show all eras in my 'Mech list** (the host in the Co-op window, guests in the small "Co-op era" window). This affects the lobby list only, not the store.
+
 ## More Clan configurations (0.21.0, Clan pack 1.1.0)
 Every Clan OmniMech now comes in at least three pod configurations (Prime, A, B, C, D), 85 Clan 'Mechs in all. A Timber Wolf might carry LRMs, SRMs, Gauss rifles, autocannons or ER PPCs, so you can't tell its loadout from its silhouette. Clan Stars mix configurations, and the company store sells them. **Update the CoopSkirmishClan folder too.**
 

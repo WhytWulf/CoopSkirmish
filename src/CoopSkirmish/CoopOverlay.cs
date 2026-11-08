@@ -61,10 +61,54 @@ namespace CoopSkirmish
             }
         }
 
+        private Rect guestWindow = new Rect(Screen.width - 330, 120, 310, 0);
+
+        private bool IsGuestInLobby
+        {
+            get
+            {
+                if (lobby == null || lobby.LobbyState == MultiplayerSkirmishLobby.SkirmishLobbyState.LobbyNotLive)
+                {
+                    return false;
+                }
+                var state = Traverse.Create(lobby).Field("_state").GetValue<MultiplayerLobbyState>();
+                return state != null && !state.IsHost();
+            }
+        }
+
+        // "Show all eras" for the lobby 'Mech list: each player's own choice.
+        private void DrawShowAll()
+        {
+            bool showAll = GUILayout.Toggle(EraSync.ShowAll, " Show all eras in my 'Mech list");
+            if (showAll != EraSync.ShowAll)
+            {
+                EraSync.ShowAll = showAll;
+                LobbyEra.Refresh(lobby);
+            }
+        }
+
+        private void DrawGuestWindow(int id)
+        {
+            var era = EraSync.HostEra;
+            GUILayout.Label("Era: " + ForceVariety.EraNames[(int)era] + (era == Era.Any ? "" : $" ({ForceVariety.EraYears[(int)era]})"));
+            if (era != Era.Any)
+            {
+                GUILayout.Label("The lobby 'Mech list and your company store follow the host's era. 'Mechs you own are kept.", UiSkin.Muted);
+                DrawShowAll();
+            }
+            GUI.DragWindow();
+        }
+
         private void OnGUI()
         {
             if (!CanEdit)
             {
+                if (IsGuestInLobby)
+                {
+                    UiSkin.Use();
+                    guestWindow = GUILayout.Window(GetInstanceID() + 1, guestWindow, DrawGuestWindow, "Co-op era");
+                    UiGuard.Cover(GetInstanceID() + 1, guestWindow);
+                }
                 return;
             }
             UiSkin.Use();
@@ -123,12 +167,14 @@ namespace CoopSkirmish
                 lanceRole = (LanceRole)GUILayout.Toolbar((int)lanceRole, Factions.RoleNames);
                 GUILayout.Label("Generated from every 'Mech the faction fields in the era. A heavy role on a low budget fields the cheapest lance that fits the role.", UiSkin.Muted);
             }
-            GUILayout.Label("Era (enemy 'Mechs)");
+            GUILayout.Label("Era");
             var era = (Era)GUILayout.SelectionGrid((int)CoopSettings.Era, ForceVariety.EraNames, 3);
             GUILayout.Label("Enemy DLC: " + DlcText(), UiSkin.Muted);
+            DrawShowAll();
             if (era != Era.Any)
             {
-                GUILayout.Label($"{ForceVariety.EraYears[(int)era]}: only 'Mechs in service by then. Clan opposition still appears if chosen.", UiSkin.Muted);
+                GUILayout.Label($"{ForceVariety.EraYears[(int)era]}: the AI, the lobby 'Mech list and the company store only have 'Mechs and gear in service by then. "
+                                + "Owned 'Mechs are kept. Clan opposition still appears if chosen.", UiSkin.Muted);
             }
             GUILayout.Label("Weather");
             var weather = (WeatherKind)GUILayout.SelectionGrid((int)CoopSettings.Weather, MatchConditions.WeatherNames, 4);
@@ -152,6 +198,7 @@ namespace CoopSkirmish
                 }
             }
 
+            bool eraChanged = era != CoopSettings.Era;
             if (enabled != CoopSettings.Enabled || lances != CoopSettings.AiLanceCount
                 || difficulty != CoopSettings.Difficulty || budget != CoopSettings.BudgetCBills
                 || mission != CoopSettings.Mission || refits != CoopSettings.AiRefits
@@ -172,6 +219,10 @@ namespace CoopSkirmish
                 CoopSettings.Mission = mission;
                 CoopSettings.AiRefits = refits;
                 CoopSettings.Opposition = opposition;
+                if (eraChanged)
+                {
+                    LobbyEra.Refresh(lobby); // sends the era to guests and refilters the lobby list
+                }
                 lobby.RefreshLobbyStatusMessage();
                 CoopNotice.SendIfGuestsPresent();
             }

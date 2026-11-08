@@ -40,6 +40,7 @@ namespace CoopSkirmish.Patches
                 }
             }
             Log.Info($"Lobby: {added} canon variants added to the 'Mech list ({list.Count} in all)");
+            LobbyEra.Apply(lobby);
         }
     }
 

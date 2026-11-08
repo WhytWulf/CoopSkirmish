@@ -144,7 +144,8 @@ namespace CoopSkirmish
                 return;
             }
             GUILayout.Label($"Local store with {company.Store.Industry} goods; new stock in {CompanyShop.DaysToRestock(company)} days. "
-                            + "Spare parts are fitted with Refit in the Mech Bay.", wrap);
+                            + "Spare parts are fitted with Refit in the Mech Bay."
+                            + (EraSync.Current == Era.Any ? "" : $" {ForceVariety.EraNames[(int)EraSync.Current]} era: only 'Mechs and gear in service by {ForceVariety.EndYear(EraSync.Current)}."), wrap);
             storeView = GUILayout.Toolbar(storeView, StoreViews);
             if (storeView == 0)
             {
@@ -158,7 +159,8 @@ namespace CoopSkirmish
 
         private void DrawBuy(Company company)
         {
-            var items = company.Store.Items;
+            // Out-of-era stock stays on the shelf but isn't offered (spec/20 decision 8).
+            var items = company.Store.Items.Where(i => CompanyShop.InEra(i.Kind, i.Id)).ToList();
             BuyGroup(company, "Mechs", items.Where(i => i.Kind == StoreItemKind.Mech));
             BuyGroup(company, "Mech parts", items.Where(i => i.Kind == StoreItemKind.MechPart));
             foreach (var type in StoreOrder)

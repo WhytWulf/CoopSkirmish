@@ -146,8 +146,16 @@ namespace CoopSkirmish
             }
         }
 
+        /// <summary>Whether the store offers an item in the current era (spec/20 decision 8; no "show all").</summary>
+        public static bool InEra(StoreItemKind kind, string id) =>
+            kind == StoreItemKind.Component ? EraSync.EquipmentOffered(id, EraSync.Current) : EraSync.Offered(id, EraSync.Current);
+
         private static bool Available(StoreItemKind kind, ComponentType type, string id)
         {
+            if (!InEra(kind, id))
+            {
+                return false;
+            }
             return kind == StoreItemKind.Component
                 ? CompanyInventory.Tradeable(CompanyInventory.ComponentDef(type, id))
                 : CompanyInventory.Tradeable(CompanyInventory.StockMech(id));

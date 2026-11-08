@@ -45,7 +45,7 @@ Status: decisions being settled with the user (grilling, 2026-11-09). Not built.
 
 ## Build order
 1. Variant engine and canon table, with intro years. **Built in 0.18.0.**
-2. Era selector for the AI. **Built in 0.18.0.** Still to do: the lobby list filter with "show all", and the company store and salvage.
+2. Era selector for the AI. **Built in 0.18.0.** Lobby list with "show all" and the company store: **built in 0.22.0.**
 3. Faction and Role selectors, generated lances, variety memory, signature formations. **Built in 0.19.0.**
 4. DLC detection shared through the lobby. **Built in 0.20.0.**
 5. More Clan Omni configurations. **Built in 0.21.0** (Clan pack 1.1.0).
@@ -115,3 +115,24 @@ Status: decisions being settled with the user (grilling, 2026-11-09). Not built.
 - **Visuals:** every weapon fits a slot its CAB model can show (the generator reports no fallbacks).
 - **Variety:** `ForceVariety.Vary` now swaps a Clan 'Mech for another configuration of the same chassis (70%, no repeats in a Star), so the stock Clan Stars rotate too. The faction generator and the company store pick them up automatically.
 - **PatchCheck:** every Omni has at least three configurations; the pack's hardpoint and weight checks cover all 85.
+
+## Implementation (0.22.0): era for what players are offered
+- **Getting the era to guests:** the host's `NetworkGameInterface.SendGameSettings` prefix appends era + 1 zero-width spaces (U+200B) to `MultiplayerLobbySettings.LobbyName`. The server keeps the settings and sends them to every guest, including late joiners. The guests' `GameContractMessageHandler.HandleMessage` prefix reads the era before the lobby reacts, then strips the marks. When the host changes the era, the window calls the lobby's `OnLobbySettingsChanged`, which re-sends the settings and rebuilds the lance panel. On the host the marks stay in its own lobby name; they are zero-width.
+- **Offered = strict.** Intro year ≤ era end, with **no Clan exception for players**: Clan 'Mechs from 3050. (The Clan exception applies only to AI opposition.)
+- **Lobby:** each time the lance panel is built (`InitializeLanceModule` prefix), the 'Mech list and the preset lances are cut to the era. Full copies are kept, so switching back restores them. `stockMechDict` is left whole, so saved lances still load.
+- **Show all eras:** each player's own switch: in the host's Co-op window, and in a small "Co-op era" window for guests that shows the host's era. It applies to the lobby list only, never to the store.
+- **Store:** generation skips out-of-era 'Mechs, 'Mech parts and gear; out-of-era stock already on the shelf is hidden. The header names the era.
+- **Equipment years** (`EraSync.EquipmentYears`): Clan weapons and Clan DHS from 3050. The mod's Inner Sphere weapons use canon dates:
+  - Streak SRM 2: 2647.
+  - Streak SRM 4/6 and MRM: 3058.
+  - Light Gauss: 3056; Heavy Gauss: 3061.
+  - RAC and iNarc: 3062.
+  - Rocket launchers: 3064.
+  - Light/Heavy PPC and ER Flamer: 3067.
+  - LAC, Light/Heavy MG and Plasma Rifle: 3068.
+  - Artemis IV: 2598.
+
+  Base-game gear is available in every era.
+- **Salvage:** not filtered. It comes from units on the field, which the AI era already limits. With Clan opposition in an early era, salvage is the only source of Clan parts, which is the intended risk.
+- **Owned 'Mechs and inventory:** never touched.
+- **PatchCheck:** the lobby-name round trip for every era; plain names; Clan 'Mechs and gear by era; the mod's equipment years.

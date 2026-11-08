@@ -58,6 +58,7 @@ internal static class LogicChecks
         CheckVariants();
         CheckFactions();
         CheckDlcShare();
+        CheckEraOffers();
         CheckStageC();
         CheckGameDefs();
 
@@ -530,6 +531,33 @@ internal static class LogicChecks
         int bases = VariantTable.Variants.Count(v => VariantBuilder.BaseOf(VariantBuilder.VariantId(v)) == v.Base);
         Expect(bases == VariantTable.Variants.Count(), "every variant maps to its base");
         Expect(VariantBuilder.BaseOf("mechdef_atlas_AS7-D") == null, "stock ids have no base");
+    }
+
+    private static void CheckEraOffers()
+    {
+        foreach (Era era in Enum.GetValues(typeof(Era)))
+        {
+            string name = EraSync.Encode("My lobby", era);
+            Expect(EraSync.Decode(name) == era && EraSync.Strip(name) == "My lobby", $"lobby name carries {era}");
+            Expect(EraSync.Decode(EraSync.Encode(name, Era.Any)) == Era.Any, "re-encoding replaces the era");
+        }
+        Expect(EraSync.Decode("My lobby") == null && EraSync.Decode(null) == null, "a plain name carries no era");
+        Expect(EraSync.Decode("x" + new string(EraSync.Mark, 9)) == null, "too many marks is no era");
+        string clan = ClanPack.MechPrefix + "madcat_Prime";
+        Expect(!EraSync.Offered(clan, Era.SuccessionWars) && EraSync.Offered(clan, Era.ClanInvasion) && EraSync.Offered(clan, Era.Any),
+            "Clan 'Mechs offered only from 3050 (no exception for players)");
+        Expect(!EraSync.EquipmentOffered("Weapon_Coop_C_ERML", Era.SuccessionWars) && EraSync.EquipmentOffered("Weapon_Coop_C_ERML", Era.ClanInvasion),
+            "Clan weapons sold from 3050");
+        Expect(!EraSync.EquipmentOffered("Gear_Coop_ClanDHS", Era.StarLeague), "Clan heat sinks not in the Star League");
+        Expect(EraSync.EquipmentOffered("Weapon_LRM_LRM5_0-STOCK", Era.StarLeague), "base gear in every era");
+        Expect(EraSync.EquipmentOffered("Weapon_Coop_StreakSRM2", Era.StarLeague) && !EraSync.EquipmentOffered("Weapon_Coop_StreakSRM4", Era.SuccessionWars),
+            "IS Streak 2 is Star League, Streak 4 from 3058");
+        Expect(EraSync.EquipmentOffered("Weapon_Coop_HeavyGauss", Era.ClanInvasion) && !EraSync.EquipmentOffered("Weapon_Coop_RAC5", Era.ClanInvasion),
+            "Heavy Gauss by 3061, RAC from 3062");
+        foreach (string id in EraSync.EquipmentYears.Keys)
+        {
+            Expect(EraSync.EquipmentOffered(id, Era.CivilWar), $"{id} is available by the Civil War");
+        }
     }
 
     private static void CheckVehicleHud()
