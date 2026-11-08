@@ -51,7 +51,7 @@ Status: decisions being settled with the user (grilling, 2026-11-09). Not built.
 5. More Clan Omni configurations.
 
 ## Implementation (0.18.0)
-- **Table:** `VariantTable` has 128 canon variants on 50 chassis, from TRO 3025, 3039, 3050 and 3058, translated to the game's equipment: standard, ER and pulse lasers, PPC and ER PPC, AC, Gauss, LRM, SRM, MG, flamer and double heat sinks. It also holds intro years for every stock variant (approximate where canon is unclear). Loadouts list only weapons, ammo and jump jets.
+- **Table:** `VariantTable` has 128 canon variants on 51 chassis, from TRO 3025, 3039, 3050 and 3058, translated to the game's equipment: standard, ER and pulse lasers, PPC and ER PPC, AC, Gauss, LRM, SRM, MG, flamer and double heat sinks. It also holds intro years for every stock variant (approximate where canon is unclear). Loadouts list only weapons, ammo and jump jets.
 - **Builder** (`VariantBuilder`, at runtime):
   - Clones the base MechDef and ChassisDef (JSON round trip), keeps fixed and non-weapon equipment, then places the listed parts. A part that doesn't fit its location overflows to a neighbouring one.
   - Balances tonnage: armor goes down to 50% of the base's at most, otherwise the last weapons are dropped. Free weight raises armor to 80% of max, then adds heat sinks (double if the variant says so), and any remainder goes into armor.
