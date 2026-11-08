@@ -29,3 +29,11 @@ Status: decisions being settled with the user (grilling, 2026-11-09). Not built.
    - as many different 'Mechs and variants as possible;
    - generation should prefer variety, avoiding repeats in a lance and recently seen variants;
    - the same chassis should turn up with different loadouts, so a silhouette doesn't give away the weapons.
+6. **Where more 'Mechs come from: (c), starting with (a).**
+   - **First:** canon variants generated on the existing models: about 4–6 per Inner Sphere chassis (59 chassis, 139 variants today), plus more Omni configurations for the 24 Clan chassis.
+   - **Later:** new chassis from the community asset bundles, which each player installs unchanged.
+7. **DLC: (b) autodetect.** Each player's owned DLC (Flashpoint, Urban Warfare, Heavy Metal) is detected. The host fields only units from DLC that everyone in the lobby owns.
+
+## Findings
+- **Appearance dates:** the MDD `UnitDef.MinAppearanceDate` is set for only 4 of 139 'Mechs [O MetadataDatabase], so the mod needs its own intro-year table.
+- **DLC data:** DLC 'Mech and chassis defs ship inside asset bundles, not `StreamingAssets/data`, so offline generation can't read their slot layouts. Variants are therefore built **at runtime** from the loaded base MechDef: clone it, replace the inventory, and register it in the DataManager. A variant whose base isn't loaded (DLC not owned) simply doesn't exist on that machine.
