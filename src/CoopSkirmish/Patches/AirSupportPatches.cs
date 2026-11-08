@@ -69,6 +69,10 @@ namespace CoopSkirmish.Patches
         {
             var panel = __instance.gameObject.GetComponent<AirSupportPanel>() ?? __instance.gameObject.AddComponent<AirSupportPanel>();
             panel.Bind(__instance, Combat);
+            if (__instance.gameObject.GetComponent<ConnectionWatch>() == null)
+            {
+                __instance.gameObject.AddComponent<ConnectionWatch>();
+            }
         }
     }
 }

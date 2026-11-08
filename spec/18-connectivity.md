@@ -1,6 +1,6 @@
 # 18 – Multiplayer connectivity without HBS services (design decisions)
 
-Status: decisions settled with the user (grilling, 2026-11-09). Steps 1-3 built in 0.11.3-0.13.0; not yet tested between two machines.
+Status: decisions settled with the user (grilling, 2026-11-09). Steps 1-3 and part of 4 built in 0.11.3-0.13.1; not yet tested between two machines.
 Background: spec/01 §5 (Direct/LAN path), spec/02 (lobby).
 
 ## Problem
@@ -67,6 +67,13 @@ The game's own Direct path (Lidgren UDP 16052, no HBS token) works, but has no U
     - Each session starts with a header: date, mod version, role, players.
     - It records connect, join, leave, drop, recovery, timeout, AI takeover, match end and the reason, the UPnP and port-reachability results, and handshake refusals with the reason.
     - At 5 MB it is renamed to `CoopNetwork.old.log`.
+
+## Step 4 implementation (0.13.1)
+- **Timeout:** every Lidgren socket gets `ConnectionTimeout = 60`.
+- **Banner:** `ConnectionWatch` reads each connection's `m_timeoutDeadline`, so silence = 60 − (deadline − now). From 4 s of silence it shows "Waiting for X to reconnect… Ns". The host watches each guest; a guest watches the host. Blips and recoveries are logged.
+- **Guest leaves mid-match:** in co-op, `CombatHUDMultiplayer.OnUserDisconnected` no longer shows the stock popup whose only button ends the match. Losing the host still ends it.
+- **Stage 1 takeover:** the dropped player's team is recorded (`CoopSlots.TeamForSlot`). On the host, whenever that team is the active turn actor, each unit is ended with `ReserveActorInvocation(unit, DONE, round)`, the game's own replicated "done" command, so the units hold position.
+- **Stage 2 takeover:** an allied AI fights with the units. See the open question.
 
 ## Build order
 1. Connection log, and the sync-point fix for leavers.

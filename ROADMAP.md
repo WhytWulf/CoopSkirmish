@@ -94,3 +94,11 @@ In the agreed order:
    and loader allow it, plus Clan technology and omni variants with pod space.
    **Built in 0.11.0, not yet play-tested** (spec/17). The licence allows it if players
    install the CAB themselves, unchanged. 30 Clan variants, 6 Clan Stars and 24 Clan weapons.
+
+## Requested 2026-11-09 (not started)
+- **Larger battle maps:** widen a mission's play area toward the whole map (Normal / Large /
+  Full), and check each map's edges.
+- **Environmental conditions:** extreme heat on desert maps (heat sinks shed less), wind and
+  dust storms with very poor visibility, and snow blizzards with white-out, cutting sensor and
+  visual ranges. Random operations could roll these.
+

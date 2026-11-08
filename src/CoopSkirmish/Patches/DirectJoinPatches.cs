@@ -24,6 +24,7 @@ namespace CoopSkirmish.Patches
 
         public static void Postfix(LidgrenEndpoint __instance, bool acceptingConnections)
         {
+            ConnectionWatch.Configure(__instance);
             if (acceptingConnections && __instance.Configuration != null)
             {
                 HostAddress.Configure(__instance.Configuration);
