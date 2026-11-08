@@ -64,7 +64,7 @@ namespace CoopSkirmish
 
         private void Draw(int id)
         {
-            GUILayout.Label("Paste the address (like 203.0.113.7:16052) or the join code (like KX7M-4Q2P-DAB) from the host's Co-op window.", UiSkin.Muted);
+            GUILayout.Label("Paste the address (like 203.0.113.7:16052) or the join code (like KX7M-4Q2P-DAB) from the host's Co-op window. Test checks the host can be reached without joining.", UiSkin.Muted);
             GUI.SetNextControlName("CoopJoinInput");
             input = GUILayout.TextField(input ?? "", 64);
             GUILayout.BeginHorizontal();
@@ -74,6 +74,10 @@ namespace CoopSkirmish
             if (GUILayout.Button("Join") || (enter && GUI.enabled))
             {
                 DirectJoin.Start(browser, input);
+            }
+            if (GUILayout.Button("Test"))
+            {
+                DirectJoin.Start(browser, input, test: true);
             }
             GUI.enabled = true;
             if (GUILayout.Button(DirectJoin.Waiting ? "Stop" : "Close"))

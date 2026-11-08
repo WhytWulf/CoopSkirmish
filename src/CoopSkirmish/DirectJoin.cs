@@ -21,12 +21,14 @@ namespace CoopSkirmish
         private static IPEndPoint target;
         private static float deadline;
         private static bool waiting;
+        private static bool testOnly;
 
         public static string Status { get; private set; }
 
         public static bool Waiting => waiting;
 
-        public static void Start(GameBrowser gameBrowser, string input)
+        /// <summary>Ask the address for its lobby; join it unless testOnly (the "Test" button).</summary>
+        public static void Start(GameBrowser gameBrowser, string input, bool test = false)
         {
             if (waiting)
             {
@@ -46,12 +48,13 @@ namespace CoopSkirmish
             }
             browser = gameBrowser;
             target = endPoint;
+            testOnly = test;
             deadline = Time.unscaledTime + AnswerSeconds;
             waiting = true;
             UnityGameInstance.BattleTechGame.MessageCenter.AddSubscriber(MessageCenterMessageType.ServerDiscovered, OnDiscovered);
             peer.DiscoverKnownPeer(endPoint);
             Status = $"Asking {endPoint} for its lobby...";
-            NetLog.Event($"Joining: asking {endPoint} (typed \"{input.Trim()}\") for its lobby");
+            NetLog.Event($"{(test ? "Testing" : "Joining")}: asking {endPoint} (typed \"{input.Trim()}\") for its lobby");
         }
 
         public static void Update()
@@ -60,7 +63,7 @@ namespace CoopSkirmish
             {
                 Stop();
                 Status = $"No answer from {target}. Check the address or code, that the host is in their lobby, and that UDP {target.Port} is open on the host's router.";
-                NetLog.Event($"Joining: no answer from {target} within {AnswerSeconds:0} s");
+                NetLog.Event($"{(testOnly ? "Testing" : "Joining")}: no answer from {target} within {AnswerSeconds:0} s");
             }
         }
 
@@ -89,7 +92,12 @@ namespace CoopSkirmish
             info.LocalAddresses = new[] { target.Address.ToString() };
             info.Port = (ushort)target.Port;
             info.RemoteAddress = null;
-            NetLog.Event($"Joining: {target} answered: lobby \"{info.Name}\" hosted by {info.HostPlayerName}, {info.PlayerCount}/{info.MaxPlayerCount} players, password {(info.PasswordLocked ? "yes" : "no")}");
+            NetLog.Event($"{(testOnly ? "Testing" : "Joining")}: {target} answered: lobby \"{info.Name}\" hosted by {info.HostPlayerName}, {info.PlayerCount}/{info.MaxPlayerCount} players, password {(info.PasswordLocked ? "yes" : "no")}");
+            if (testOnly)
+            {
+                Status = $"Reachable: \"{info.Name}\" hosted by {info.HostPlayerName}, {info.PlayerCount}/{info.MaxPlayerCount} players. The host's port is open.";
+                return;
+            }
             if (info.PlayerCount >= info.MaxPlayerCount)
             {
                 Status = "That lobby is full.";

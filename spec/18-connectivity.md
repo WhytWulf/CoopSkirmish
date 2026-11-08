@@ -19,7 +19,7 @@ The game's own Direct path (Lidgren UDP 16052, no HBS token) works, but has no U
 2. **Reaching the host.**
    - The mod asks the router to open the port automatically (UPnP, through Lidgren's own support).
    - If that fails, the player gets a clear message to forward UDP 16052 manually, or to let the other player host.
-   - The host can check whether the port is reachable.
+   - **Reachability:** a PC cannot reliably test its own public port, because many routers don't loop back to their own public address. So the check is the join attempt itself, plus a **Test** button in a guest's join window: it asks the host's address for its lobby without joining, and reports "reachable" or "no answer".
 3. **Finding the lobby.**
    - The host's lobby shows its public address (`ip:port`) with a Copy button, and also a short **join code** that encodes the same address. No server is involved.
    - The multiplayer screen has a "Join by address or code" box that accepts either.
@@ -32,9 +32,13 @@ The game's own Direct path (Lidgren UDP 16052, no HBS token) works, but has no U
    - Failing that, one request to a public what-is-my-IP service (allowed by the user; documented in the README).
 5. **Optional lobby password,** off by default, set with the stock lobby password field. The handshake already carries a password hash.
    - The stock check is skipped when the guest sends no hash [O `NetworkServerAuthentication`], so a password protected nothing. With a password set, every guest must now match it. The host's own connection is exempt, matched by `SessionState.HostPlayerID`.
-6. **Steam extras (later phase):**
-   - Join through the Steam friends list.
-   - Possibly Steam relay, for players who can't open a port.
+6. **Steam extras (Steam builds only).**
+   - Steamworks.NET is in `Assembly-CSharp-firstpass.dll` and the game starts it itself (`BattleTech.SteamManager`). Rich presence, `InviteUserToGame`, `ActivateGameOverlayInviteDialog`, `GameRichPresenceJoinRequested_t` and `GetPersonaName` are all present [O].
+   - **While hosting:** rich presence `connect` is set to the join address. Friends then see "Join Game", and the host gets "Invite to Game".
+   - **Join request while the game runs** (`GameRichPresenceJoinRequested_t`): the same direct join as the code box.
+   - **Steam launching the game with the connect string:** the mod goes into multiplayer and joins automatically. This needs step 3; until then it pre-fills the join box.
+   - **Privacy:** advertising the address shows it to the host's Steam friends. It happens only while the Co-op window's **"Let Steam friends join"** box is ticked (on by default). A hidden-address Steam lobby was rejected as too many moving parts.
+   - Steam only carries the invite; game traffic still goes direct. Steam relay is a possible later phase.
 7. **BtMpFix becomes optional.**
    - The mod handles the things the game still needs without HBS services: the online login check, the lobby browser waiting on HBS, ComStar chat, and matchmaking updates on join and leave.
    - What the game needs is established from the game's own code, not from BtMpFix.
@@ -59,4 +63,4 @@ The game's own Direct path (Lidgren UDP 16052, no HBS token) works, but has no U
 2. Direct join: an address or code box, the host's address panel, UPnP, public-IP lookup, a reachability check and a password.
 3. Getting past HBS services without BtMpFix (login check, browser, matchmaking calls, chat).
 4. Drop handling: the waiting banner, the 60 s timeout, AI takeover and credit.
-5. Steam extras: friends-list join, then perhaps relay.
+5. Steam extras: rich presence join, invites and auto-join at launch. Steam relay perhaps later.
