@@ -1,0 +1,57 @@
+# 18 – Multiplayer connectivity without HBS services (design decisions)
+
+Status: decisions being settled with the user (grilling, 2026-11-09). Implementation not started.
+Background: spec/01 §5 (Direct/LAN path), spec/02 (lobby).
+
+## Problem
+HBS's online services are partly shut down:
+- **Lobby listing:** the game browser lists lobbies through HBS matchmaking.
+- **Chat:** ComStar chat is deprecated, and BtMpFix works around it.
+- **Joins:** they often time out ("Server failed to respond in time").
+
+The game's own Direct path (Lidgren UDP 16052, no HBS token) works, but has no UI for entering an address.
+
+## Decisions
+1. **Platform-neutral core plus Steam extras.**
+   - The core works on Steam, GOG and Epic.
+   - The Steam features are part of the same mod and switch on automatically when the game is running on Steam. The Steam build ships `CSteamworks.dll`/`steam_api64.dll`; the others don't.
+   - Steam code is reached only through reflection or a separate assembly loaded on detection, so a non-Steam game never loads it.
+2. **Reaching the host.**
+   - The mod asks the router to open the port automatically (UPnP, through Lidgren's own support).
+   - If that fails, the player gets a clear message to forward UDP 16052 manually, or to let the other player host.
+   - The host can check whether the port is reachable.
+3. **Finding the lobby.**
+   - The host's lobby shows its public address (`ip:port`) with a Copy button, and also a short **join code** that encodes the same address. No server is involved.
+   - The multiplayer screen has a "Join by address or code" box that accepts either.
+4. **Public IP.**
+   - It comes from the router (UPnP) first.
+   - Failing that, one request to a public what-is-my-IP service (allowed by the user; documented in the README).
+5. **Optional lobby password,** off by default. The handshake already carries a password hash.
+6. **Steam extras (later phase):**
+   - Join through the Steam friends list.
+   - Possibly Steam relay, for players who can't open a port.
+7. **BtMpFix becomes optional.**
+   - The mod handles the things the game still needs without HBS services: the online login check, the lobby browser waiting on HBS, ComStar chat, and matchmaking updates on join and leave.
+   - What the game needs is established from the game's own code, not from BtMpFix.
+   - If BtMpFix is installed, the mod detects it and stays out of its way. If they actually conflict, the player is told to remove it.
+8. **Lobby chat** is kept, carried over the mod's own connection. Low priority and kept minimal: the users talk over Steam voice chat, and most others probably use Discord.
+
+9. **Mid-mission drops.**
+   - The turn-sync hang is fixed first: the remaining players never freeze.
+   - **Blips:** the connection timeout is 60 s. Once a player's messages stop for a few seconds, everyone sees "Waiting for X… Ns". If the connection recovers inside 60 s, play continues in the same session with nothing rebuilt.
+   - **Past 60 s or a real disconnect:** the AI takes over the dropped player's units and the match continues.
+   - **Company credit:** the dropped player still gets credit for the mission (pay, XP, salvage share), because their mechs fought.
+   - **Later phase:** full rejoin after a real disconnect, which needs the mission state rebuilt.
+   - **Host drop:** ends the match for everyone, with progress saved. No host migration.
+10. **Connection log.**
+    - `CoopNetwork.log` is kept on every machine and appended to, never cleared at start.
+    - Each session starts with a header: date, mod version, role, players.
+    - It records connect, join, leave, drop, recovery, timeout, AI takeover, match end and the reason, the UPnP and port-reachability results, and handshake refusals with the reason.
+    - At 5 MB it is renamed to `CoopNetwork.old.log`.
+
+## Build order
+1. Connection log, and the sync-point fix for leavers.
+2. Direct join: an address or code box, the host's address panel, UPnP, public-IP lookup, a reachability check and a password.
+3. Getting past HBS services without BtMpFix (login check, browser, matchmaking calls, chat).
+4. Drop handling: the waiting banner, the 60 s timeout, AI takeover and credit.
+5. Steam extras: friends-list join, then perhaps relay.
