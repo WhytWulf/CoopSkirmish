@@ -45,6 +45,10 @@ Evidence tags: **[O]** observed in decompiled code (`reference/`) or the shipped
 - **The play area is one rectangle.** It comes from `EncounterBoundaryRectGameLogic` (`width`, `height` around a centre; the class default is 400 m), under `EncounterBoundaryChunkGameLogic` [O]. Terrain data covers about ±1024 m [O, MapMetaData bounds used in spec/15].
 - **So:** a larger play area means widening that rectangle at load, clamped to the terrain with a margin.
 
+## Larger maps: decisions
+- **Presets:** Normal (as designed), Large (×1.5) and Huge (×2, clamped about 100 m inside the terrain edge).
+- **Spawns:** pushed apart from the centre by **half** the extra size, then snapped to valid ground nearby.
+- **Edges:** maps with rough or empty edges are capped at Large, using a list kept from play-test reports.
+
 ## Open questions
-- Map size: the presets, and whether spawn points spread out too.
 - How a contract's mood is chosen (needed for weather visuals).
