@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Reflection;
 using BattleTech;
@@ -33,6 +34,7 @@ namespace CoopSkirmish.Patches
     {
         public static void Postfix(PendingSynchronizedMessages __instance, object message)
         {
+            SyncBarrier.Track(__instance);
             try
             {
                 var type = Member(message, "MessageCenterMessageType");
@@ -73,6 +75,72 @@ namespace CoopSkirmish.Patches
         public static void Postfix(ReceivedStats __instance)
         {
             __instance.NUM_CLIENTS = ServerSessions.PlayerCount;
+        }
+    }
+
+    /// <summary>
+    /// When a player leaves, turn-sync waits must stop counting them, or the remaining players
+    /// wait forever (spec/18 decision 9). Their reports are dropped and every wait that has now
+    /// heard from all remaining players is released.
+    /// </summary>
+    internal static class SyncBarrier
+    {
+        private static WeakReference current;
+
+        public static void Track(PendingSynchronizedMessages pending)
+        {
+            if (current?.Target != pending)
+            {
+                current = new WeakReference(pending);
+            }
+        }
+
+        public static void OnSessionRemoved(string clientToken)
+        {
+            if (!(current?.Target is PendingSynchronizedMessages pending))
+            {
+                return;
+            }
+            try
+            {
+                var byType = Traverse.Create(pending).Field("_pendingSynchronizedMessageDictionary").GetValue() as IDictionary;
+                if (byType == null)
+                {
+                    return;
+                }
+                int players = ServerSessions.PlayerCount;
+                int released = 0;
+                foreach (var type in new ArrayList(byType.Keys))
+                {
+                    if (!(byType[type] is IList entries))
+                    {
+                        continue;
+                    }
+                    foreach (var entry in new ArrayList(entries))
+                    {
+                        var reported = Traverse.Create(entry).Property("ReportedClients").GetValue() as System.Collections.Generic.List<string>;
+                        if (reported == null)
+                        {
+                            continue;
+                        }
+                        reported.RemoveAll(token => token == clientToken);
+                        if (reported.Count > 0 && reported.Count >= players)
+                        {
+                            entries.Remove(entry);
+                            Traverse.Create(pending).Method("Relay", new[] { typeof(MessageCenterMessageType) }, new[] { type }).GetValue();
+                            released++;
+                        }
+                    }
+                }
+                if (released > 0)
+                {
+                    NetLog.Event($"Hosting: released {released} turn-sync wait(s) held for the player who left");
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex);
+            }
         }
     }
 }
