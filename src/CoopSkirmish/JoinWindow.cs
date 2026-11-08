@@ -20,6 +20,13 @@ namespace CoopSkirmish
             browser = gameBrowser;
         }
 
+        /// <summary>Open with a code already filled in (Steam Join Game).</summary>
+        public void ShowWith(string code)
+        {
+            input = code;
+            shown = true;
+        }
+
         private void Update()
         {
             DirectJoin.Update();

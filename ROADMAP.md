@@ -100,5 +100,6 @@ In the agreed order:
   Full), and check each map's edges.
 - **Environmental conditions:** extreme heat on desert maps (heat sinks shed less), wind and
   dust storms with very poor visibility, and snow blizzards with white-out, cutting sensor and
-  visual ranges. Random operations could roll these.
+  visual ranges. Decided: the host picks a condition per mission in the Co-op window, or
+  "Random", which rolls one that suits the map's biome (blizzards only on snow maps).
 

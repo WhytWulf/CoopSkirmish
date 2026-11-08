@@ -159,6 +159,63 @@ namespace CoopSkirmish
             }
             GUILayout.Label(port, UiSkin.Muted);
             GUILayout.Label("Guests use \"Join by address or code\" on the multiplayer screen. Set a lobby password when creating the lobby to keep strangers out.", UiSkin.Muted);
+            DrawSteam();
+        }
+
+        private bool showFriends;
+        private System.Collections.Generic.List<SteamBridge.Friend> friends;
+        private float friendsReadAt;
+        private string inviteMessage;
+
+        // Steam Join Game and invites (spec/18 decision 6); Steam builds only.
+        private void DrawSteam()
+        {
+            if (!SteamBridge.Available)
+            {
+                return;
+            }
+            SteamInvites.FriendsMayJoin = GUILayout.Toggle(SteamInvites.FriendsMayJoin,
+                " Let Steam friends join (shows your address to your Steam friends)");
+            string code = HostAddress.Code;
+            if (!SteamInvites.FriendsMayJoin || code == null)
+            {
+                return;
+            }
+            if (GUILayout.Button(showFriends ? "Hide Steam friends" : "Invite Steam friends..."))
+            {
+                showFriends = !showFriends;
+                friends = null;
+                inviteMessage = null;
+            }
+            if (!showFriends)
+            {
+                return;
+            }
+            if (friends == null || Time.unscaledTime - friendsReadAt > 15f)
+            {
+                friends = SteamBridge.OnlineFriends();
+                friendsReadAt = Time.unscaledTime;
+            }
+            if (friends.Count == 0)
+            {
+                GUILayout.Label("No Steam friends online.", UiSkin.Muted);
+            }
+            foreach (var friend in friends)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(friend.Name);
+                if (GUILayout.Button("Invite", GUILayout.Width(80)))
+                {
+                    bool sent = SteamBridge.Invite(friend.Id, SteamInvites.ConnectFor(code));
+                    inviteMessage = sent ? $"Invite sent to {friend.Name}." : $"Steam did not send the invite to {friend.Name}.";
+                    NetLog.Event($"Steam: invite to {friend.Name} {(sent ? "sent" : "failed")}");
+                }
+                GUILayout.EndHorizontal();
+            }
+            if (inviteMessage != null)
+            {
+                GUILayout.Label(UiSkin.Color(UiSkin.AccentHex, inviteMessage), UiSkin.Muted);
+            }
         }
 
         private static void InviteRow(string label, string value)

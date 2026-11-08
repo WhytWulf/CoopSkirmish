@@ -1,6 +1,6 @@
 # 18 – Multiplayer connectivity without HBS services (design decisions)
 
-Status: decisions settled with the user (grilling, 2026-11-09). Steps 1-4 built in 0.11.3-0.14.0; not yet tested between two machines.
+Status: decisions settled with the user (grilling, 2026-11-09). Steps 1-5 built in 0.11.3-0.15.0; not yet tested between two machines.
 Background: spec/01 §5 (Direct/LAN path), spec/02 (lobby).
 
 ## Problem
@@ -81,6 +81,16 @@ The game's own Direct path (Lidgren UDP 16052, no HBS token) works, but has no U
 - **Credit (0.14.0):**
   - **When:** this machine's co-op match ended on a lost connection, either because it dropped or because the host was lost.
   - **What:** `CompanyResults.ApplyConnectionLost` gives half the victory pay, good-faith XP, and mech damage, pilot injuries and kills as they stood. No salvage.
+
+## Step 5 implementation (0.15.0)
+- **Steam calls:** every one goes through `SteamBridge`, in non-inlined methods wrapped in try, and only when `SteamManager.Initialized` is true.
+- **Rich presence:** `connect = "+coopjoin <join code>"` while hosting, with the address known and "Let Steam friends join" ticked. It is cleared when hosting stops (`HostAddress.End`) or the box is unticked.
+- **Join requests:** from `GameRichPresenceJoinRequested_t`, or from `+coopjoin <code>` on the command line when Steam launches the game. Either becomes a pending join:
+  - **Lobby browser open:** opens the join window filled in and runs `DirectJoin`.
+  - **Main menu:** presses "Skirmish_Multiplayer" (so the offline identity signs in), then the browser step.
+  - **Already in a lobby or match:** ignored and logged.
+- **Invites:** the host's "Invite Steam friends..." lists online friends (`k_EFriendFlagImmediate`, not offline) and sends `InviteUserToGame(friend, connect)`.
+- **Driver:** `CoopRunner`, a `DontDestroyOnLoad` object created at the first main menu, runs this every frame.
 
 ## Build order
 1. Connection log, and the sync-point fix for leavers.

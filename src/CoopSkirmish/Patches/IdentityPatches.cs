@@ -31,10 +31,18 @@ namespace CoopSkirmish.Patches
     [HarmonyPatch(typeof(MainMenu), nameof(MainMenu.Init))]
     internal static class MainMenu_Init_IdentityPatch
     {
+        private static bool commandLineRead;
+
         public static void Postfix()
         {
             try
             {
+                CoopRunner.Ensure();
+                if (!commandLineRead)
+                {
+                    commandLineRead = true;
+                    SteamInvites.ReadCommandLine();
+                }
                 CoopIdentity.SignOut(UnityGameInstance.BattleTechGame?.ProfileManager);
             }
             catch (Exception ex)

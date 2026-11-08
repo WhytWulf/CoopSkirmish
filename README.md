@@ -104,6 +104,14 @@ forwarding"). To keep strangers out, set a lobby password when creating the lobb
 password is now required from every guest; before, the game let in anyone who didn't
 send one.
 
+**Steam (0.15.0):** while you host, your Steam friends see **Join Game** on you in the
+Steam friends list and overlay. The **Invite players** section also has **Invite Steam
+friends...**, which lists online friends with an Invite button. Accepting an invite or
+clicking Join Game opens multiplayer and joins your lobby automatically, and it starts
+BattleTech first if needed. This shows your internet address to your Steam friends, so
+untick **Let Steam friends join** if you'd rather not. GOG and Epic players use the
+address or code instead.
+
 To find your internet address, the mod asks your router first. If the router doesn't
 say, it makes one request to `api.ipify.org`, a public "what is my IP" service; nothing
 else is sent. Every machine keeps a connection history in
