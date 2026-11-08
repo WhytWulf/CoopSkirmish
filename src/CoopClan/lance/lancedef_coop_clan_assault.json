@@ -4,7 +4,7 @@
     "Name": "Clan Command Star",
     "Details": "A Clan Star.",
     "Icon": "",
-    "Cost": 48570000,
+    "Cost": 58770000,
     "Rarity": 0,
     "Purchasable": false
   },
@@ -21,7 +21,7 @@
     {
       "unitType": "Mech",
       "unitId": "mechdef_coop_c_direwolf_Prime",
-      "pilotId": "pilot_kbeta_showboat",
+      "pilotId": "pilot_kbeta_arclight",
       "unitTagSet": null,
       "excludedUnitTagSet": null,
       "pilotTagSet": null,
@@ -30,7 +30,7 @@
     {
       "unitType": "Mech",
       "unitId": "mechdef_coop_c_warhawk_Prime",
-      "pilotId": "pilot_kbeta_sumo",
+      "pilotId": "pilot_kbeta_buckshot",
       "unitTagSet": null,
       "excludedUnitTagSet": null,
       "pilotTagSet": null,
@@ -39,7 +39,7 @@
     {
       "unitType": "Mech",
       "unitId": "mechdef_coop_c_executioner_Prime",
-      "pilotId": "pilot_kbeta_wildfire",
+      "pilotId": "pilot_kbeta_bulwark",
       "unitTagSet": null,
       "excludedUnitTagSet": null,
       "pilotTagSet": null,
@@ -48,7 +48,16 @@
     {
       "unitType": "Mech",
       "unitId": "mechdef_coop_c_gargoyle_Prime",
-      "pilotId": "pilot_kbeta_witness",
+      "pilotId": "pilot_kbeta_kraken",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_madcat_B",
+      "pilotId": "pilot_kbeta_mockingbird",
       "unitTagSet": null,
       "excludedUnitTagSet": null,
       "pilotTagSet": null,

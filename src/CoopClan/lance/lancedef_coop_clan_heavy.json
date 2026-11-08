@@ -4,7 +4,7 @@
     "Name": "Clan Battle Star",
     "Details": "A Clan Star.",
     "Icon": "",
-    "Cost": 36660000,
+    "Cost": 44580000,
     "Rarity": 0,
     "Purchasable": false
   },
@@ -22,7 +22,7 @@
     {
       "unitType": "Mech",
       "unitId": "mechdef_coop_c_madcat_Prime",
-      "pilotId": "pilot_kbeta_apex",
+      "pilotId": "pilot_kbeta_bulwark",
       "unitTagSet": null,
       "excludedUnitTagSet": null,
       "pilotTagSet": null,
@@ -31,7 +31,7 @@
     {
       "unitType": "Mech",
       "unitId": "mechdef_coop_c_maddog_Prime",
-      "pilotId": "pilot_kbeta_arclight",
+      "pilotId": "pilot_kbeta_kraken",
       "unitTagSet": null,
       "excludedUnitTagSet": null,
       "pilotTagSet": null,
@@ -40,7 +40,7 @@
     {
       "unitType": "Mech",
       "unitId": "mechdef_coop_c_hellbringer_Prime",
-      "pilotId": "pilot_kbeta_buckshot",
+      "pilotId": "pilot_kbeta_mockingbird",
       "unitTagSet": null,
       "excludedUnitTagSet": null,
       "pilotTagSet": null,
@@ -49,7 +49,16 @@
     {
       "unitType": "Mech",
       "unitId": "mechdef_coop_c_summoner_Prime",
-      "pilotId": "pilot_kbeta_bulwark",
+      "pilotId": "pilot_kbeta_ozone",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_maddog_A",
+      "pilotId": "pilot_kbeta_paradise",
       "unitTagSet": null,
       "excludedUnitTagSet": null,
       "pilotTagSet": null,

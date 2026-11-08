@@ -244,6 +244,16 @@ Without the bundle, the Clan pack switches itself off and everything else works.
 multiplayer, every player needs the same setup: all with the bundle, or all without.
 The game refuses a join if the setups differ.
 
+**Clan Stars (0.17.0):** an Inner Sphere lance is four units and a Clan Star is five.
+- **Enemy:** Clan opposition always fields five-'Mech Stars.
+- **Your lance:** if it is four Clan 'Mechs, open **Support vehicle or Clan Star (F7)** in the
+  lobby and pick a fifth Clan 'Mech. A free pilot is assigned automatically; with a company
+  deployed, the 'Mech and pilot come from your company.
+- **Limit:** a lance with any Inner Sphere 'Mech or a vehicle stays at four. The host enforces
+  this when the match starts.
+- **In combat:** the fifth 'Mech gets its own start point next to the lance and a fifth
+  portrait in the pilot tray.
+
 Clan 'Mech models are by the artists credited in the bundle's
 `Attributions for CAB-Clan.txt` (Piranha Games, IonRaptor, Lt. Shade, GentlePayload,
 SirMortimer, Transient74, FrostRaptor and others), used under the bundle's licence.

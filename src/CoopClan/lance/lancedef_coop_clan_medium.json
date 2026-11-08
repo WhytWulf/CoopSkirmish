@@ -4,7 +4,7 @@
     "Name": "Clan Striker Star",
     "Details": "A Clan Star.",
     "Icon": "",
-    "Cost": 25800000,
+    "Cost": 33350000,
     "Rarity": 0,
     "Purchasable": false
   },
@@ -22,15 +22,6 @@
     {
       "unitType": "Mech",
       "unitId": "mechdef_coop_c_stormcrow_Prime",
-      "pilotId": "pilot_kbeta_kraken",
-      "unitTagSet": null,
-      "excludedUnitTagSet": null,
-      "pilotTagSet": null,
-      "excludedPilotTagSet": null
-    },
-    {
-      "unitType": "Mech",
-      "unitId": "mechdef_coop_c_nova_Prime",
       "pilotId": "pilot_kbeta_mockingbird",
       "unitTagSet": null,
       "excludedUnitTagSet": null,
@@ -39,7 +30,7 @@
     },
     {
       "unitType": "Mech",
-      "unitId": "mechdef_coop_c_shadowcat_Prime",
+      "unitId": "mechdef_coop_c_nova_Prime",
       "pilotId": "pilot_kbeta_ozone",
       "unitTagSet": null,
       "excludedUnitTagSet": null,
@@ -48,8 +39,26 @@
     },
     {
       "unitType": "Mech",
-      "unitId": "mechdef_coop_c_iceferret_Prime",
+      "unitId": "mechdef_coop_c_shadowcat_Prime",
       "pilotId": "pilot_kbeta_paradise",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_iceferret_Prime",
+      "pilotId": "pilot_kbeta_showboat",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_stormcrow_A",
+      "pilotId": "pilot_kbeta_sumo",
       "unitTagSet": null,
       "excludedUnitTagSet": null,
       "pilotTagSet": null,

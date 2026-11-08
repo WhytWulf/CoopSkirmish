@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using System.Reflection.Emit;
 using BattleTech;
@@ -143,7 +144,13 @@ namespace CoopSkirmish.Patches
             foreach (var session in sessions)
             {
                 string team = CoopSlots.TeamForSlot(session.PlayerInfo.PlayerSlot);
-                foreach (var unit in session.PlayerLance)
+                var allowed = ClanStars.Allowed(session.PlayerLance.ToList(), out int dropped);
+                if (dropped > 0)
+                {
+                    Log.Error($"Slot {session.PlayerInfo.PlayerSlot} ({session.PlayerInfo.Handle}) sent {session.PlayerLance.Count} units; " +
+                              $"only a Clan Star of all Clan 'Mechs may field {ClanStars.StarSize}, so {dropped} stay(s) home");
+                }
+                foreach (var unit in allowed)
                 {
                     contract.Lances.AddUnit(new SpawnableUnit(team, unit));
                 }

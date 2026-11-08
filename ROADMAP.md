@@ -102,3 +102,10 @@ In the agreed order:
 - **Procedural maps:** declined for now (huge effort, no map tools exist); a short research
   spike may follow once random operations, size and weather are tested.
 
+
+## Requested 2026-11-09 (later)
+- **Five-unit Clan Stars: built in 0.17.0.** Inner Sphere lances 4, Clan Stars 5 (enemy always;
+  player when the lance is all Clan 'Mechs). Awaiting play-test.
+- **Then:** more mech variants and lances, more preset loadouts, an era selector (Star League,
+  Succession Wars, Clan Invasion, ComStar...) that limits units to their era, and faction /
+  role presets (e.g. Clan Ghost Bear, recon, assault).

@@ -163,21 +163,21 @@ MECHS = [
                         "LL": ["A_SSRM"], "hs": 8}}),
 ]
 
-# Budget brackets are set by hand: a Clan Star sits one bracket below an Inner Sphere lance of
+# A Clan Star is five units (an Inner Sphere lance is four). Budget brackets are set by hand: a Clan Star sits one bracket below an Inner Sphere lance of
 # the same tonnage, because Clan technology outclasses it. None means unlimited budget only.
 LANCES = [
     ("lancedef_coop_clan_light", "Clan Recon Star", "lance_bracket_low",
-     ["kitfox_Prime", "adder_Prime", "mistlynx_Prime", "viper_Prime"]),
+     ["kitfox_Prime", "adder_Prime", "mistlynx_Prime", "viper_Prime", "kitfox_A"]),
     ("lancedef_coop_clan_medium", "Clan Striker Star", "lance_bracket_med",
-     ["stormcrow_Prime", "nova_Prime", "shadowcat_Prime", "iceferret_Prime"]),
+     ["stormcrow_Prime", "nova_Prime", "shadowcat_Prime", "iceferret_Prime", "stormcrow_A"]),
     ("lancedef_coop_clan_secondline", "Clan Garrison Star", "lance_bracket_med",
-     ["hunchbackiic", "riflemaniic", "warhammeriic", "marauderiic"]),
+     ["hunchbackiic", "riflemaniic", "warhammeriic", "marauderiic", "hunchbackiic"]),
     ("lancedef_coop_clan_heavy", "Clan Battle Star", "lance_bracket_high",
-     ["madcat_Prime", "maddog_Prime", "hellbringer_Prime", "summoner_Prime"]),
+     ["madcat_Prime", "maddog_Prime", "hellbringer_Prime", "summoner_Prime", "maddog_A"]),
     ("lancedef_coop_clan_mixed", "Clan Mixed Star", "lance_bracket_high",
-     ["kodiak", "highlanderiic", "linebacker_Prime", "ebonjaguar_Prime"]),
+     ["kodiak", "highlanderiic", "linebacker_Prime", "ebonjaguar_Prime", "madcat_A"]),
     ("lancedef_coop_clan_assault", "Clan Command Star", None,
-     ["direwolf_Prime", "warhawk_Prime", "executioner_Prime", "gargoyle_Prime"]),
+     ["direwolf_Prime", "warhawk_Prime", "executioner_Prime", "gargoyle_Prime", "madcat_B"]),
 ]
 PILOTS = ["pilot_kbeta_apex", "pilot_kbeta_arclight", "pilot_kbeta_buckshot", "pilot_kbeta_bulwark", "pilot_kbeta_kraken",
           "pilot_kbeta_mockingbird", "pilot_kbeta_ozone", "pilot_kbeta_paradise", "pilot_kbeta_showboat", "pilot_kbeta_sumo",

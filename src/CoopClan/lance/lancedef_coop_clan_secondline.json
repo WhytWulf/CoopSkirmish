@@ -4,7 +4,7 @@
     "Name": "Clan Garrison Star",
     "Details": "A Clan Star.",
     "Icon": "",
-    "Cost": 37940000,
+    "Cost": 45180000,
     "Rarity": 0,
     "Purchasable": false
   },
@@ -22,24 +22,6 @@
     {
       "unitType": "Mech",
       "unitId": "mechdef_coop_c_hunchbackiic",
-      "pilotId": "pilot_kbeta_showboat",
-      "unitTagSet": null,
-      "excludedUnitTagSet": null,
-      "pilotTagSet": null,
-      "excludedPilotTagSet": null
-    },
-    {
-      "unitType": "Mech",
-      "unitId": "mechdef_coop_c_riflemaniic",
-      "pilotId": "pilot_kbeta_sumo",
-      "unitTagSet": null,
-      "excludedUnitTagSet": null,
-      "pilotTagSet": null,
-      "excludedPilotTagSet": null
-    },
-    {
-      "unitType": "Mech",
-      "unitId": "mechdef_coop_c_warhammeriic",
       "pilotId": "pilot_kbeta_wildfire",
       "unitTagSet": null,
       "excludedUnitTagSet": null,
@@ -48,8 +30,35 @@
     },
     {
       "unitType": "Mech",
-      "unitId": "mechdef_coop_c_marauderiic",
+      "unitId": "mechdef_coop_c_riflemaniic",
       "pilotId": "pilot_kbeta_witness",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_warhammeriic",
+      "pilotId": "pilot_kbeta_apex",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_marauderiic",
+      "pilotId": "pilot_kbeta_arclight",
+      "unitTagSet": null,
+      "excludedUnitTagSet": null,
+      "pilotTagSet": null,
+      "excludedPilotTagSet": null
+    },
+    {
+      "unitType": "Mech",
+      "unitId": "mechdef_coop_c_hunchbackiic",
+      "pilotId": "pilot_kbeta_buckshot",
       "unitTagSet": null,
       "excludedUnitTagSet": null,
       "pilotTagSet": null,

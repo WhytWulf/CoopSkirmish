@@ -56,6 +56,63 @@ namespace CoopSkirmish.Patches
             {
                 return;
             }
+            Arrange(__instance, combat);
+            AddStarPoints(__instance, combat);
+        }
+
+        // Designed spawners have four unit points; a Clan Star needs a fifth. It goes behind or
+        // beside the lance on reachable ground, with a GUID derived from the fourth point so
+        // every client builds the same one (spawned unit GUIDs derive from point GUIDs).
+        private static void AddStarPoints(EncounterLayerData layer, CombatGameState combat)
+        {
+            var contract = combat.ActiveContract;
+            var claimed = new HashSet<Vector2Int>();
+            foreach (var spawner in layer.GetComponentsInChildren<LanceSpawnerGameLogic>(true))
+            {
+                Claim(claimed, spawner, Vector3.zero);
+            }
+            foreach (var spawner in layer.GetComponentsInChildren<PlayerLanceSpawnerGameLogic>(true))
+            {
+                int units = contract.Lances.GetLanceUnits(spawner.teamDefinitionGuid)?.Length ?? 0;
+                var points = spawner.unitSpawnPointGameLogicList;
+                if (units <= points.Length || points.Length == 0 || points.Length >= ClanStars.StarSize)
+                {
+                    continue;
+                }
+                var source = points[points.Length - 1];
+                var starts = points.Select(p => p.transform.position).ToArray();
+                var ground = WalkableGround.Around(layer, combat, starts);
+                var centre = new Vector3(starts.Average(p => p.x), starts.Average(p => p.y), starts.Average(p => p.z));
+                var right = spawner.transform.right;
+                var forward = spawner.transform.forward;
+                Vector3? spot = null;
+                for (int ring = 1; ring <= 4 && spot == null; ring++)
+                {
+                    float d = HexWidth * (ring + 1);
+                    foreach (var dir in new[] { -forward, right, -right, (-forward + right).normalized, (-forward - right).normalized, forward })
+                    {
+                        var p = centre + dir * d;
+                        if (IsUsable(layer, combat, p) && ground.Reachable(p) && !claimed.Contains(Hex(p)))
+                        {
+                            spot = p;
+                            break;
+                        }
+                    }
+                }
+                var at = spot ?? ground.Nearest(centre, p => IsUsable(layer, combat, p) && !claimed.Contains(Hex(p))) ?? centre;
+                at.y = combat.MapMetaData?.GetLerpedHeightAt(at) ?? at.y;
+                var copy = Object.Instantiate(source.gameObject, source.transform.parent);
+                copy.name = source.gameObject.name + "_Star5";
+                copy.transform.position = at;
+                var point = copy.GetComponent<UnitSpawnPointGameLogic>();
+                point.encounterObjectGuid = "c5" + source.encounterObjectGuid.Substring(2);
+                claimed.Add(Hex(at));
+                Log.Info($"Clan Star: fifth start point for team {spawner.teamDefinitionGuid} at {at} ({spawner.name})");
+            }
+        }
+
+        private static void Arrange(EncounterLayerData __instance, CombatGameState combat)
+        {
             var spawners = __instance.GetComponentsInChildren<PlayerLanceSpawnerGameLogic>(true);
             __instance.CalculateEncounterBoundary();
             CampaignSpawns.Reset();

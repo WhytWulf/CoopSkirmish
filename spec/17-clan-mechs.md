@@ -60,3 +60,23 @@ Goal (user, 2026-11-07): "add option to include and create clan mechs, and other
 ## 5. Not in this release / play-test
 - Pilot-facing Clan rules (bidding, zellbrigen), Elementals, and the other 60 CAB models. Mech icons are stock icons by weight class, because the CAB has no icons.
 - Check in play: models and weapon visuals for every variant; ER and pulse laser effects; Ultra ACs firing two rounds with the AC/5 effect; the mech-bay and lobby portraits.
+
+## Clan Stars: five units (0.17.0)
+Decided with the user (2026-11-09): an Inner Sphere lance is 4 units and a Clan Star is 5. It is a rule, not a host option.
+
+**Where 4 was built in [O]:**
+- **Start points:** a spawner's unit points are read live from its child objects (`GetDirectChildArray`). `PlayerLanceSpawnerGameLogic.ContractInitialize` fills `min(units, points)`, so extra units were silently dropped.
+- **HUD:** `CombatHUDMechwarriorTray.PortraitHolders` has 4 holders, and portraits are filled from `team.units[i]`.
+- **Lobby:** the lance panel has 4 `LanceLoadoutSlot`s. `LanceSizeDef` is only a C-Bill cap.
+
+**What changed:**
+- **Data:** `gen_clan.py` Stars have 5 'Mechs. The fifths are Kit Fox A, Stormcrow A, a second Hunchback IIC, Mad Dog A, Mad Cat A and Mad Cat B. The brackets are unchanged; balance to be tuned in play.
+- **Start points:** at the end of the co-op `EncounterLayerData.AlwaysInit` prefix (before the item registry is built), every player-lance spawner whose team has more units than points gets a fifth point. It is placed behind or beside the lance on reachable, unclaimed ground. Its GUID is `"c5" + fourth point GUID[2..]`, the same on every client. The battle-area spread moves it with the lance.
+- **HUD:** a `CombatHUDMechwarriorTray.Init` prefix clones the last portrait holder and its tween toggle when the local team has more units than holders.
+- **Server:** `ClanStars.Allowed` keeps 5 units only if every unit is a Clan 'Mech (chassis prefix `chassisdef_coop_c_`); otherwise it keeps the first 4 and logs the rest.
+- **Lobby:** the F7 window (support vehicle) has a "Clan Star: fifth 'Mech" list:
+  - **Skirmish:** the lobby's stock Clan 'Mechs.
+  - **Deployed company:** its spare ready Clan 'Mechs.
+
+  `FifthMech.AddTo` adds it in the `GetLance` postfix only when the lance is exactly four Clan 'Mechs. For a company, it is also added to `Deployed` for results.
+- **Not covered:** campaign mission AI lances. Their tagged lance picks don't select the Clan Stars.

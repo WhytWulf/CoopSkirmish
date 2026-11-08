@@ -41,7 +41,7 @@ namespace CoopSkirmish.Patches
     {
         public static void Postfix(MultiplayerSkirmishLobby __instance, LanceConfiguration __result)
         {
-            if (__result == null || SupportVehicles.Chosen == null)
+            if (__result == null || (SupportVehicles.Chosen == null && FifthMech.Choice == null))
             {
                 return;
             }
@@ -54,6 +54,15 @@ namespace CoopSkirmish.Patches
                 if (refused != null)
                 {
                     Log.Error(refused);
+                }
+                if (FifthMech.Choice != null)
+                {
+                    var stock = Traverse.Create(__instance).Field("stockMechs").GetValue<List<MechDef>>();
+                    string skipped = FifthMech.AddTo(__result, team, stock, pilots);
+                    if (skipped != null)
+                    {
+                        Log.Error(skipped);
+                    }
                 }
             }
             catch (Exception ex)

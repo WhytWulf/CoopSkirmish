@@ -50,15 +50,15 @@ namespace CoopSkirmish
             if (shown)
             {
                 window.height = 10f;
-                window = GUILayout.Window(WindowId, window, Draw, "Support vehicle (F7)");
+                window = GUILayout.Window(WindowId, window, Draw, "Support vehicle / Clan Star (F7)");
                 UiGuard.Cover(WindowId, window, scale);
             }
             else
             {
                 // Always on screen, so players can find the option without knowing the hotkey.
-                string text = SupportVehicles.Chosen == null
-                    ? "Add a support vehicle (F7)"
-                    : $"Support vehicle: {SupportVehicles.Chosen.Name} (F7)";
+                string text = SupportVehicles.Chosen != null ? $"Support vehicle: {SupportVehicles.Chosen.Name} (F7)"
+                    : FifthMech.Choice != null ? "Clan Star: fifth 'Mech chosen (F7)"
+                    : "Support vehicle or Clan Star (F7)";
                 var button = new Rect(window.x, window.y, 300, 34);
                 UiGuard.Cover(WindowId, button, scale);
                 if (GUI.Button(button, text))
@@ -119,12 +119,54 @@ namespace CoopSkirmish
                 }
                 GUILayout.EndHorizontal();
             }
+            DrawFifthMech();
             if (GUILayout.Button("Close"))
             {
                 shown = false;
             }
             GUI.DragWindow();
         }
+
+        private Vector2 starScroll;
+
+        // A Clan Star is five 'Mechs; the lobby lance panel holds four, so the fifth is picked here.
+        private void DrawFifthMech()
+        {
+            GUILayout.Space(8);
+            GUILayout.Label(UiSkin.Color(UiSkin.AccentHex, "Clan Star: fifth 'Mech"), wrap);
+            var options = FifthMech.Options(StockMechs());
+            if (options.Count == 0)
+            {
+                GUILayout.Label(FifthMech.UsingCompany ? "Your company has no spare ready Clan 'Mech." : "No Clan 'Mechs installed (needs the Clan pack).", UiSkin.Muted);
+                return;
+            }
+            bool star = LobbyLanceUnits().Length == ClanStars.LanceSize && ClanStars.IsStar(LobbyLanceUnits());
+            if (FifthMech.UsingCompany)
+            {
+                var company = CompanySession.Active;
+                var deploy = CompanySession.DeployableLance(company);
+                star = deploy.Count == ClanStars.LanceSize && deploy.All(slot => ClanStars.IsClanMech(CompanyDefs.Mech(company.Mech(slot.MechUid))));
+            }
+            GUILayout.Label(star ? "Your lance is four Clan 'Mechs, so it can field a fifth as a Star."
+                : "Joins only when your lance is four Clan 'Mechs. Inner Sphere lances and lances with a vehicle stay at four.", wrap);
+            starScroll = GUILayout.BeginScrollView(starScroll, GUILayout.Height(180));
+            if (Pick(FifthMech.Choice == null, "None", ""))
+            {
+                FifthMech.Choice = null;
+            }
+            foreach (var option in options)
+            {
+                string tons = option.Def.Chassis != null ? $"{option.Def.Chassis.Tonnage:0}t" : "";
+                if (Pick(FifthMech.Choice == option.Key, option.Name, tons))
+                {
+                    FifthMech.Choice = option.Key;
+                }
+            }
+            GUILayout.EndScrollView();
+        }
+
+        private List<MechDef> StockMechs() =>
+            Traverse.Create(lobby).Field("stockMechs").GetValue<List<MechDef>>() ?? new List<MechDef>();
 
         private bool Pick(bool selected, string name, string detail)
         {
