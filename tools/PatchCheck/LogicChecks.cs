@@ -55,6 +55,7 @@ internal static class LogicChecks
         CheckClanData();
         CheckJoinCode();
         CheckConditions();
+        CheckVariants();
         CheckStageC();
         CheckGameDefs();
 
@@ -417,6 +418,33 @@ internal static class LogicChecks
         Expect(MapSizing.Widen(600, 0f, 1.5f, 924f) == 900, "large is x1.5");
         Expect(MapSizing.Widen(800, 600f, 2f, 924f) == 800, "an off-centre area keeps its designed size");
         Expect(MapSizing.Widen(800, 500f, 1.5f, 924f) == 848, "clamped to the terrain edge");
+    }
+
+    private static void CheckVariants()
+    {
+        var ids = new HashSet<string>();
+        foreach (var v in VariantTable.Variants)
+        {
+            var parsed = VariantBuilder.Parse(v.Loadout, out string error);
+            Expect(parsed != null && parsed.Count > 0, $"variant {v.Variant} loadout parses ({error})");
+            string baseKey = v.Base.Substring("mechdef_".Length);
+            Expect(VariantTable.StockYears.ContainsKey(baseKey), $"variant {v.Variant} base {v.Base} is a known stock 'Mech");
+            Expect(ids.Add(VariantBuilder.VariantId(v)), $"variant {v.Variant} id is unique");
+            Expect(v.Year >= 2439 && v.Year <= 3081, $"variant {v.Variant} year in range");
+            Expect(v.JumpJets >= 0 && v.JumpJets <= 8, $"variant {v.Variant} jump jets");
+        }
+        Expect(VariantTable.Variants.Length >= 100, "at least 100 canon variants");
+        Expect(VariantBuilder.ChassisKey("mechdef_wolverine_WVR-6R") == "wolverine", "chassis key of a stock id");
+        Expect(VariantBuilder.ChassisKey("mechdef_coopv_wolverine_WVR-6M") == "wolverine", "chassis key of a variant id");
+        Expect(VariantBuilder.Parse("XX:ML", out _) == null && VariantBuilder.Parse("RA:BFG", out _) == null, "bad loadouts refused");
+
+        // Era: stock years, Clan exemption, unknown units default to the Succession Wars.
+        Expect(ForceVariety.InEra("mechdef_atlas_AS7-D", Era.StarLeague), "AS7-D in the Star League");
+        Expect(!ForceVariety.InEra("mechdef_assassin_ASN-101", Era.SuccessionWars), "ASN-101 (3050) not in the Succession Wars");
+        Expect(ForceVariety.InEra("mechdef_raven_RVN-3X", Era.ClanInvasion), "Raven in the Clan Invasion");
+        Expect(ForceVariety.InEra(ClanPack.MechPrefix + "madcat_Prime", Era.StarLeague), "Clan 'Mechs exempt from the era");
+        Expect(!ForceVariety.InEra("mechdef_unknown_X", Era.StarLeague) && ForceVariety.InEra("mechdef_unknown_X", Era.SuccessionWars), "unknown 'Mechs are Succession Wars");
+        Expect(ForceVariety.InEra("mechdef_raven_RVN-3X", Era.Any), "any era allows everything");
     }
 
     private static void CheckVehicleHud()

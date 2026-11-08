@@ -20,6 +20,7 @@ namespace CoopSkirmish
             for (int i = 0; i < lances.Count; i++)
             {
                 string teamGuid = TeamGuids.AiLanceTeams[i];
+                var usedInLance = new HashSet<string>();
                 foreach (var lanceUnit in lances[i].LanceUnits)
                 {
                     if (!dataManager.MechDefs.TryGet(lanceUnit.unitId, out var mechDef))
@@ -27,6 +28,19 @@ namespace CoopSkirmish
                         continue;
                     }
                     mechDef.Refresh();
+                    var varied = ForceVariety.Vary(dataManager, mechDef, CoopSettings.Era, usedInLance);
+                    if (varied == null)
+                    {
+                        Log.Info($"No {CoopSettings.Era} 'Mech to stand in for {mechDef.Description.Id}");
+                        continue;
+                    }
+                    if (varied != mechDef)
+                    {
+                        varied.DataManager = dataManager;
+                        varied.Refresh();
+                        mechDef = varied;
+                    }
+                    usedInLance.Add(mechDef.Description.Id);
                     var pilot = PickPilot(dataManager, pilotPool, lanceUnit.pilotId);
                     if (pilot == null)
                     {

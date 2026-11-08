@@ -88,6 +88,12 @@ namespace CoopSkirmish
                 GUILayout.Label("Opposition");
                 opposition = (Opposition)GUILayout.Toolbar((int)opposition, OppositionNames);
             }
+            GUILayout.Label("Era (enemy 'Mechs)");
+            var era = (Era)GUILayout.SelectionGrid((int)CoopSettings.Era, ForceVariety.EraNames, 3);
+            if (era != Era.Any)
+            {
+                GUILayout.Label($"{ForceVariety.EraYears[(int)era]}: only 'Mechs in service by then. Clan opposition still appears if chosen.", UiSkin.Muted);
+            }
             GUILayout.Label("Weather");
             var weather = (WeatherKind)GUILayout.SelectionGrid((int)CoopSettings.Weather, MatchConditions.WeatherNames, 4);
             GUI.enabled = enabled && weather != WeatherKind.Clear;
@@ -114,8 +120,9 @@ namespace CoopSkirmish
                 || difficulty != CoopSettings.Difficulty || budget != CoopSettings.BudgetCBills
                 || mission != CoopSettings.Mission || refits != CoopSettings.AiRefits
                 || opposition != CoopSettings.Opposition || weather != CoopSettings.Weather
-                || severe != CoopSettings.Severe || size != CoopSettings.Size)
+                || severe != CoopSettings.Severe || size != CoopSettings.Size || era != CoopSettings.Era)
             {
+                CoopSettings.Era = era;
                 CoopSettings.Weather = weather;
                 CoopSettings.Severe = severe;
                 CoopSettings.Size = size;
@@ -254,7 +261,8 @@ namespace CoopSkirmish
             string weatherName = CoopSettings.Weather == WeatherKind.Random ? "random weather"
                 : CoopSettings.Weather == WeatherKind.Clear ? "clear weather"
                 : MatchConditions.Preview(CoopSettings.Weather, CoopSettings.Severe).Name.ToLowerInvariant();
-            string conditions = $", {weatherName}, {MatchConditions.SizeNames[(int)CoopSettings.Size].ToLowerInvariant()} battle area";
+            string conditions = $", {weatherName}, {MatchConditions.SizeNames[(int)CoopSettings.Size].ToLowerInvariant()} battle area"
+                                + (CoopSettings.Era == Era.Any ? "" : $", {ForceVariety.EraNames[(int)CoopSettings.Era]} era");
             if (CoopSettings.Mission != MissionType.Skirmish)
             {
                 return $"CO-OP vs AI: {CampaignMissions.Labels[(int)CoopSettings.Mission]} mission on a random campaign map, {difficultyName}{conditions}";

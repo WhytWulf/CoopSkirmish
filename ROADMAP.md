@@ -106,6 +106,8 @@ In the agreed order:
 ## Requested 2026-11-09 (later)
 - **Five-unit Clan Stars: built in 0.17.0.** Inner Sphere lances 4, Clan Stars 5 (enemy always;
   player when the lance is all Clan 'Mechs). Awaiting play-test.
-- **Then:** more mech variants and lances, more preset loadouts, an era selector (Star League,
+- **Variants and era (spec/20):** steps 1-2 built in 0.18.0 (128 canon variants, AI variety,
+  era for the AI). Next: faction/role selectors and generated lances, DLC sharing, Clan Omni configs.
+- **Original request:** more mech variants and lances, more preset loadouts, an era selector (Star League,
   Succession Wars, Clan Invasion, ComStar...) that limits units to their era, and faction /
   role presets (e.g. Clan Ghost Bear, recon, assault).

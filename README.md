@@ -73,7 +73,12 @@ this repository contains no game code or assets.
    The panel also lists who is in the lobby. The host can start alone or with
    up to three other players. Guests see the settings as a chat message.
 
-### Weather and battle area (0.16.0)
+### More variants and eras (0.18.0)
+- **Variants:** about 128 canon 'Mech variants are built inside the game on the existing models, from the Technical Readouts (e.g. Wolverine WVR-6M and 7D; Hunchback 4H, 4J, 4N and 4SP; Atlas AS7-K). They appear in the lobby's 'Mech list. Variants on a DLC 'Mech appear only if you own that DLC.
+- **AI variety:** AI lances now often field a different variant of each chassis, so a 55-tonner's silhouette no longer tells you its weapons.
+- **Era:** the host picks one in the Co-op window (Any, Star League, Succession Wars, Clan Invasion or Civil War). Enemy 'Mechs are then only ones in service by that era's end; Clan opposition still appears if chosen.
+
+## Weather and battle area (0.16.0)
 The host sets these in the Co-op window:
 - **Weather:** Random, Clear, Extreme heat, Dust storm, Blizzard, Heavy rain or Night fog, plus a **Severe** box for white-outs and scorching heat.
   - **Random** rolls weather that suits the map, and is clear 40% of the time.

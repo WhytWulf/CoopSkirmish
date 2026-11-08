@@ -46,5 +46,8 @@ namespace CoopSkirmish
         public static bool Severe { get; set; }
 
         public static MapSize Size { get; set; } = MapSize.Normal;
+
+        /// <summary>Era for the AI's 'Mechs (spec/20); Clan opposition is allowed in any era.</summary>
+        public static Era Era { get; set; } = Era.Any;
     }
 }

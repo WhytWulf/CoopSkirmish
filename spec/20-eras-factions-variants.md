@@ -42,3 +42,34 @@ Status: decisions being settled with the user (grilling, 2026-11-09). Not built.
    - The lobby mech list shows era units by default, with a "show all" toggle.
    - A company's store stocks era-appropriate 'Mechs **and equipment**, and salvage comes from era units.
    - Owned 'Mechs are never taken away. An out-of-era 'Mech (e.g. a Clan 'Mech in the Succession Wars) can still be fielded, but its destroyed components can only be replaced from salvage or stock already held. That risk is intended (the user's point).
+
+## Build order
+1. Variant engine and canon table, with intro years. **Built in 0.18.0.**
+2. Era selector for the AI. **Built in 0.18.0.** Still to do: the lobby list filter with "show all", and the company store and salvage.
+3. Faction and Role selectors, generated lances, variety memory, signature formations.
+4. DLC detection shared through the lobby.
+5. More Clan Omni configurations.
+
+## Implementation (0.18.0)
+- **Table:** `VariantTable` has 128 canon variants on 50 chassis, from TRO 3025, 3039, 3050 and 3058, translated to the game's equipment: standard, ER and pulse lasers, PPC and ER PPC, AC, Gauss, LRM, SRM, MG, flamer and double heat sinks. It also holds intro years for every stock variant (approximate where canon is unclear). Loadouts list only weapons, ammo and jump jets.
+- **Builder** (`VariantBuilder`, at runtime):
+  - Clones the base MechDef and ChassisDef (JSON round trip), keeps fixed and non-weapon equipment, then places the listed parts. A part that doesn't fit its location overflows to a neighbouring one.
+  - Balances tonnage: armor goes down to 50% of the base's at most, otherwise the last weapons are dropped. Free weight raises armor to 80% of max, then adds heat sinks (double if the variant says so), and any remainder goes into armor.
+  - The chassis copy carries the variant name and any hardpoints the loadout needs (`WithHardpoints`).
+  - Both are registered in the DataManager's private stores.
+  - Ids: `mechdef_coopv_<chassis>_<variant>` and `chassisdef_coopv_...`.
+  - A variant whose base isn't loaded or owned is skipped, as is any designation the game already has.
+- **When:** after the lobby loads its 'Mechs (the `LoadComplete` postfix, with its own load request for the parts); the variants are then added to the lobby's 'Mech list. A `LaunchContract` prefix builds again on every machine, so units sent as JSON resolve their chassis.
+- **AI:** `ForceVariety.Vary`:
+  - Each stock 'Mech in an AI lance is swapped 70% of the time (always, if out of era) for a variant of the same chassis that is in era and not already in the lance.
+  - If none of that chassis is in era, it takes an in-era 'Mech within 5 t.
+  - Clan pack 'Mechs are exempt (Clan opposition in any era).
+- **Era setting:** host-only, in the Co-op window (Any, Star League ≤2780, Succession Wars ≤3049, Clan Invasion ≤3061, Civil War ≤3081). Unknown 'Mechs count as 3025.
+- **Checks:**
+  - PatchCheck: loadouts parse, bases known, ids unique, era rules.
+  - `tools/check_variants.py`: an offline mirror of placement and tonnage against the stock JSON (104 checked, 0 problems; the 24 on DLC bases are checked in game only).
+
+## Risks to watch in play
+- **Builder untested in the game:** watch the log for "Variants: N built". If it is 0, or errors appear, send the log.
+- **Guests:** they must build the same variants; they do this when their lobby loads. A guest who joins straight into a match, or lacks a DLC the host has, may not resolve a variant's chassis. Step 4 covers the DLC case.
+- **Weapon visuals:** a weapon on a hardpoint the model has no mount for still fires, but may not show on the model.
