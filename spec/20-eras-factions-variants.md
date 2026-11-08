@@ -73,3 +73,5 @@ Status: decisions being settled with the user (grilling, 2026-11-09). Not built.
 - **Builder untested in the game:** watch the log for "Variants: N built". If it is 0, or errors appear, send the log.
 - **Guests:** they must build the same variants; they do this when their lobby loads. A guest who joins straight into a match, or lacks a DLC the host has, may not resolve a variant's chassis. Step 4 covers the DLC case.
 - **Weapon visuals:** a weapon on a hardpoint the model has no mount for still fires, but may not show on the model.
+
+9. **Clan factions: (c) all of them.** Wolf, Jade Falcon, Ghost Bear, Smoke Jaguar, Nova Cat, Steel Viper, Diamond Shark and Hell's Horses, plus the Wolf-in-Exile (from 3058). Each has favoured chassis, typical weights and signature Stars.
