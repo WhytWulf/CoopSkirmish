@@ -37,3 +37,8 @@ Status: decisions being settled with the user (grilling, 2026-11-09). Not built.
 ## Findings
 - **Appearance dates:** the MDD `UnitDef.MinAppearanceDate` is set for only 4 of 139 'Mechs [O MetadataDatabase], so the mod needs its own intro-year table.
 - **DLC data:** DLC 'Mech and chassis defs ship inside asset bundles, not `StreamingAssets/data`, so offline generation can't read their slot layouts. Variants are therefore built **at runtime** from the loaded base MechDef: clone it, replace the inventory, and register it in the DataManager. A variant whose base isn't loaded (DLC not owned) simply doesn't exist on that machine.
+8. **Players and the era: (b).**
+   - The AI is strictly era-bound.
+   - The lobby mech list shows era units by default, with a "show all" toggle.
+   - A company's store stocks era-appropriate 'Mechs **and equipment**, and salvage comes from era units.
+   - Owned 'Mechs are never taken away. An out-of-era 'Mech (e.g. a Clan 'Mech in the Succession Wars) can still be fielded, but its destroyed components can only be replaced from salvage or stock already held. That risk is intended (the user's point).
