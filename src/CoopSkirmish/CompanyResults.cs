@@ -44,8 +44,65 @@ namespace CoopSkirmish
             report.Add($"{(won ? "Victory" : retreated ? "Retreated" : "Defeat")}: {pay:N0} C-bills, {xp} XP per pilot");
 
             var record = new MissionRecord { Day = company.Day, Mission = mission, Result = result.ToString(), Pay = pay, Xp = xp };
+            ApplyUnits(company, deployed, contract.PlayerUnitResults, xp, report);
+            try
+            {
+                int lost = (contract.PlayerUnitResults ?? new List<UnitResult>()).Count(u => u.mech != null && u.mech.IsDestroyed);
+                int potential = contract.Override?.salvagePotential ?? -1;
+                int total = CompanyEconomy.SalvageCount(potential, result, lost);
+                var pool = CompanySalvage.BuildPool(UnityGameInstance.BattleTechGame.Combat);
+                report.AddRange(CompanySalvage.Offer(company, mission, pool, total));
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex);
+            }
+            Finish(company, record, mission, $"{result}, {pay:N0} C-bills", report);
+        }
+
+        /// <summary>
+        /// This machine's co-op match ended on a lost connection, so the result is unknown
+        /// (spec/18 decision 9): half the victory pay, good-faith XP, kills and damage as they
+        /// stood, and no salvage.
+        /// </summary>
+        public static void ApplyConnectionLost(CombatGameState combat)
+        {
+            var company = CompanySession.Active;
+            var deployed = company?.Deployed;
+            var contract = combat?.ActiveContract;
+            if (deployed == null || contract == null || !CoopMatch.IsCoop(combat))
+            {
+                return;
+            }
+            company.Deployed = null;
+            var report = new List<string>();
+            LastReport = report;
+            double multiplier = contract.ContractTypeValue?.ContractRewardMultiplier ?? 1;
+            if (multiplier <= 0)
+            {
+                multiplier = 1;
+            }
+            long value = CompanyEconomy.ContractValue(MatchDifficulty, multiplier, company.NextRoll() * 2 - 1);
+            long pay = CompanyEconomy.MissionPay(value, true, true) / 2;
+            int xp = CompanyEconomy.MissionXp(MatchDifficulty, false, false, true);
+            string mission = contract.Override?.contractName ?? CampaignMissions.Labels[0];
+            company.Funds += pay;
+            report.Add($"Connection lost, result unknown: {pay:N0} C-bills (half pay), {xp} XP per pilot, no salvage");
+            var units = new List<UnitResult>();
+            foreach (var mech in combat.LocalPlayerTeam?.units?.OfType<Mech>() ?? Enumerable.Empty<Mech>())
+            {
+                units.Add(new UnitResult(mech.ToMechDef(), Pilot.MakeDumbClone(mech.pilot)));
+            }
+            var record = new MissionRecord { Day = company.Day, Mission = mission, Result = "ConnectionLost", Pay = pay, Xp = xp };
+            ApplyUnits(company, deployed, units, xp, report);
+            Finish(company, record, mission, $"connection lost, {pay:N0} C-bills", report);
+            NetLog.Event($"Company: match ended on a lost connection; {pay:N0} C-bills and {xp} XP per pilot credited");
+        }
+
+        private static void ApplyUnits(Company company, Deployment deployed, List<UnitResult> results, int xp, List<string> report)
+        {
             var seen = new HashSet<string>();
-            foreach (var unit in contract.PlayerUnitResults ?? new List<UnitResult>())
+            foreach (var unit in results ?? new List<UnitResult>())
             {
                 string mechUid = CompanyDefs.UidOf(unit.mech?.MechTags);
                 var slot = deployed.Units.FirstOrDefault(s => s.MechUid == mechUid);
@@ -61,21 +118,13 @@ namespace CoopSkirmish
             {
                 Log.Error($"No result for company mech {slot.MechUid}; it keeps its state from before the match");
             }
-            try
-            {
-                int lost = (contract.PlayerUnitResults ?? new List<UnitResult>()).Count(u => u.mech != null && u.mech.IsDestroyed);
-                int potential = contract.Override?.salvagePotential ?? -1;
-                int total = CompanyEconomy.SalvageCount(potential, result, lost);
-                var pool = CompanySalvage.BuildPool(UnityGameInstance.BattleTechGame.Combat);
-                report.AddRange(CompanySalvage.Offer(company, mission, pool, total));
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex);
-            }
+        }
+
+        private static void Finish(Company company, MissionRecord record, string mission, string summary, List<string> report)
+        {
             record.Notes.AddRange(report.Skip(1));
             company.History.Add(record);
-            company.Note($"{mission}: {result}, {pay:N0} C-bills");
+            company.Note($"{mission}: {summary}");
 
             int payday = CompanySession.DaysToPayday(company);
             CompanySession.PassDays(company, CompanyEconomy.DaysPerMission);

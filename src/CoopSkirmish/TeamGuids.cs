@@ -10,6 +10,8 @@ namespace CoopSkirmish
         public const string Player2Support = "ec3652ee-2f77-4a96-a9ee-55309fbf3d8d";
         public const string Target = "be77cadd-e245-4240-a93e-b99cc98902a5";
         public const string TargetsAlly = "31151ed6-cfc2-467e-98c4-9ae5bea784cf";
+        public const string Employer = "ecc8d4f2-74b4-465d-adf6-84445e5dfc230";
+        public const string EmployersAlly = "70af7e7f-39a8-4e81-87c2-bd01dcb01b5e";
 
         /// <summary>Teams that hold AI lances in a co-op match, one per AI lance.</summary>
         public static readonly string[] AiLanceTeams = { Target, TargetsAlly };

@@ -95,15 +95,19 @@ namespace CoopSkirmish
         /// given what the public base constructor would set: a seed every client receives and a
         /// unique id.
         /// </summary>
-        public static MechMortarInvocation BuildInvocation(string callerGuid, AirMission mission, Vector3 center, Vector3 direction)
+        public static MechMortarInvocation BuildInvocation(string callerGuid, AirMission mission, Vector3 center, Vector3 direction) =>
+            BuildModInvocation(callerGuid, AbilityPrefix + mission, new List<Vector3> { center, center + Flat(direction).normalized });
+
+        /// <summary>Any mod command that must run on every machine in turn order (air support, drop takeover).</summary>
+        public static MechMortarInvocation BuildModInvocation(string sourceGuid, string abilityId, List<Vector3> positions)
         {
             var invocation = (MechMortarInvocation)Activator.CreateInstance(typeof(MechMortarInvocation), true);
             var t = Traverse.Create(invocation);
-            t.Property("SourceGUID").SetValue(callerGuid);
+            t.Property("SourceGUID").SetValue(sourceGuid);
             t.Property("TargetGUIDs").SetValue(new List<string>());
-            t.Property("TargetPositions").SetValue(new List<Vector3> { center, center + Flat(direction).normalized });
+            t.Property("TargetPositions").SetValue(positions ?? new List<Vector3>());
             t.Property("ReferenceWeaponGUID").SetValue("");
-            t.Property("ReferenceAbilityID").SetValue(AbilityPrefix + mission);
+            t.Property("ReferenceAbilityID").SetValue(abilityId);
             var baseType = Traverse.Create(typeof(InvocationMessage));
             int next = baseType.Field("id").GetValue<int>();
             baseType.Field("id").SetValue(next + 1);

@@ -20,6 +20,11 @@ namespace CoopSkirmish.Patches
                     __result = result;
                     return false;
                 }
+                if (DropTakeover.TryInvoke(__instance, combatGameState, out bool takeover))
+                {
+                    __result = takeover;
+                    return false;
+                }
             }
             catch (Exception ex)
             {

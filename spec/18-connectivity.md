@@ -1,6 +1,6 @@
 # 18 – Multiplayer connectivity without HBS services (design decisions)
 
-Status: decisions settled with the user (grilling, 2026-11-09). Steps 1-3 and part of 4 built in 0.11.3-0.13.1; not yet tested between two machines.
+Status: decisions settled with the user (grilling, 2026-11-09). Steps 1-4 built in 0.11.3-0.14.0; not yet tested between two machines.
 Background: spec/01 §5 (Direct/LAN path), spec/02 (lobby).
 
 ## Problem
@@ -73,7 +73,14 @@ The game's own Direct path (Lidgren UDP 16052, no HBS token) works, but has no U
 - **Banner:** `ConnectionWatch` reads each connection's `m_timeoutDeadline`, so silence = 60 − (deadline − now). From 4 s of silence it shows "Waiting for X to reconnect… Ns". The host watches each guest; a guest watches the host. Blips and recoveries are logged.
 - **Guest leaves mid-match:** in co-op, `CombatHUDMultiplayer.OnUserDisconnected` no longer shows the stock popup whose only button ends the match. Losing the host still ends it.
 - **Stage 1 takeover:** the dropped player's team is recorded (`CoopSlots.TeamForSlot`). On the host, whenever that team is the active turn actor, each unit is ended with `ReserveActorInvocation(unit, DONE, round)`, the game's own replicated "done" command, so the units hold position.
-- **Stage 2 takeover:** an allied AI fights with the units. See the open question.
+- **Stage 2 takeover (0.14.0):**
+  - **Standby team:** the contract's EmployersAlly AI team, or Employer if that is missing. Both are in the co-op human bloc, so they are friendly to every player, and they think only on the host.
+  - **When:** the host sends one `CoopNet:Takeover` command (a `MechMortarInvocation`, like air support) once the stack is idle and the dropped team is not the active turn actor.
+  - **On every machine:** a new lance `coop-takeover-<team>` (alerted) is added to the allied team. Each living unit then goes through `RemoveUnit`, `RemoveFromLance`, `AddUnit`, `AddUnitGUID` and `AddToLance`. On the thinking machine it also gets `MakeBehaviorTree(CoreAITree)`.
+  - **Fallback:** without an allied AI team, the units keep holding position.
+- **Credit (0.14.0):**
+  - **When:** this machine's co-op match ended on a lost connection, either because it dropped or because the host was lost.
+  - **What:** `CompanyResults.ApplyConnectionLost` gives half the victory pay, good-faith XP, and mech damage, pilot injuries and kills as they stood. No salvage.
 
 ## Build order
 1. Connection log, and the sync-point fix for leavers.
