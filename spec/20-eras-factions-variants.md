@@ -48,7 +48,7 @@ Status: decisions being settled with the user (grilling, 2026-11-09). Not built.
 2. Era selector for the AI. **Built in 0.18.0.** Still to do: the lobby list filter with "show all", and the company store and salvage.
 3. Faction and Role selectors, generated lances, variety memory, signature formations. **Built in 0.19.0.**
 4. DLC detection shared through the lobby. **Built in 0.20.0.**
-5. More Clan Omni configurations.
+5. More Clan Omni configurations. **Built in 0.21.0** (Clan pack 1.1.0).
 
 ## Implementation (0.18.0)
 - **Table:** `VariantTable` has 128 canon variants on 51 chassis, from TRO 3025, 3039, 3050 and 3058, translated to the game's equipment: standard, ER and pulse lasers, PPC and ER PPC, AC, Gauss, LRM, SRM, MG, flamer and double heat sinks. It also holds intro years for every stock variant (approximate where canon is unclear). Loadouts list only weapons, ammo and jump jets.
@@ -108,3 +108,10 @@ Status: decisions being settled with the user (grilling, 2026-11-09). Not built.
 - **Host window:** "Enemy DLC: … (owned by every player)", rechecked every 2 s.
 - **PatchCheck:** encode, strip, decode and re-encode; intersection (missing marker, alone); every variant maps to its base.
 - **Not covered:** a host's own player lance or company 'Mech with DLC content a guest lacks; DLC maps.
+
+## Implementation (0.21.0, Clan pack 1.1.0): Omni configurations
+- **55 new configurations** in `tools/gen_clan.py` (`OMNI_CONFIGS`), after the tabletop A/B/C/D pods and adapted to the pack's weapons. Every OmniMech now has at least three (most have four or five); 85 Clan 'Mechs in all, up from 30.
+- **Pod weight:** each config is within about a ton of its Prime's pod weight (weapons, ammo and heat sinks). The older kit fox A, mad dog A, timber wolf A and ebon jaguar C got extra heat sinks to match. Stormcrow A and timber wolf B stay 3–5 t heavy, as shipped.
+- **Visuals:** every weapon fits a slot its CAB model can show (the generator reports no fallbacks).
+- **Variety:** `ForceVariety.Vary` now swaps a Clan 'Mech for another configuration of the same chassis (70%, no repeats in a Star), so the stock Clan Stars rotate too. The faction generator and the company store pick them up automatically.
+- **PatchCheck:** every Omni has at least three configurations; the pack's hardpoint and weight checks cover all 85.

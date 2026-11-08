@@ -1,0 +1,214 @@
+{
+  "Description": {
+    "Cost": 7720000,
+    "Rarity": 5,
+    "Purchasable": true,
+    "Manufacturer": "Clan",
+    "Model": "",
+    "UIName": "Summoner",
+    "Id": "chassisdef_coop_c_summoner_C",
+    "Name": "Summoner (Thor)",
+    "Details": "A jump-capable heavy OmniMech that mixes a PPC, an autocannon and missiles. An OmniMech: every hardpoint takes any weapon.",
+    "Icon": "uixTxrIcon_catapult"
+  },
+  "MovementCapDefID": "movedef_griffin_GRF-1N",
+  "PathingCapDefID": "pathingdef_heavy",
+  "HardpointDataDefID": "hardpointdatadef_summoner",
+  "PrefabIdentifier": "chrprfmech_summonerbase-001",
+  "PrefabBase": "summoner",
+  "Tonnage": 70,
+  "InitialTonnage": 26.5,
+  "weightClass": "HEAVY",
+  "BattleValue": 9650000,
+  "Heatsinks": 0,
+  "TopSpeed": 80,
+  "TurnRadius": 90,
+  "MaxJumpjets": 5,
+  "Stability": 160,
+  "StabilityDefenses": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "SpotterDistanceMultiplier": 1,
+  "VisibilityMultiplier": 1,
+  "SensorRangeMultiplier": 1,
+  "Signature": 0,
+  "Radius": 8,
+  "PunchesWithLeftArm": false,
+  "MeleeDamage": 90,
+  "MeleeInstability": 70,
+  "MeleeToHitModifier": 0,
+  "DFADamage": 80,
+  "DFAToHitModifier": 0,
+  "DFASelfDamage": 80,
+  "DFAInstability": 80,
+  "Locations": [
+    {
+      "Location": "Head",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 1,
+      "MaxArmor": 45,
+      "MaxRearArmor": -1,
+      "InternalStructure": 16
+    },
+    {
+      "Location": "LeftArm",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        },
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 8,
+      "MaxArmor": 110,
+      "MaxRearArmor": -1,
+      "InternalStructure": 55
+    },
+    {
+      "Location": "LeftTorso",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Missile",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 10,
+      "MaxArmor": 150,
+      "MaxRearArmor": 75,
+      "InternalStructure": 75
+    },
+    {
+      "Location": "CenterTorso",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 4,
+      "MaxArmor": 220,
+      "MaxRearArmor": 110,
+      "InternalStructure": 110
+    },
+    {
+      "Location": "RightTorso",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 10,
+      "MaxArmor": 150,
+      "MaxRearArmor": 75,
+      "InternalStructure": 75
+    },
+    {
+      "Location": "RightArm",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        },
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 8,
+      "MaxArmor": 110,
+      "MaxRearArmor": -1,
+      "InternalStructure": 55
+    },
+    {
+      "Location": "LeftLeg",
+      "Hardpoints": [],
+      "Tonnage": 0,
+      "InventorySlots": 4,
+      "MaxArmor": 150,
+      "MaxRearArmor": -1,
+      "InternalStructure": 75
+    },
+    {
+      "Location": "RightLeg",
+      "Hardpoints": [],
+      "Tonnage": 0,
+      "InventorySlots": 4,
+      "MaxArmor": 150,
+      "MaxRearArmor": -1,
+      "InternalStructure": 75
+    }
+  ],
+  "LOSSourcePositions": [
+    {
+      "x": 0,
+      "y": 14,
+      "z": 0
+    },
+    {
+      "x": 4,
+      "y": 13,
+      "z": -1
+    },
+    {
+      "x": -4,
+      "y": 13,
+      "z": -1
+    }
+  ],
+  "LOSTargetPositions": [
+    {
+      "x": 0,
+      "y": 14,
+      "z": 0
+    },
+    {
+      "x": 4,
+      "y": 13,
+      "z": -1
+    },
+    {
+      "x": -4,
+      "y": 13,
+      "z": -1
+    },
+    {
+      "x": 3,
+      "y": 4.666666666666667,
+      "z": 1
+    },
+    {
+      "x": -3,
+      "y": 4.666666666666667,
+      "z": 1
+    }
+  ],
+  "VariantName": "C",
+  "ChassisTags": {
+    "items": [
+      "coop_clan"
+    ],
+    "tagSetSourceFile": ""
+  },
+  "StockRole": "Main Battle 'Mech",
+  "YangsThoughts": "A jump-capable heavy OmniMech that mixes a PPC, an autocannon and missiles."
+}

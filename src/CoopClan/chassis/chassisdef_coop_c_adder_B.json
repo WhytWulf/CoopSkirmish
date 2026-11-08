@@ -1,0 +1,206 @@
+{
+  "Description": {
+    "Cost": 3872000,
+    "Rarity": 5,
+    "Purchasable": true,
+    "Manufacturer": "Clan",
+    "Model": "",
+    "UIName": "Adder",
+    "Id": "chassisdef_coop_c_adder_B",
+    "Name": "Adder (Puma)",
+    "Details": "A light OmniMech that carries the firepower of a medium: its Prime mounts twin ER PPCs. An OmniMech: every hardpoint takes any weapon.",
+    "Icon": "uixTxrIcon_jenner"
+  },
+  "MovementCapDefID": "movedef_commando_COM-2D",
+  "PathingCapDefID": "pathingdef_light",
+  "HardpointDataDefID": "hardpointdatadef_adder",
+  "PrefabIdentifier": "chrPrfMech_adderbase-001",
+  "PrefabBase": "adder",
+  "Tonnage": 35,
+  "InitialTonnage": 12.0,
+  "weightClass": "LIGHT",
+  "BattleValue": 4840000,
+  "Heatsinks": 0,
+  "TopSpeed": 96,
+  "TurnRadius": 90,
+  "MaxJumpjets": 6,
+  "Stability": 100,
+  "StabilityDefenses": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "SpotterDistanceMultiplier": 1,
+  "VisibilityMultiplier": 1,
+  "SensorRangeMultiplier": 1,
+  "Signature": 0,
+  "Radius": 4,
+  "PunchesWithLeftArm": false,
+  "MeleeDamage": 55,
+  "MeleeInstability": 35,
+  "MeleeToHitModifier": 0,
+  "DFADamage": 45,
+  "DFAToHitModifier": 0,
+  "DFASelfDamage": 45,
+  "DFAInstability": 45,
+  "Locations": [
+    {
+      "Location": "Head",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 1,
+      "MaxArmor": 45,
+      "MaxRearArmor": -1,
+      "InternalStructure": 16
+    },
+    {
+      "Location": "LeftArm",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Ballistic",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 8,
+      "MaxArmor": 60,
+      "MaxRearArmor": -1,
+      "InternalStructure": 30
+    },
+    {
+      "Location": "LeftTorso",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 10,
+      "MaxArmor": 80,
+      "MaxRearArmor": 40,
+      "InternalStructure": 40
+    },
+    {
+      "Location": "CenterTorso",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 4,
+      "MaxArmor": 110,
+      "MaxRearArmor": 55,
+      "InternalStructure": 55
+    },
+    {
+      "Location": "RightTorso",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 10,
+      "MaxArmor": 80,
+      "MaxRearArmor": 40,
+      "InternalStructure": 40
+    },
+    {
+      "Location": "RightArm",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 8,
+      "MaxArmor": 60,
+      "MaxRearArmor": -1,
+      "InternalStructure": 30
+    },
+    {
+      "Location": "LeftLeg",
+      "Hardpoints": [],
+      "Tonnage": 0,
+      "InventorySlots": 4,
+      "MaxArmor": 80,
+      "MaxRearArmor": -1,
+      "InternalStructure": 40
+    },
+    {
+      "Location": "RightLeg",
+      "Hardpoints": [],
+      "Tonnage": 0,
+      "InventorySlots": 4,
+      "MaxArmor": 80,
+      "MaxRearArmor": -1,
+      "InternalStructure": 40
+    }
+  ],
+  "LOSSourcePositions": [
+    {
+      "x": 0,
+      "y": 10,
+      "z": 0
+    },
+    {
+      "x": 4,
+      "y": 9,
+      "z": -1
+    },
+    {
+      "x": -4,
+      "y": 9,
+      "z": -1
+    }
+  ],
+  "LOSTargetPositions": [
+    {
+      "x": 0,
+      "y": 10,
+      "z": 0
+    },
+    {
+      "x": 4,
+      "y": 9,
+      "z": -1
+    },
+    {
+      "x": -4,
+      "y": 9,
+      "z": -1
+    },
+    {
+      "x": 3,
+      "y": 3.3333333333333335,
+      "z": 1
+    },
+    {
+      "x": -3,
+      "y": 3.3333333333333335,
+      "z": 1
+    }
+  ],
+  "VariantName": "B",
+  "ChassisTags": {
+    "items": [
+      "coop_clan"
+    ],
+    "tagSetSourceFile": ""
+  },
+  "StockRole": "Fire Support",
+  "YangsThoughts": "A light OmniMech that carries the firepower of a medium: its Prime mounts twin ER PPCs."
+}

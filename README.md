@@ -78,6 +78,9 @@ this repository contains no game code or assets.
 - **AI variety:** AI lances now often field a different variant of each chassis, so a 55-tonner's silhouette no longer tells you its weapons.
 - **Era:** the host picks one in the Co-op window (Any, Star League, Succession Wars, Clan Invasion or Civil War). Enemy 'Mechs are then only ones in service by that era's end; Clan opposition still appears if chosen.
 
+## More Clan configurations (0.21.0, Clan pack 1.1.0)
+Every Clan OmniMech now comes in at least three pod configurations (Prime, A, B, C, D), 85 Clan 'Mechs in all. A Timber Wolf might carry LRMs, SRMs, Gauss rifles, autocannons or ER PPCs, so you can't tell its loadout from its silhouette. Clan Stars mix configurations, and the company store sells them. **Update the CoopSkirmishClan folder too.**
+
 ## DLC sharing (0.20.0)
 Each player's game tells the host which DLC packs it owns when joining. The AI fields only 'Mechs (and variants and weapons) from packs **every** player owns, so a guest never has to load content they don't have. The host's Co-op window shows "Enemy DLC: base game only" or the shared packs. Each player still fields only what they own.
 

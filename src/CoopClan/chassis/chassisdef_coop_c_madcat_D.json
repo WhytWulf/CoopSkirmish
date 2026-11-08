@@ -1,0 +1,222 @@
+{
+  "Description": {
+    "Cost": 8016000,
+    "Rarity": 5,
+    "Purchasable": true,
+    "Manufacturer": "Clan",
+    "Model": "",
+    "UIName": "Timber Wolf",
+    "Id": "chassisdef_coop_c_madcat_D",
+    "Name": "Timber Wolf (Mad Cat)",
+    "Details": "The OmniMech that broke the Inner Sphere: lasers, missiles and speed in one frame. An OmniMech: every hardpoint takes any weapon.",
+    "Icon": "uixTxrIcon_catapult"
+  },
+  "MovementCapDefID": "movedef_griffin_GRF-1N",
+  "PathingCapDefID": "pathingdef_heavy",
+  "HardpointDataDefID": "hardpointdatadef_madcat",
+  "PrefabIdentifier": "chrprfmech_madcatbase-001",
+  "PrefabBase": "madcat",
+  "Tonnage": 75,
+  "InitialTonnage": 33.5,
+  "weightClass": "HEAVY",
+  "BattleValue": 10020000,
+  "Heatsinks": 0,
+  "TopSpeed": 80,
+  "TurnRadius": 90,
+  "MaxJumpjets": 5,
+  "Stability": 160,
+  "StabilityDefenses": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "SpotterDistanceMultiplier": 1,
+  "VisibilityMultiplier": 1,
+  "SensorRangeMultiplier": 1,
+  "Signature": 0,
+  "Radius": 8,
+  "PunchesWithLeftArm": false,
+  "MeleeDamage": 95,
+  "MeleeInstability": 75,
+  "MeleeToHitModifier": 0,
+  "DFADamage": 85,
+  "DFAToHitModifier": 0,
+  "DFASelfDamage": 85,
+  "DFAInstability": 85,
+  "Locations": [
+    {
+      "Location": "Head",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 1,
+      "MaxArmor": 45,
+      "MaxRearArmor": -1,
+      "InternalStructure": 16
+    },
+    {
+      "Location": "LeftArm",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        },
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 8,
+      "MaxArmor": 120,
+      "MaxRearArmor": -1,
+      "InternalStructure": 60
+    },
+    {
+      "Location": "LeftTorso",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Missile",
+          "Omni": true
+        },
+        {
+          "WeaponMount": "Ballistic",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 10,
+      "MaxArmor": 160,
+      "MaxRearArmor": 80,
+      "InternalStructure": 80
+    },
+    {
+      "Location": "CenterTorso",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 4,
+      "MaxArmor": 230,
+      "MaxRearArmor": 115,
+      "InternalStructure": 115
+    },
+    {
+      "Location": "RightTorso",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Missile",
+          "Omni": true
+        },
+        {
+          "WeaponMount": "Ballistic",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 10,
+      "MaxArmor": 160,
+      "MaxRearArmor": 80,
+      "InternalStructure": 80
+    },
+    {
+      "Location": "RightArm",
+      "Hardpoints": [
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        },
+        {
+          "WeaponMount": "Energy",
+          "Omni": true
+        }
+      ],
+      "Tonnage": 0,
+      "InventorySlots": 8,
+      "MaxArmor": 120,
+      "MaxRearArmor": -1,
+      "InternalStructure": 60
+    },
+    {
+      "Location": "LeftLeg",
+      "Hardpoints": [],
+      "Tonnage": 0,
+      "InventorySlots": 4,
+      "MaxArmor": 160,
+      "MaxRearArmor": -1,
+      "InternalStructure": 80
+    },
+    {
+      "Location": "RightLeg",
+      "Hardpoints": [],
+      "Tonnage": 0,
+      "InventorySlots": 4,
+      "MaxArmor": 160,
+      "MaxRearArmor": -1,
+      "InternalStructure": 80
+    }
+  ],
+  "LOSSourcePositions": [
+    {
+      "x": 0,
+      "y": 14,
+      "z": 0
+    },
+    {
+      "x": 4,
+      "y": 13,
+      "z": -1
+    },
+    {
+      "x": -4,
+      "y": 13,
+      "z": -1
+    }
+  ],
+  "LOSTargetPositions": [
+    {
+      "x": 0,
+      "y": 14,
+      "z": 0
+    },
+    {
+      "x": 4,
+      "y": 13,
+      "z": -1
+    },
+    {
+      "x": -4,
+      "y": 13,
+      "z": -1
+    },
+    {
+      "x": 3,
+      "y": 4.666666666666667,
+      "z": 1
+    },
+    {
+      "x": -3,
+      "y": 4.666666666666667,
+      "z": 1
+    }
+  ],
+  "VariantName": "D",
+  "ChassisTags": {
+    "items": [
+      "coop_clan"
+    ],
+    "tagSetSourceFile": ""
+  },
+  "StockRole": "Main Battle 'Mech",
+  "YangsThoughts": "The OmniMech that broke the Inner Sphere: lasers, missiles and speed in one frame."
+}

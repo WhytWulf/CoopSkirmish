@@ -1,6 +1,6 @@
 {
   "Description": {
-    "Cost": 7848000,
+    "Cost": 7992000,
     "Rarity": 5,
     "Purchasable": true,
     "Manufacturer": "Clan",
@@ -17,9 +17,9 @@
   "PrefabIdentifier": "chrprfmech_madcatbase-001",
   "PrefabBase": "madcat",
   "Tonnage": 75,
-  "InitialTonnage": 37.0,
+  "InitialTonnage": 34.0,
   "weightClass": "HEAVY",
-  "BattleValue": 9810000,
+  "BattleValue": 9990000,
   "Heatsinks": 0,
   "TopSpeed": 80,
   "TurnRadius": 90,

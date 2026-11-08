@@ -1,6 +1,6 @@
 {
   "Description": {
-    "Cost": 3096000,
+    "Cost": 3384000,
     "Rarity": 5,
     "Purchasable": true,
     "Manufacturer": "Clan",
@@ -17,9 +17,9 @@
   "PrefabIdentifier": "chrprfmech_kitfoxbase-001",
   "PrefabBase": "kitfox",
   "Tonnage": 30,
-  "InitialTonnage": 15.0,
+  "InitialTonnage": 9.0,
   "weightClass": "LIGHT",
-  "BattleValue": 3870000,
+  "BattleValue": 4230000,
   "Heatsinks": 0,
   "TopSpeed": 96,
   "TurnRadius": 90,

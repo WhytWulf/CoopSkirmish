@@ -61,7 +61,17 @@ namespace CoopSkirmish
             string id = stock.Description.Id;
             if (id.StartsWith(ClanPack.MechPrefix))
             {
-                return stock;
+                // Clan 'Mechs swap among their own configurations (Prime, A, B, ...); era never removes them.
+                if (Random.value >= SwapChance)
+                {
+                    return stock;
+                }
+                string key = ForceGenerator.Key(id);
+                var configs = dm.MechDefs.Select(e => e.Value)
+                    .Where(m => m?.Description != null && m.Description.Id.StartsWith(ClanPack.MechPrefix)
+                                && ForceGenerator.Key(m.Description.Id) == key && !usedInLance.Contains(m.Description.Id))
+                    .ToList();
+                return configs.Count == 0 ? stock : configs[Random.Range(0, configs.Count)];
             }
             bool fits = InEra(id, era);
             if (fits && Random.value >= SwapChance)

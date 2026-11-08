@@ -480,6 +480,16 @@ internal static class LogicChecks
             }
         }
         Expect(ForceGenerator.Key(ClanPack.MechPrefix + "madcat_Prime") == "madcat", "Clan chassis key");
+        Expect(ForceGenerator.Key(ClanPack.MechPrefix + "hunchbackiic") == "hunchbackiic", "Clan IIC key");
+        // Every Omni has at least three configurations (spec/20 step 5).
+        var omniFiles = System.IO.Directory.GetFiles(System.IO.Path.Combine(dir, "src", "CoopClan", "mech"), "*.json")
+            .Select(System.IO.Path.GetFileNameWithoutExtension).Where(n => n.Contains("_Prime")).Select(ForceGenerator.Key).ToList();
+        foreach (string omni in omniFiles)
+        {
+            int configs = System.IO.Directory.GetFiles(System.IO.Path.Combine(dir, "src", "CoopClan", "mech"), "*.json")
+                .Count(f => ForceGenerator.Key(System.IO.Path.GetFileNameWithoutExtension(f)) == omni);
+            Expect(configs >= 3, $"{omni} has at least three configurations ({configs})");
+        }
         foreach (LanceRole role in Enum.GetValues(typeof(LanceRole)))
         {
             Expect(role == LanceRole.Random || Factions.Bands.ContainsKey(role), $"{role} has tonnage bands");
