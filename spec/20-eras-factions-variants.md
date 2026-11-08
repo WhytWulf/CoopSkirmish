@@ -46,7 +46,7 @@ Status: decisions being settled with the user (grilling, 2026-11-09). Not built.
 ## Build order
 1. Variant engine and canon table, with intro years. **Built in 0.18.0.**
 2. Era selector for the AI. **Built in 0.18.0.** Still to do: the lobby list filter with "show all", and the company store and salvage.
-3. Faction and Role selectors, generated lances, variety memory, signature formations.
+3. Faction and Role selectors, generated lances, variety memory, signature formations. **Built in 0.19.0.**
 4. DLC detection shared through the lobby.
 5. More Clan Omni configurations.
 
@@ -75,3 +75,25 @@ Status: decisions being settled with the user (grilling, 2026-11-09). Not built.
 - **Weapon visuals:** a weapon on a hardpoint the model has no mount for still fires, but may not show on the model.
 
 9. **Clan factions: (c) all of them.** Wolf, Jade Falcon, Ghost Bear, Smoke Jaguar, Nova Cat, Steel Viper, Diamond Shark and Hell's Horses, plus the Wolf-in-Exile (from 3058). Each has favoured chassis, typical weights and signature Stars.
+
+## Implementation (0.19.0): generated forces
+- **Settings:**
+  - **Enemy faction:** Random, Stock lances, Davion, Steiner, Kurita, Liao, Marik, ComStar, Mercenaries, Pirates, and the nine Clans.
+  - **Lance role:** Random, Recon, Striker, Battle, Fire support, Assault, Garrison.
+  - Opposition shows only for Random or Stock lances. Stock lances is the old behaviour (with 0.18 variety).
+- **Random faction:**
+  - Inner Sphere opposition: no Clans.
+  - Clan opposition: always a Clan, in any era.
+  - Mixed: Clans only from 3050 (the Wolf-in-Exile from 3058).
+  - ComStar only from 2785.
+  - The faction is picked once per match; each lance rolls its own role (Battle is most common).
+- **Pool:** every owned stock 'Mech and built variant (Inner Sphere factions), or every Clan pack 'Mech (Clans), in era. Hero (`_fp_`) and dummy 'Mechs are excluded. ComStar is limited to Star League designs and the mod's variants.
+- **Per slot:**
+  - Each role has a tonnage band per slot (`Factions.Bands`; the last band repeats for a Star's fifth unit).
+  - Weights: ×3 house tag, ×4 favoured chassis, ×2 old designs for Pirates; for Fire support, ×5 with two or more LRMs (×0.3 with none); ×4 for IIC designs in a Clan Garrison Star; ×1.5 for jump-capable 'Mechs in Recon.
+  - Variety: ×0.1 for the same variant already in the lance, ×0.4 for the same chassis, ×0.25 for anything among the last 30 fielded.
+- **Budget:** the cost sum must be within the lance budget; stock brackets are cost sums (14.7M, 19.8M and 24.9M measured). Clan Stars get ×1.8, the median of the pack Stars' 1.4–2.3×. The generator makes 60 attempts; if none fits, it fields the cheapest full lance (heavy roles on low budgets).
+- **Signature formations:** a 20% chance, if the role matches and every chassis has an in-era variant, within 115% of the budget. There are 18 formations: Inner Sphere ones of 4, Clan Stars of 5.
+- **Pilots:** the difficulty ladder; Regular uses the d5–d6 NPC pilots, since generated lances bring none.
+- **Faction flavour** for the Clans is the user's selection, approximated from canon. Tune in play.
+- **PatchCheck:** formation sizes; every formation and favoured chassis exists; tonnage bands; Random faction rules (300 rolls each); fixed factions kept.

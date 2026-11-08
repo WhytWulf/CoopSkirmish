@@ -83,10 +83,23 @@ namespace CoopSkirmish
             GUI.enabled = enabled;
             bool refits = GUILayout.Toggle(CoopSettings.AiRefits, " AI field refits (new weapons on some AI mechs)");
             var opposition = CoopSettings.Opposition;
-            if (ClanPack.Installed)
+            GUILayout.Label("Enemy faction");
+            var faction = (EnemyFaction)GUILayout.SelectionGrid((int)CoopSettings.EnemyFaction, Factions.Names, 3);
+            if (!ClanPack.Installed && Factions.Info(faction).Clan)
+            {
+                faction = EnemyFaction.Random;
+            }
+            if (ClanPack.Installed && (faction == EnemyFaction.Random || faction == EnemyFaction.StockLances))
             {
                 GUILayout.Label("Opposition");
                 opposition = (Opposition)GUILayout.Toolbar((int)opposition, OppositionNames);
+            }
+            var lanceRole = CoopSettings.Role;
+            if (faction != EnemyFaction.StockLances)
+            {
+                GUILayout.Label("Lance role");
+                lanceRole = (LanceRole)GUILayout.Toolbar((int)lanceRole, Factions.RoleNames);
+                GUILayout.Label("Generated from every 'Mech the faction fields in the era. A heavy role on a low budget fields the cheapest lance that fits the role.", UiSkin.Muted);
             }
             GUILayout.Label("Era (enemy 'Mechs)");
             var era = (Era)GUILayout.SelectionGrid((int)CoopSettings.Era, ForceVariety.EraNames, 3);
@@ -120,8 +133,11 @@ namespace CoopSkirmish
                 || difficulty != CoopSettings.Difficulty || budget != CoopSettings.BudgetCBills
                 || mission != CoopSettings.Mission || refits != CoopSettings.AiRefits
                 || opposition != CoopSettings.Opposition || weather != CoopSettings.Weather
-                || severe != CoopSettings.Severe || size != CoopSettings.Size || era != CoopSettings.Era)
+                || severe != CoopSettings.Severe || size != CoopSettings.Size || era != CoopSettings.Era
+                || faction != CoopSettings.EnemyFaction || lanceRole != CoopSettings.Role)
             {
+                CoopSettings.EnemyFaction = faction;
+                CoopSettings.Role = lanceRole;
                 CoopSettings.Era = era;
                 CoopSettings.Weather = weather;
                 CoopSettings.Severe = severe;
@@ -270,8 +286,14 @@ namespace CoopSkirmish
             int index = System.Array.IndexOf(BudgetValues, CoopSettings.BudgetCBills);
             string budget = index >= 0 ? BudgetNames[index] : CoopSettings.BudgetCBills.ToString();
             string refitNote = CoopSettings.AiRefits ? ", AI field refits" : "";
-            string clanNote = !ClanPack.Installed ? "" : CoopSettings.Opposition == Opposition.Clan ? ", Clan opposition"
+            string clanNote = CoopSettings.EnemyFaction != EnemyFaction.Random && CoopSettings.EnemyFaction != EnemyFaction.StockLances
+                ? $", {Factions.Info(CoopSettings.EnemyFaction).Name}"
+                : !ClanPack.Installed ? "" : CoopSettings.Opposition == Opposition.Clan ? ", Clan opposition"
                 : CoopSettings.Opposition == Opposition.Mixed ? ", Inner Sphere and Clan opposition" : "";
+            if (CoopSettings.EnemyFaction != EnemyFaction.StockLances && CoopSettings.Role != LanceRole.Random)
+            {
+                clanNote += $", {Factions.RoleNames[(int)CoopSettings.Role].ToLowerInvariant()} lances";
+            }
             return $"CO-OP vs AI: {CoopSettings.AiLanceCount} AI lance(s), {difficultyName}, budget {budget}{refitNote}{clanNote}{conditions}";
         }
     }

@@ -56,6 +56,7 @@ internal static class LogicChecks
         CheckJoinCode();
         CheckConditions();
         CheckVariants();
+        CheckFactions();
         CheckStageC();
         CheckGameDefs();
 
@@ -445,6 +446,59 @@ internal static class LogicChecks
         Expect(ForceVariety.InEra(ClanPack.MechPrefix + "madcat_Prime", Era.StarLeague), "Clan 'Mechs exempt from the era");
         Expect(!ForceVariety.InEra("mechdef_unknown_X", Era.StarLeague) && ForceVariety.InEra("mechdef_unknown_X", Era.SuccessionWars), "unknown 'Mechs are Succession Wars");
         Expect(ForceVariety.InEra("mechdef_raven_RVN-3X", Era.Any), "any era allows everything");
+    }
+
+    private static void CheckFactions()
+    {
+        string dir = AppDomain.CurrentDomain.BaseDirectory;
+        while (dir != null && !System.IO.Directory.Exists(System.IO.Path.Combine(dir, "src", "CoopClan")))
+        {
+            dir = System.IO.Path.GetDirectoryName(dir.TrimEnd(System.IO.Path.DirectorySeparatorChar));
+        }
+        var clanKeys = new HashSet<string>(dir == null ? new string[0] :
+            System.IO.Directory.GetFiles(System.IO.Path.Combine(dir, "src", "CoopClan", "mech"), "*.json")
+                .Select(f => ForceGenerator.Key(System.IO.Path.GetFileNameWithoutExtension(f))));
+        var isKeys = new HashSet<string>(VariantTable.StockYears.Keys.Select(k => VariantBuilder.ChassisKey("mechdef_" + k)));
+        Expect(clanKeys.Contains("madcat") && isKeys.Contains("wolverine"), "chassis key sets found");
+        Expect(Factions.Names.Length == Enum.GetValues(typeof(EnemyFaction)).Length, "a name for every faction");
+        foreach (var f in Factions.All)
+        {
+            Expect(f.Id == EnemyFaction.Random || f.Id == EnemyFaction.StockLances || f.Clan || f.HouseTag != null || f.Favoured.Length > 0 || f.Id == EnemyFaction.Mercenary,
+                $"{f.Name} has a flavour");
+            foreach (var formation in f.Formations)
+            {
+                Expect(formation.Chassis.Length == (f.Clan ? ClanStars.StarSize : ClanStars.LanceSize), $"{formation.Name} has {(f.Clan ? 5 : 4)} units");
+                foreach (string key in formation.Chassis)
+                {
+                    Expect((f.Clan ? clanKeys : isKeys).Contains(key), $"{formation.Name}: chassis {key} exists");
+                }
+            }
+            foreach (string key in f.Favoured)
+            {
+                Expect((f.Clan ? clanKeys : isKeys).Contains(key), $"{f.Name}: favoured chassis {key} exists");
+            }
+        }
+        Expect(ForceGenerator.Key(ClanPack.MechPrefix + "madcat_Prime") == "madcat", "Clan chassis key");
+        foreach (LanceRole role in Enum.GetValues(typeof(LanceRole)))
+        {
+            Expect(role == LanceRole.Random || Factions.Bands.ContainsKey(role), $"{role} has tonnage bands");
+        }
+        // Random faction: Inner Sphere opposition never rolls a Clan; Clans not before 3050 unless chosen.
+        var rng = new Random(11);
+        bool sawClan = false;
+        for (int i = 0; i < 300; i++)
+        {
+            Expect(!ForceGenerator.PickFaction(EnemyFaction.Random, Opposition.InnerSphere, Era.Any, true, rng).Clan, "IS opposition rolls no Clan");
+            var sl = ForceGenerator.PickFaction(EnemyFaction.Random, Opposition.Mixed, Era.StarLeague, true, rng);
+            Expect(!sl.Clan && sl.Id != EnemyFaction.ComStar, "Star League era rolls no Clan or ComStar");
+            var sw = ForceGenerator.PickFaction(EnemyFaction.Random, Opposition.Clan, Era.SuccessionWars, true, rng);
+            Expect(sw.Clan, "Clan opposition rolls a Clan in any era");
+            sawClan |= ForceGenerator.PickFaction(EnemyFaction.Random, Opposition.Mixed, Era.ClanInvasion, true, rng).Clan;
+            Expect(!ForceGenerator.PickFaction(EnemyFaction.Random, Opposition.Mixed, Era.Any, false, rng).Clan, "no Clans without the pack");
+            Expect(ForceGenerator.PickRole(LanceRole.Random, rng) != LanceRole.Random, "random role resolves");
+        }
+        Expect(sawClan, "mixed opposition in the Clan Invasion rolls Clans sometimes");
+        Expect(ForceGenerator.PickFaction(EnemyFaction.GhostBear, Opposition.InnerSphere, Era.StarLeague, true, rng).Id == EnemyFaction.GhostBear, "a fixed faction is kept");
     }
 
     private static void CheckVehicleHud()

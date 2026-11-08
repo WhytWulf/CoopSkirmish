@@ -14,6 +14,54 @@ namespace CoopSkirmish
     {
         public static List<SpawnableUnit> Build(DataManager dataManager, int lanceCount, int budgetCBills, Difficulty difficulty)
         {
+            if (CoopSettings.EnemyFaction != EnemyFaction.StockLances)
+            {
+                var generated = BuildGenerated(dataManager, lanceCount, budgetCBills, difficulty);
+                if (generated != null)
+                {
+                    return generated;
+                }
+                Log.Error("Generated lances failed; using stock lances");
+            }
+            return BuildStock(dataManager, lanceCount, budgetCBills, difficulty);
+        }
+
+        // EnemyFaction and role forces (spec/20). Null if nothing could be generated.
+        private static List<SpawnableUnit> BuildGenerated(DataManager dataManager, int lanceCount, int budgetCBills, Difficulty difficulty)
+        {
+            var faction = ForceGenerator.PickFaction(CoopSettings.EnemyFaction, CoopSettings.Opposition, CoopSettings.Era);
+            var pilotPool = PilotPool(dataManager, difficulty) ?? PilotPool(dataManager, difficulty, generated: true);
+            var units = new List<SpawnableUnit>();
+            for (int i = 0; i < lanceCount; i++)
+            {
+                var role = ForceGenerator.PickRole(CoopSettings.Role);
+                var lance = ForceGenerator.Generate(dataManager, faction, role, CoopSettings.Era, budgetCBills);
+                if (lance == null)
+                {
+                    Log.Error($"No {faction.Name} {role} lance in {CoopSettings.Era}");
+                    return null;
+                }
+                string teamGuid = TeamGuids.AiLanceTeams[i];
+                foreach (var mech in lance.Mechs)
+                {
+                    mech.DataManager = dataManager;
+                    mech.Refresh();
+                    var pilot = pilotPool != null && pilotPool.Count > 0 ? PickPilot(dataManager, pilotPool, null) : null;
+                    if (pilot == null)
+                    {
+                        Log.Error("No pilot for a generated lance");
+                        return null;
+                    }
+                    units.Add(new SpawnableUnit(teamGuid, AiRefit.Maybe(dataManager, mech, difficulty), pilot));
+                }
+                Log.Info($"AI lance {i + 1}: {lance.Name}: {string.Join(", ", lance.Mechs.Select(m => m.Description.UIName ?? m.Description.Id).ToArray())} " +
+                         $"({lance.Mechs.Sum(m => m.Description.Cost) / 1000000f:0.0}M) for team {teamGuid}");
+            }
+            return units;
+        }
+
+        private static List<SpawnableUnit> BuildStock(DataManager dataManager, int lanceCount, int budgetCBills, Difficulty difficulty)
+        {
             var units = new List<SpawnableUnit>();
             var lances = PickLances(dataManager, lanceCount, budgetCBills);
             var pilotPool = PilotPool(dataManager, difficulty);
@@ -98,11 +146,15 @@ namespace CoopSkirmish
 
         // Regular uses each lance's own skirmish pilots; the other tiers use the
         // career NPC pilot ladder, which the lobby loads into the DataManager.
-        private static List<PilotDef> PilotPool(DataManager dataManager, Difficulty difficulty)
+        private static List<PilotDef> PilotPool(DataManager dataManager, Difficulty difficulty, bool generated = false)
         {
             string[] tierTags;
-            switch (difficulty)
+            switch (generated && difficulty == Difficulty.Regular ? (Difficulty)(-1) : difficulty)
             {
+                case (Difficulty)(-1):
+                    // Generated lances bring no pilots of their own: Regular uses the middle of the ladder.
+                    tierTags = new[] { "pilot_npc_d5", "pilot_npc_d6" };
+                    break;
                 case Difficulty.Green:
                     tierTags = new[] { "pilot_npc_d3", "pilot_npc_d4" };
                     break;

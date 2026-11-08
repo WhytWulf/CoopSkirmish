@@ -78,6 +78,13 @@ this repository contains no game code or assets.
 - **AI variety:** AI lances now often field a different variant of each chassis, so a 55-tonner's silhouette no longer tells you its weapons.
 - **Era:** the host picks one in the Co-op window (Any, Star League, Succession Wars, Clan Invasion or Civil War). Enemy 'Mechs are then only ones in service by that era's end; Clan opposition still appears if chosen.
 
+## Enemy factions and lance roles (0.19.0)
+The host picks these in the Co-op window:
+- **Enemy faction:** the five Great Houses, ComStar, Mercenaries, Pirates, and nine Clans (Wolf, Jade Falcon, Ghost Bear, Smoke Jaguar, Nova Cat, Steel Viper, Diamond Shark, Hell's Horses, Wolf-in-Exile). Random picks one that fits the opposition and era; **Stock lances** keeps the game's own lances.
+- **Lance role:** Recon, Striker, Battle, Fire support, Assault or Garrison, or Random for each lance.
+- **How lances are built:** from every 'Mech the faction would field in the era, with the faction's favourite designs more likely and repeats avoided. Now and then a faction fields a signature formation, such as a Wolf Command Star or the Davion Assault Guard.
+- **Clan Stars** are five 'Mechs, and their budget allows for Clan technology.
+
 ## Weather and battle area (0.16.0)
 The host sets these in the Co-op window:
 - **Weather:** Random, Clear, Extreme heat, Dust storm, Blizzard, Heavy rain or Night fog, plus a **Severe** box for white-outs and scorching heat.

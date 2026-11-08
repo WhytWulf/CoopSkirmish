@@ -49,5 +49,10 @@ namespace CoopSkirmish
 
         /// <summary>Era for the AI's 'Mechs (spec/20); Clan opposition is allowed in any era.</summary>
         public static Era Era { get; set; } = Era.Any;
+
+        /// <summary>Enemy faction (spec/20): Random within the opposition and era, a fixed one, or the stock lances.</summary>
+        public static EnemyFaction EnemyFaction { get; set; } = EnemyFaction.Random;
+
+        public static LanceRole Role { get; set; } = LanceRole.Random;
     }
 }
