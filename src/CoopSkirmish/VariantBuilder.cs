@@ -78,6 +78,27 @@ namespace CoopSkirmish
         /// <summary>Intro year of each built variant.</summary>
         public static readonly Dictionary<string, int> Years = new Dictionary<string, int>();
 
+        /// <summary>The stock 'Mech a built variant is made from; null for any other id.</summary>
+        public static string BaseOf(string mechId)
+        {
+            if (mechId == null || !mechId.StartsWith(MechPrefix))
+            {
+                return null;
+            }
+            if (bases == null)
+            {
+                var map = new Dictionary<string, string>();
+                foreach (var spec in VariantTable.Variants)
+                {
+                    map[VariantId(spec)] = spec.Base;
+                }
+                bases = map;
+            }
+            return bases.TryGetValue(mechId, out var b) ? b : null;
+        }
+
+        private static Dictionary<string, string> bases;
+
         public static string VariantId(VariantTable.Spec spec) => MechPrefix + ChassisKey(spec.Base) + "_" + spec.Variant;
 
         /// <summary>"mechdef_wolverine_WVR-6R" -> "wolverine".</summary>

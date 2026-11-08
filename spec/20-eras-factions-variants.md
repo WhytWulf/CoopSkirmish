@@ -47,7 +47,7 @@ Status: decisions being settled with the user (grilling, 2026-11-09). Not built.
 1. Variant engine and canon table, with intro years. **Built in 0.18.0.**
 2. Era selector for the AI. **Built in 0.18.0.** Still to do: the lobby list filter with "show all", and the company store and salvage.
 3. Faction and Role selectors, generated lances, variety memory, signature formations. **Built in 0.19.0.**
-4. DLC detection shared through the lobby.
+4. DLC detection shared through the lobby. **Built in 0.20.0.**
 5. More Clan Omni configurations.
 
 ## Implementation (0.18.0)
@@ -97,3 +97,14 @@ Status: decisions being settled with the user (grilling, 2026-11-09). Not built.
 - **Pilots:** the difficulty ladder; Regular uses the d5–d6 NPC pilots, since generated lances bring none.
 - **Faction flavour** for the Clans is the user's selection, approximated from canon. Tune in play.
 - **PatchCheck:** formation sizes; every formation and favoured chassis exists; tonnage bands; Random faction rules (300 rolls each); fixed factions kept.
+
+10. **Order after 0.19.0:** DLC sharing, then Clan Omni configurations. Neither player owns the DLC yet (may buy later).
+
+## Implementation (0.20.0): DLC sharing
+- **Channel:** every connection's handshake (`DoConnect` prefix on the Direct, Loopback, OnlineDirect and PlayByPost strategies) appends `\u0002coopdlc=<packs>` to `MPUnlockJson`. The game stores that string on the host's session and copies it to clients, but never parses it [O]. Chat was rejected because the server passes chat through an online word filter.
+- **Shared set:** on the host, at AI lance build, the packs in every player session's list and owned on the host. A player without the marker (no mod, or older) shares nothing; with no sessions (offline), the host's own packs. Fixed for the match; cleared when combat ends.
+- **Allowed 'Mech:** the 'Mech, its chassis, its base (built variants, via `VariantBuilder.BaseOf`) and every component are base game or from a shared pack.
+- **Applies to:** stock lance selection, variety swaps, the faction generator pool. Not to what players field themselves: each player's lobby list already shows only what that player owns.
+- **Host window:** "Enemy DLC: … (owned by every player)", rechecked every 2 s.
+- **PatchCheck:** encode, strip, decode and re-encode; intersection (missing marker, alone); every variant maps to its base.
+- **Not covered:** a host's own player lance or company 'Mech with DLC content a guest lacks; DLC maps.

@@ -57,6 +57,7 @@ internal static class LogicChecks
         CheckConditions();
         CheckVariants();
         CheckFactions();
+        CheckDlcShare();
         CheckStageC();
         CheckGameDefs();
 
@@ -499,6 +500,26 @@ internal static class LogicChecks
         }
         Expect(sawClan, "mixed opposition in the Clan Invasion rolls Clans sometimes");
         Expect(ForceGenerator.PickFaction(EnemyFaction.GhostBear, Opposition.InnerSphere, Era.StarLeague, true, rng).Id == EnemyFaction.GhostBear, "a fixed faction is kept");
+    }
+
+    private static void CheckDlcShare()
+    {
+        string unlock = "{\"backer\":true}";
+        string mine = DlcShare.Encode(unlock, new[] { "heavymetal", "flashpoint" });
+        Expect(DlcShare.Strip(mine) == unlock, "DLC marker strips back to the unlock json");
+        Expect(DlcShare.Decode(mine).SetEquals(new[] { "heavymetal", "flashpoint" }), "DLC list decodes");
+        Expect(DlcShare.Encode(mine, new[] { "urbanwarfare" }) == unlock + DlcShare.Marker + "urbanwarfare", "re-encoding replaces the list");
+        Expect(DlcShare.Decode(DlcShare.Encode(null, new string[0])).Count == 0, "no packs decodes empty");
+        Expect(DlcShare.Decode(unlock).Count == 0 && DlcShare.Decode(null).Count == 0, "no marker = no packs");
+        var host = new[] { "heavymetal", "flashpoint", "urbanwarfare" };
+        var both = DlcShare.Intersect(new[] { DlcShare.Encode("", host), DlcShare.Encode("", new[] { "flashpoint", "heavymetal" }) }, host);
+        Expect(both.SetEquals(new[] { "heavymetal", "flashpoint" }), "shared = packs every player owns");
+        Expect(DlcShare.Intersect(new[] { DlcShare.Encode("", host), "" }, host).Count == 0, "a player without the marker shares nothing");
+        Expect(DlcShare.Intersect(new string[0], host).SetEquals(host), "alone: own packs");
+        Expect(DlcShare.Describe(new string[0]) == "base game only", "empty set described");
+        int bases = VariantTable.Variants.Count(v => VariantBuilder.BaseOf(VariantBuilder.VariantId(v)) == v.Base);
+        Expect(bases == VariantTable.Variants.Count(), "every variant maps to its base");
+        Expect(VariantBuilder.BaseOf("mechdef_atlas_AS7-D") == null, "stock ids have no base");
     }
 
     private static void CheckVehicleHud()

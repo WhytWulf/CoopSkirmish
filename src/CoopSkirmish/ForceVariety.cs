@@ -50,8 +50,8 @@ namespace CoopSkirmish
         {
             return dm.MechDefs.Select(e => e.Value)
                 .Where(m => m?.Description != null && VariantBuilder.ChassisKey(m.Description.Id) == chassisKey)
-                .Where(m => m.Description.Id.StartsWith(VariantBuilder.MechPrefix)
-                            || (MechValidationRules.MechIsValidForSkirmish(m, false) && dm.ContentPackIndex.IsResourceOwned(m.Description.Id)))
+                .Where(m => m.Description.Id.StartsWith(VariantBuilder.MechPrefix) || MechValidationRules.MechIsValidForSkirmish(m, false))
+                .Where(m => DlcShare.MechAllowed(dm, m))
                 .ToList();
         }
 
@@ -78,8 +78,8 @@ namespace CoopSkirmish
                 pool = dm.MechDefs.Select(e => e.Value)
                     .Where(m => m?.Chassis != null && Mathf.Abs(m.Chassis.Tonnage - tons) <= 5f && !m.Description.Id.StartsWith(ClanPack.MechPrefix)
                                 && InEra(m.Description.Id, era) && !usedInLance.Contains(m.Description.Id)
-                                && (m.Description.Id.StartsWith(VariantBuilder.MechPrefix)
-                                    || (MechValidationRules.MechIsValidForSkirmish(m, false) && dm.ContentPackIndex.IsResourceOwned(m.Description.Id))))
+                                && (m.Description.Id.StartsWith(VariantBuilder.MechPrefix) || MechValidationRules.MechIsValidForSkirmish(m, false))
+                                && DlcShare.MechAllowed(dm, m))
                     .ToList();
             }
             if (pool.Count == 0)

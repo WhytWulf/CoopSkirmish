@@ -14,6 +14,7 @@ namespace CoopSkirmish
     {
         public static List<SpawnableUnit> Build(DataManager dataManager, int lanceCount, int budgetCBills, Difficulty difficulty)
         {
+            DlcShare.Begin(dataManager);
             if (CoopSettings.EnemyFaction != EnemyFaction.StockLances)
             {
                 var generated = BuildGenerated(dataManager, lanceCount, budgetCBills, difficulty);
@@ -141,7 +142,7 @@ namespace CoopSkirmish
             return lance.LanceUnits.All(unit =>
                 dataManager.MechDefs.TryGet(unit.unitId, out var mech)
                 && MechValidationRules.MechIsValidForSkirmish(mech, false)
-                && dataManager.ContentPackIndex.IsResourceOwned(unit.unitId));
+                && DlcShare.MechAllowed(dataManager, mech));
         }
 
         // Regular uses each lance's own skirmish pilots; the other tiers use the

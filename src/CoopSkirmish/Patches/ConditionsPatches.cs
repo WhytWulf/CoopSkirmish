@@ -122,6 +122,7 @@ namespace CoopSkirmish.Patches
         {
             MatchConditions.Current = null;
             MapSizing.Reset();
+            DlcShare.End();
         }
     }
 }

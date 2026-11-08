@@ -87,7 +87,8 @@ namespace CoopSkirmish
                 .Where(m => faction.Clan ? m.Description.Id.StartsWith(ClanPack.MechPrefix) : !ClanStars.IsClanMech(m))
                 .Where(m => !m.Description.Id.Contains("_fp_") && !m.Description.Id.Contains("DUMMY"))
                 .Where(m => m.Description.Id.StartsWith(VariantBuilder.MechPrefix) || m.Description.Id.StartsWith(ClanPack.MechPrefix)
-                            || (MechValidationRules.MechIsValidForSkirmish(m, false) && dm.ContentPackIndex.IsResourceOwned(m.Description.Id)))
+                            || MechValidationRules.MechIsValidForSkirmish(m, false))
+                .Where(m => DlcShare.MechAllowed(dm, m))
                 .Where(m => ForceVariety.InEra(m.Description.Id, era))
                 .Where(m => faction.Id != EnemyFaction.ComStar || VariantBuilder.YearOf(m.Description.Id) <= 2780 || m.Description.Id.StartsWith(VariantBuilder.MechPrefix))
                 .ToList();

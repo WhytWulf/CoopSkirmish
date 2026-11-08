@@ -18,6 +18,28 @@ namespace CoopSkirmish
         private static readonly int[] BudgetValues = { 0, 15000000, 20000000, 25000000, 999999999 };
 
         private MultiplayerSkirmishLobby lobby;
+
+        private string dlcText = "";
+        private float dlcCheckedAt = -10f;
+
+        // DLC every player owns; the AI fields only these (spec/20 step 4). Rechecked every 2 s.
+        private string DlcText()
+        {
+            if (Time.realtimeSinceStartup - dlcCheckedAt > 2f)
+            {
+                dlcCheckedAt = Time.realtimeSinceStartup;
+                try
+                {
+                    dlcText = DlcShare.Describe(DlcShare.Compute(UnityGameInstance.BattleTechGame?.DataManager)) + " (owned by every player)";
+                }
+                catch (System.Exception ex)
+                {
+                    Log.Error(ex);
+                    dlcText = "unknown";
+                }
+            }
+            return dlcText;
+        }
         private Rect window = new Rect(Screen.width - 330, 120, 310, 0);
 
         public void Bind(MultiplayerSkirmishLobby lobby) => this.lobby = lobby;
@@ -103,6 +125,7 @@ namespace CoopSkirmish
             }
             GUILayout.Label("Era (enemy 'Mechs)");
             var era = (Era)GUILayout.SelectionGrid((int)CoopSettings.Era, ForceVariety.EraNames, 3);
+            GUILayout.Label("Enemy DLC: " + DlcText(), UiSkin.Muted);
             if (era != Era.Any)
             {
                 GUILayout.Label($"{ForceVariety.EraYears[(int)era]}: only 'Mechs in service by then. Clan opposition still appears if chosen.", UiSkin.Muted);
