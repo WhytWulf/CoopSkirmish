@@ -51,6 +51,7 @@ namespace CoopSkirmish
             {
                 window.height = 10f;
                 window = GUILayout.Window(WindowId, window, Draw, "Support vehicle (F7)");
+                UiGuard.Cover(WindowId, window, scale);
             }
             else
             {
@@ -58,7 +59,9 @@ namespace CoopSkirmish
                 string text = SupportVehicles.Chosen == null
                     ? "Add a support vehicle (F7)"
                     : $"Support vehicle: {SupportVehicles.Chosen.Name} (F7)";
-                if (GUI.Button(new Rect(window.x, window.y, 300, 34), text))
+                var button = new Rect(window.x, window.y, 300, 34);
+                UiGuard.Cover(WindowId, button, scale);
+                if (GUI.Button(button, text))
                 {
                     shown = true;
                 }

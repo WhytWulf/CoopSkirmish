@@ -231,6 +231,7 @@ namespace CoopSkirmish
             window.y = Mathf.Clamp(window.y, 0f, ReferenceHeight - 40f);
             window.height = 10f;
             window = GUILayout.Window(WindowId, window, DrawWindow, "Turn order (F7)");
+            UiGuard.Cover(WindowId, window, scale);
 
             if (Time.unscaledTime < bannerUntil)
             {

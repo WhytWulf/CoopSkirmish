@@ -47,6 +47,7 @@ namespace CoopSkirmish
             }
             UiSkin.Use();
             window = GUILayout.Window(GetInstanceID(), window, DrawWindow, "Co-op vs AI");
+            UiGuard.Cover(GetInstanceID(), window);
         }
 
         private void DrawWindow(int id)

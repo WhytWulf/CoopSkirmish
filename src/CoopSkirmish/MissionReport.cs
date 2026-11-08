@@ -46,6 +46,7 @@ namespace CoopSkirmish
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             window.height = 10f;
             window = GUILayout.Window(WindowId, window, Draw, "Mission report");
+            UiGuard.Cover(WindowId, window, scale);
             GUI.matrix = previous;
         }
 

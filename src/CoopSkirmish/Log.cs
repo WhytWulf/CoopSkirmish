@@ -10,6 +10,17 @@ namespace CoopSkirmish
         public static void Init(string modDirectory)
         {
             path = Path.Combine(modDirectory, "CoopSkirmish.log");
+            // Keep the previous session's log: problems are often reported after a restart.
+            try
+            {
+                if (File.Exists(path))
+                {
+                    File.Copy(path, Path.Combine(modDirectory, "CoopSkirmish.prev.log"), true);
+                }
+            }
+            catch (IOException)
+            {
+            }
             File.WriteAllText(path, "");
         }
 
