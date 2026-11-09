@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BattleTech;
 using BattleTech.UI;
 using HBS;
@@ -8,13 +9,15 @@ namespace CoopSkirmish
 {
     /// <summary>
     /// Steam Join Game and invites (spec/18 decision 6). While hosting with "Let Steam friends
-    /// join" ticked, rich presence carries the join code, so friends see Join Game and the host
-    /// can invite them. A join request, or Steam starting the game with one, goes into
-    /// multiplayer and runs the same direct join as the code box.
+    /// join" ticked, rich presence carries the host's Steam ID, so friends see Join Game, find
+    /// the host in the join window's list, and the host can invite them. Every such join goes
+    /// through the Steam relay (SteamRelay), so no port has to be open. Join codes from older
+    /// versions are still accepted and join by address.
     /// </summary>
     internal static class SteamInvites
     {
         public const string ConnectPrefix = "+coopjoin";
+        public const string SteamPrefix = "steam:";
         private const float MenuRetrySeconds = 10f;
 
         /// <summary>Host's "Let Steam friends join" box; on by default.</summary>
@@ -43,6 +46,42 @@ namespace CoopSkirmish
 
         public static string ConnectFor(string code) => $"{ConnectPrefix} {code}";
 
+        /// <summary>What a host advertises and invites with: its own Steam ID.</summary>
+        public static string HostConnect => SteamBridge.SteamId() is string id ? ConnectFor(SteamPrefix + id) : null;
+
+        /// <summary>The host Steam ID in a connect string, or 0.</summary>
+        public static ulong SteamHostIn(string connect)
+        {
+            string text = (connect ?? "").Trim();
+            if (text.StartsWith(ConnectPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                text = text.Substring(ConnectPrefix.Length).Trim();
+            }
+            return text.StartsWith(SteamPrefix, StringComparison.OrdinalIgnoreCase)
+                   && ulong.TryParse(text.Substring(SteamPrefix.Length), out ulong id) ? id : 0;
+        }
+
+        internal sealed class HostingFriend
+        {
+            public ulong Id;
+            public string Name;
+        }
+
+        /// <summary>Steam friends hosting a co-op lobby right now (their rich presence says so).</summary>
+        public static List<HostingFriend> HostingFriends()
+        {
+            var list = new List<HostingFriend>();
+            foreach (var friend in SteamBridge.OnlineFriends())
+            {
+                ulong host = SteamHostIn(SteamBridge.FriendPresence(friend.Id, "connect"));
+                if (host != 0)
+                {
+                    list.Add(new HostingFriend { Id = host, Name = friend.Name });
+                }
+            }
+            return list;
+        }
+
         public static void Tick()
         {
             if (!SteamBridge.Available)
@@ -67,6 +106,13 @@ namespace CoopSkirmish
             {
                 text = text.Substring(ConnectPrefix.Length).Trim();
             }
+            if (SteamHostIn(text) != 0)
+            {
+                pending = text;
+                nextMenuPress = 0f;
+                NetLog.Event($"Steam: join request for Steam user {SteamHostIn(text)} ({from})");
+                return;
+            }
             if (!JoinCode.TryDecode(text, out _))
             {
                 NetLog.Event($"Steam: ignored a join request that is not a co-op join code ({connect})");
@@ -79,15 +125,14 @@ namespace CoopSkirmish
 
         private static void UpdatePresence()
         {
-            string code = HostAddress.Router != HostAddress.PortState.Unknown ? HostAddress.Code : null;
-            string wanted = FriendsMayJoin && code != null ? ConnectFor(code) : null;
+            string wanted = FriendsMayJoin && HostAddress.Router != HostAddress.PortState.Unknown ? HostConnect : null;
             if (wanted == advertised)
             {
                 return;
             }
             if (SteamBridge.SetConnect(wanted))
             {
-                NetLog.Event(wanted == null ? "Steam: stopped advertising Join Game" : $"Steam: friends can Join Game ({code})");
+                NetLog.Event(wanted == null ? "Steam: stopped advertising Join Game" : $"Steam: friends can Join Game through Steam ({wanted})");
             }
             advertised = wanted;
         }
@@ -102,6 +147,13 @@ namespace CoopSkirmish
                 string code = pending;
                 pending = null;
                 var window = browser.gameObject.GetComponent<JoinWindow>();
+                ulong host = SteamHostIn(code);
+                if (host != 0)
+                {
+                    window?.ShowWith("");
+                    DirectJoin.StartSteam(browser, host, "your Steam friend");
+                    return;
+                }
                 window?.ShowWith(code);
                 DirectJoin.Start(browser, code);
                 return;
@@ -142,6 +194,15 @@ namespace CoopSkirmish
             try
             {
                 SteamInvites.Tick();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex);
+                enabled = false;
+            }
+            try
+            {
+                SteamRelay.Tick();
             }
             catch (Exception ex)
             {

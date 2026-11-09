@@ -128,7 +128,7 @@ host can be joined directly instead:
 1. **Host:** create the lobby. The **Co-op vs AI** window's **Invite players** section
    shows your internet address and a join code (like `KX7M-4Q2P-DAB`), each with a
    Copy button. Send one of them to your friends (Discord, Steam chat, anything).
-2. **Guest:** on the multiplayer lobby screen, click **Join by address or code**, paste
+2. **Guest:** on the multiplayer lobby screen, click **Join a game**, paste
    it and click **Join**. Players on the same home network can use the "Same network"
    address instead.
 
@@ -139,13 +139,21 @@ forwarding"). To keep strangers out, set a lobby password when creating the lobb
 password is now required from every guest; before, the game let in anyone who didn't
 send one.
 
-**Steam (0.15.0):** while you host, your Steam friends see **Join Game** on you in the
-Steam friends list and overlay. The **Invite players** section also has **Invite Steam
-friends...**, which lists online friends with an Invite button. Accepting an invite or
-clicking Join Game opens multiplayer and joins your lobby automatically, and it starts
-BattleTech first if needed. This shows your internet address to your Steam friends, so
-untick **Let Steam friends join** if you'd rather not. GOG and Epic players use the
-address or code instead.
+**Steam (0.23.0): no port forwarding.** When both players have the Steam version, the
+game's traffic goes through Steam's own peer-to-peer networking. Steam connects the two
+PCs directly when it can and relays through Valve's servers when it can't, so no port has
+to be open and no address is shared. While you host with **Let Steam friends join**
+ticked (the default):
+
+- your Steam friends see **Join Game** on you in the Steam friends list and overlay;
+- you show under **Steam friends hosting** in their **Join a game** window, with a Join
+  button;
+- **Invite Steam friends...** in the **Invite players** section lists online friends with
+  an Invite button.
+
+Accepting an invite or clicking Join Game opens multiplayer and joins your lobby
+automatically, starting BattleTech first if needed. Both players need 0.23.0 or later.
+GOG and Epic players use the address or code instead.
 
 To find your internet address, the mod asks your router first. If the router doesn't
 say, it makes one request to `api.ipify.org`, a public "what is my IP" service; nothing

@@ -16,24 +16,56 @@ namespace CoopSkirmish
     internal static class DirectJoin
     {
         public const float AnswerSeconds = 8f;
+        // Steam may take a few seconds to find a path or a relay.
+        public const float SteamAnswerSeconds = 20f;
 
         private static GameBrowser browser;
         private static IPEndPoint target;
         private static float deadline;
         private static bool waiting;
         private static bool testOnly;
+        private static string steamName;
 
         public static string Status { get; private set; }
 
         public static bool Waiting => waiting;
 
-        /// <summary>Ask the address for its lobby; join it unless testOnly (the "Test" button).</summary>
-        public static void Start(GameBrowser gameBrowser, string input, bool test = false)
+        /// <summary>Join a Steam friend's lobby through the Steam relay (no address, no open port).</summary>
+        public static void StartSteam(GameBrowser gameBrowser, ulong host, string name)
         {
             if (waiting)
             {
                 return;
             }
+            int port = SteamRelay.StartGuest(host);
+            if (port == 0)
+            {
+                Status = "Steam networking is not available. Use the address or join code instead.";
+                return;
+            }
+            Start(gameBrowser, "127.0.0.1:" + port, false, name ?? "your Steam friend");
+        }
+
+        /// <summary>Steam reported it cannot reach the host.</summary>
+        public static void SteamFailed()
+        {
+            if (waiting && steamName != null)
+            {
+                Stop();
+                Status = $"Steam could not reach {steamName}. Check they are hosting a co-op lobby, then try again.";
+            }
+        }
+
+        /// <summary>Ask the address for its lobby; join it unless testOnly (the "Test" button).</summary>
+        public static void Start(GameBrowser gameBrowser, string input, bool test = false) => Start(gameBrowser, input, test, null);
+
+        private static void Start(GameBrowser gameBrowser, string input, bool test, string viaSteam)
+        {
+            if (waiting)
+            {
+                return;
+            }
+            steamName = viaSteam;
             if (!JoinCode.TryParse(input, HostAddress.Port, out var endPoint, out string error))
             {
                 Status = error;
@@ -49,12 +81,14 @@ namespace CoopSkirmish
             browser = gameBrowser;
             target = endPoint;
             testOnly = test;
-            deadline = Time.unscaledTime + AnswerSeconds;
+            deadline = Time.unscaledTime + (viaSteam != null ? SteamAnswerSeconds : AnswerSeconds);
             waiting = true;
             UnityGameInstance.BattleTechGame.MessageCenter.AddSubscriber(MessageCenterMessageType.ServerDiscovered, OnDiscovered);
             peer.DiscoverKnownPeer(endPoint);
-            Status = $"Asking {endPoint} for its lobby...";
-            NetLog.Event($"{(test ? "Testing" : "Joining")}: asking {endPoint} (typed \"{input.Trim()}\") for its lobby");
+            Status = viaSteam != null ? $"Asking {viaSteam} for their lobby through Steam..." : $"Asking {endPoint} for its lobby...";
+            NetLog.Event(viaSteam != null
+                ? $"Joining: asking {viaSteam} for their lobby through Steam (relay port {endPoint.Port})"
+                : $"{(test ? "Testing" : "Joining")}: asking {endPoint} (typed \"{input.Trim()}\") for its lobby");
         }
 
         public static void Update()
@@ -62,6 +96,12 @@ namespace CoopSkirmish
             if (waiting && Time.unscaledTime > deadline)
             {
                 Stop();
+                if (steamName != null)
+                {
+                    Status = $"No answer from {steamName} through Steam. Check they are in their lobby with this co-op version ({ModInfo.Version}).";
+                    NetLog.Event($"Joining: no answer from {steamName} through Steam within {SteamAnswerSeconds:0} s");
+                    return;
+                }
                 Status = $"No answer from {target}. Check the address or code, that the host is in their lobby, and that UDP {target.Port} is open on the host's router.";
                 NetLog.Event($"{(testOnly ? "Testing" : "Joining")}: no answer from {target} within {AnswerSeconds:0} s");
             }

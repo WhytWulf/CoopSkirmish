@@ -275,14 +275,14 @@ namespace CoopSkirmish
                     break;
                 case HostAddress.PortState.RouterRefused:
                 case HostAddress.PortState.NoRouterSupport:
-                    port = UiSkin.Color(UiSkin.BadHex, $"Your router didn't open the port automatically. Forward UDP {HostAddress.Port} to this PC (see the README), or let your friend host.");
+                    port = UiSkin.Color(UiSkin.BadHex, $"Your router didn't open the port automatically. Forward UDP {HostAddress.Port} to this PC (see the README), or let your friend host." + (SteamBridge.Available ? " Steam friends can still join through Steam." : ""));
                     break;
                 default:
                     port = "";
                     break;
             }
             GUILayout.Label(port, UiSkin.Muted);
-            GUILayout.Label("Guests use \"Join by address or code\" on the multiplayer screen. Set a lobby password when creating the lobby to keep strangers out.", UiSkin.Muted);
+            GUILayout.Label("Guests use \"Join a game\" on the multiplayer screen. Set a lobby password when creating the lobby to keep strangers out.", UiSkin.Muted);
             DrawSteam();
         }
 
@@ -299,9 +299,9 @@ namespace CoopSkirmish
                 return;
             }
             SteamInvites.FriendsMayJoin = GUILayout.Toggle(SteamInvites.FriendsMayJoin,
-                " Let Steam friends join (shows your address to your Steam friends)");
-            string code = HostAddress.Code;
-            if (!SteamInvites.FriendsMayJoin || code == null)
+                " Let Steam friends join through Steam (no port forwarding needed)");
+            string connect = SteamInvites.HostConnect;
+            if (!SteamInvites.FriendsMayJoin || connect == null)
             {
                 return;
             }
@@ -330,7 +330,7 @@ namespace CoopSkirmish
                 GUILayout.Label(friend.Name);
                 if (GUILayout.Button("Invite", GUILayout.Width(80)))
                 {
-                    bool sent = SteamBridge.Invite(friend.Id, SteamInvites.ConnectFor(code));
+                    bool sent = SteamBridge.Invite(friend.Id, connect);
                     inviteMessage = sent ? $"Invite sent to {friend.Name}." : $"Steam did not send the invite to {friend.Name}.";
                     NetLog.Event($"Steam: invite to {friend.Name} {(sent ? "sent" : "failed")}");
                 }

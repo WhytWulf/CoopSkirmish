@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CoopSkirmish
 {
-    /// <summary>"Join by address or code" on the multiplayer lobby browser (spec/18 decision 3).</summary>
+    /// <summary>"Join a game" on the multiplayer lobby browser: Steam friends hosting, or an address or code (spec/18 decision 3).</summary>
     internal sealed class JoinWindow : MonoBehaviour
     {
         private const float ReferenceHeight = 1080f;
@@ -14,6 +14,8 @@ namespace CoopSkirmish
         private bool shown;
         private string input = "";
         private GUIStyle wrap;
+        private System.Collections.Generic.List<SteamInvites.HostingFriend> hosting;
+        private float hostingReadAt = -100f;
 
         public void Bind(GameBrowser gameBrowser)
         {
@@ -54,14 +56,14 @@ namespace CoopSkirmish
             if (shown)
             {
                 window.height = 10f;
-                window = GUILayout.Window(WindowId, window, Draw, "Join by address or code");
+                window = GUILayout.Window(WindowId, window, Draw, "Join a game");
                 UiGuard.Cover(WindowId, window, scale);
             }
             else
             {
                 var button = new Rect(window.x, window.y, 300, 34);
                 UiGuard.Cover(WindowId, button, scale);
-                if (GUI.Button(button, "Join by address or code"))
+                if (GUI.Button(button, "Join a game"))
                 {
                     shown = true;
                 }
@@ -69,8 +71,41 @@ namespace CoopSkirmish
             GUI.matrix = previous;
         }
 
+        // Steam friends hosting a co-op lobby: join through Steam, no address or open port.
+        private void DrawSteamHosts()
+        {
+            if (!SteamBridge.Available)
+            {
+                return;
+            }
+            if (Time.unscaledTime - hostingReadAt > 5f)
+            {
+                hosting = SteamInvites.HostingFriends();
+                hostingReadAt = Time.unscaledTime;
+            }
+            GUILayout.Label("Steam friends hosting", UiSkin.Section);
+            if (hosting.Count == 0)
+            {
+                GUILayout.Label("None right now. A friend shows here while they host a co-op lobby with \"Let Steam friends join\" ticked.", UiSkin.Muted);
+            }
+            foreach (var friend in hosting)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(friend.Name);
+                GUI.enabled = !DirectJoin.Waiting;
+                if (GUILayout.Button("Join", GUILayout.Width(80)))
+                {
+                    DirectJoin.StartSteam(browser, friend.Id, friend.Name);
+                }
+                GUI.enabled = true;
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.Label("Address or join code", UiSkin.Section);
+        }
+
         private void Draw(int id)
         {
+            DrawSteamHosts();
             GUILayout.Label("Paste the address (like 203.0.113.7:16052) or the join code (like KX7M-4Q2P-DAB) from the host's Co-op window. Test checks the host can be reached without joining.", UiSkin.Muted);
             GUI.SetNextControlName("CoopJoinInput");
             input = GUILayout.TextField(input ?? "", 64);

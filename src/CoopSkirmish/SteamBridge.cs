@@ -156,6 +156,157 @@ namespace CoopSkirmish
             }
         }
 
+        // ---- Peer-to-peer packets through Steam (relayed by Valve when no direct path) ----
+
+        public const int P2PChannel = 7;
+        private static object p2pRequestCallback;
+        private static object p2pFailCallback;
+        private static bool p2pFailed;
+
+        /// <summary>Turns on relaying and the session callbacks, once.</summary>
+        public static bool P2PReady(Action<ulong> onRequest, Action<ulong, int> onFail)
+        {
+            if (!Available || p2pFailed)
+            {
+                return false;
+            }
+            if (p2pRequestCallback != null)
+            {
+                return true;
+            }
+            try
+            {
+                StartP2P(onRequest, onFail);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                p2pFailed = true;
+                Log.Error("Steam networking: " + ex.Message);
+                return false;
+            }
+        }
+
+        /// <summary>The next packet on the co-op channel; false when none is waiting.</summary>
+        public static bool P2PRead(byte[] buffer, out int size, out ulong from)
+        {
+            size = 0;
+            from = 0;
+            try
+            {
+                return ReadPacket(buffer, out size, out from);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Steam networking read: " + ex.Message);
+                return false;
+            }
+        }
+
+        public static bool P2PSend(ulong to, byte[] data, int length, bool reliable)
+        {
+            try
+            {
+                return SendPacket(to, data, length, reliable);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Steam networking send: " + ex.Message);
+                return false;
+            }
+        }
+
+        public static void P2PAccept(ulong from)
+        {
+            try
+            {
+                AcceptSession(from);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Steam networking accept: " + ex.Message);
+            }
+        }
+
+        public static void P2PClose(ulong with)
+        {
+            try
+            {
+                CloseSession(with);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Steam networking close: " + ex.Message);
+            }
+        }
+
+        /// <summary>A friend's rich presence value for this game, or null.</summary>
+        public static string FriendPresence(ulong friend, string key)
+        {
+            if (!Available)
+            {
+                return null;
+            }
+            try
+            {
+                return ReadFriendPresence(friend, key);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Steam friend presence: " + ex.Message);
+                return null;
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void StartP2P(Action<ulong> onRequest, Action<ulong, int> onFail)
+        {
+            Steamworks.SteamNetworking.AllowP2PPacketRelay(true);
+            p2pRequestCallback = Steamworks.Callback<Steamworks.P2PSessionRequest_t>.Create(r => onRequest(r.m_steamIDRemote.m_SteamID));
+            p2pFailCallback = Steamworks.Callback<Steamworks.P2PSessionConnectFail_t>.Create(f => onFail(f.m_steamIDRemote.m_SteamID, f.m_eP2PSessionError));
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static bool ReadPacket(byte[] buffer, out int size, out ulong from)
+        {
+            size = 0;
+            from = 0;
+            if (!Steamworks.SteamNetworking.IsP2PPacketAvailable(out uint waiting, P2PChannel))
+            {
+                return false;
+            }
+            var target = waiting <= buffer.Length ? buffer : new byte[waiting];
+            if (!Steamworks.SteamNetworking.ReadP2PPacket(target, (uint)target.Length, out uint read, out var remote, P2PChannel))
+            {
+                return false;
+            }
+            from = remote.m_SteamID;
+            // Too large for the relay's buffer: dropped (the game's packets are far smaller).
+            size = target == buffer ? (int)read : 0;
+            return true;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static bool SendPacket(ulong to, byte[] data, int length, bool reliable) =>
+            Steamworks.SteamNetworking.SendP2PPacket(new Steamworks.CSteamID(to), data, (uint)length,
+                reliable ? Steamworks.EP2PSend.k_EP2PSendReliable : Steamworks.EP2PSend.k_EP2PSendUnreliable, P2PChannel);
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void AcceptSession(ulong from) =>
+            Steamworks.SteamNetworking.AcceptP2PSessionWithUser(new Steamworks.CSteamID(from));
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void CloseSession(ulong with) =>
+            Steamworks.SteamNetworking.CloseP2PSessionWithUser(new Steamworks.CSteamID(with));
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static string ReadFriendPresence(ulong friend, string key)
+        {
+            var id = new Steamworks.CSteamID(friend);
+            Steamworks.SteamFriends.RequestFriendRichPresence(id);
+            return Steamworks.SteamFriends.GetFriendRichPresence(id, key);
+        }
+
         // Kept alive here: Steamworks drops callbacks that are garbage collected.
         private static object joinCallback;
 
