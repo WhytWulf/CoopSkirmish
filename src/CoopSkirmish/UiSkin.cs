@@ -71,12 +71,15 @@ namespace CoopSkirmish
         /// any GUI.matrix scale). A layout scroll view alone shrinks to nothing, so the height
         /// is set from the content measured on the previous frame.
         /// </summary>
-        public static Vector2 BeginBody(int id, Vector2 scroll, Rect window, float screenHeight)
+        public static Vector2 BeginBody(int id, Vector2 scroll, Rect window, float screenHeight, float contentWidth)
         {
             float max = Mathf.Max(200f, screenHeight - window.y - TitleHeight - 40f);
             float content = bodyHeights.TryGetValue(id, out float h) ? h : max;
-            return GUILayout.BeginScrollView(scroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar,
-                GUILayout.Height(Mathf.Min(content, max)));
+            // The body has a fixed width (room kept for the scroll bar); only its height scrolls.
+            var result = GUILayout.BeginScrollView(scroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar,
+                GUILayout.Width(contentWidth + 14f), GUILayout.Height(Mathf.Min(content, max)));
+            GUILayout.BeginVertical(GUILayout.Width(contentWidth));
+            return result;
         }
 
         public static void EndBody(int id)
@@ -84,9 +87,9 @@ namespace CoopSkirmish
             GUILayout.Label(GUIContent.none, GUIStyle.none, GUILayout.Height(0f));
             if (Event.current.type == EventType.Repaint)
             {
-                var last = GUILayoutUtility.GetLastRect();
-                bodyHeights[id] = last.yMax + 4f;
+                bodyHeights[id] = GUILayoutUtility.GetLastRect().yMax + 4f;
             }
+            GUILayout.EndVertical();
             GUILayout.EndScrollView();
         }
 

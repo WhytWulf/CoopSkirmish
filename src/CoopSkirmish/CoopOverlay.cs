@@ -40,7 +40,9 @@ namespace CoopSkirmish
             }
             return dlcText;
         }
-        private Rect window = new Rect(Screen.width - 580, 120, 560, 0);
+        private const float ReferenceHeight = 1080f;
+        private const float BodyWidth = 540f;
+        private Rect window = new Rect(Screen.width * ReferenceHeight / Screen.height - 590f, 120, 300, 0);
         private Vector2 scroll;
 
         public void Bind(MultiplayerSkirmishLobby lobby) => this.lobby = lobby;
@@ -113,16 +115,21 @@ namespace CoopSkirmish
                 return;
             }
             UiSkin.Use();
+            // Laid out at 1080p and scaled to the screen, like the other mod windows.
+            float scale = Screen.height / ReferenceHeight;
+            var previous = GUI.matrix;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             window.height = 10f; // shrink back when sections close
-            window = UiSkin.OnScreen(GUILayout.Window(GetInstanceID(), window, DrawWindow, "Co-op vs AI", GUILayout.Width(560f)), Screen.width, Screen.height);
-            UiGuard.Cover(GetInstanceID(), window);
+            window = UiSkin.OnScreen(GUILayout.Window(GetInstanceID(), window, DrawWindow, "Co-op vs AI"), Screen.width / scale, ReferenceHeight);
+            UiGuard.Cover(GetInstanceID(), window, scale);
+            GUI.matrix = previous;
         }
 
         private void DrawWindow(int id)
         {
             var session = UnityGameInstance.BattleTechGame.NetworkGameInstance?.ActiveSession;
             int humans = session == null ? 1 : session.RemotePlayers.Count + 1;
-            scroll = UiSkin.BeginBody(id, scroll, window, Screen.height);
+            scroll = UiSkin.BeginBody(id, scroll, window, ReferenceHeight, BodyWidth);
 
             // Versus is two-player only, so co-op stays on while 3-4 players are here.
             GUI.enabled = !(CoopSettings.Enabled && humans > CoopSlots.MaxVersusPlayers);

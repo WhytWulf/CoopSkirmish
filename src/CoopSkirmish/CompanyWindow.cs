@@ -63,7 +63,7 @@ namespace CoopSkirmish
             var previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             window.height = 10f;
-            window = UiSkin.OnScreen(GUILayout.Window(WindowId, window, DrawWindow, "Company (F8)", GUILayout.Width(660f)), Screen.width / scale, ReferenceHeight);
+            window = UiSkin.OnScreen(GUILayout.Window(WindowId, window, DrawWindow, "Company (F8)"), Screen.width / scale, ReferenceHeight);
             UiGuard.Cover(WindowId, window, scale);
             GUI.matrix = previous;
         }
@@ -71,7 +71,7 @@ namespace CoopSkirmish
         private void DrawWindow(int id)
         {
             var company = CompanySession.Active;
-            bodyScroll = UiSkin.BeginBody(id, bodyScroll, window, ReferenceHeight);
+            bodyScroll = UiSkin.BeginBody(id, bodyScroll, window, ReferenceHeight, 636f);
             if (company == null)
             {
                 DrawNoCompany();
