@@ -193,8 +193,41 @@ namespace CoopSkirmish
             go.AddComponent<CoopRunner>();
         }
 
+        private float stuckSince = -1f;
+
+        // IMGUI holds a pressed control until the mouse comes back up. If that release never
+        // reaches it, every mod window ignores clicks from then on. Let go once no button is down.
+        private void ReleaseStuckControl()
+        {
+            int hot = GUIUtility.hotControl;
+            if (hot == 0 || Input.GetMouseButton(0) || Input.GetMouseButton(1) || Input.GetMouseButton(2))
+            {
+                stuckSince = -1f;
+                return;
+            }
+            if (stuckSince < 0f)
+            {
+                stuckSince = Time.unscaledTime;
+                return;
+            }
+            if (Time.unscaledTime - stuckSince > 0.5f)
+            {
+                Log.Info($"UI: released a stuck window control ({hot}); clicks work again");
+                GUIUtility.hotControl = 0;
+                stuckSince = -1f;
+            }
+        }
+
         private void Update()
         {
+            try
+            {
+                ReleaseStuckControl();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex);
+            }
             try
             {
                 SteamInvites.Tick();
