@@ -239,7 +239,7 @@ namespace CoopSkirmish
                 CoopNotice.SendIfGuestsPresent();
             }
             DrawInvite();
-            UiSkin.EndBody(id);
+            UiSkin.EndBody(id, window, ReferenceHeight, BodyWidth);
             GUI.DragWindow();
         }
 

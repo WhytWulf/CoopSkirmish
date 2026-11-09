@@ -66,37 +66,52 @@ namespace CoopSkirmish
         private static readonly System.Collections.Generic.Dictionary<int, Vector2> bodySizes = new System.Collections.Generic.Dictionary<int, Vector2>();
 
         /// <summary>
-        /// The body width a window should use: its content's own width as last measured, so
-        /// grids and buttons never get cut off, and never less than minWidth.
+        /// The body width a window should use: never less than minWidth, and wider only when
+        /// the content's own minimum width did not fit (grids and buttons never get cut off).
         /// </summary>
         public static float BodyWidth(int id, float minWidth) =>
             bodySizes.TryGetValue(id, out var size) ? Mathf.Max(minWidth, size.x) : minWidth;
 
+        /// <summary>The width a vertical scroll bar takes from a scroll view's content (Unity's own sum).</summary>
+        private static float Bar => GUI.skin.verticalScrollbar.fixedWidth + GUI.skin.verticalScrollbar.margin.left;
+
         /// <summary>The window width that fits a body of this width: scroll bar and window padding.</summary>
-        public static float WindowWidth(float bodyWidth) => bodyWidth + 14f + 24f + 6f;
+        public static float WindowWidth(float bodyWidth) => bodyWidth + Bar + 24f + 6f;
+
+        private static float MaxHeight(Rect window, float screenHeight) =>
+            Mathf.Max(200f, screenHeight - window.y - TitleHeight - 40f);
 
         /// <summary>
         /// Starts a window body as large as its content, scrolling vertically once it would run
         /// off the bottom of the screen. screenHeight is in the window's own GUI units (after any
         /// GUI.matrix scale). A layout scroll view takes no size from its content, so the size is
-        /// set from the content measured on the previous repaint.
+        /// set from the content measured on an earlier repaint.
         /// </summary>
         public static Vector2 BeginBody(int id, Vector2 scroll, Rect window, float screenHeight, float minWidth)
         {
-            float max = Mathf.Max(200f, screenHeight - window.y - TitleHeight - 40f);
+            float max = MaxHeight(window, screenHeight);
             float height = bodySizes.TryGetValue(id, out var size) ? size.y : max;
             return GUILayout.BeginScrollView(scroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar,
-                GUILayout.Width(BodyWidth(id, minWidth) + 14f), GUILayout.Height(Mathf.Min(height, max)));
+                GUILayout.Width(BodyWidth(id, minWidth) + Bar), GUILayout.Height(Mathf.Min(height, max)));
         }
 
-        public static void EndBody(int id)
+        public static void EndBody(int id, Rect window, float screenHeight, float minWidth)
         {
             // An empty full-width line: its rect gives the content's width and total height.
             GUILayout.Label(GUIContent.none, GUIStyle.none, GUILayout.Height(0f));
             if (Event.current.type == EventType.Repaint)
             {
                 var last = GUILayoutUtility.GetLastRect();
-                var measured = new Vector2(Mathf.Ceil(last.width), last.yMax + 4f);
+                float body = BodyWidth(id, minWidth);
+                float height = last.yMax + 4f;
+                // Content that fits is stretched to the view's inner width (body, or body + Bar
+                // with no scroll bar showing), so its width alone says nothing. It is wider than
+                // that only when its minimum did not fit: only then does the body grow. Growing on
+                // the stretched width fed back and widened the window every frame.
+                bool barShown = height > MaxHeight(window, screenHeight) + 1f;
+                float inner = barShown ? body : body + Bar;
+                float width = last.width > inner + 1f ? Mathf.Ceil(last.width) : (bodySizes.TryGetValue(id, out var kept) ? kept.x : 0f);
+                var measured = new Vector2(width, height);
                 if (!bodySizes.TryGetValue(id, out var old) || Mathf.Abs(old.x - measured.x) > 1f || Mathf.Abs(old.y - measured.y) > 1f)
                 {
                     bodySizes[id] = measured;

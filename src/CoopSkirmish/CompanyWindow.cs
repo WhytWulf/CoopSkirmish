@@ -85,7 +85,7 @@ namespace CoopSkirmish
             {
                 GUILayout.Label($"<color=#ffcc66>{message}</color>", wrap);
             }
-            UiSkin.EndBody(id);
+            UiSkin.EndBody(id, window, ReferenceHeight, 636f);
             GUI.DragWindow();
         }
 
