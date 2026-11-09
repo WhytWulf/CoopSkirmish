@@ -80,7 +80,11 @@ namespace CoopSkirmish
         {
             public ulong Id;
             public string Name;
+            public bool InGame;
         }
+
+        /// <summary>Counts from the last friends read: all friends, online, in BattleTech.</summary>
+        public static string FriendCounts { get; private set; } = "";
 
         /// <summary>Advertise a join string (rich presence "connect"), or clear it with null.</summary>
         public static bool SetConnect(string connect)
@@ -135,7 +139,8 @@ namespace CoopSkirmish
             {
                 Log.Error("Steam friends: " + ex.Message);
             }
-            list.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
+            // Friends in BattleTech first, then by name.
+            list.Sort((a, b) => a.InGame != b.InGame ? (a.InGame ? -1 : 1) : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
             return list;
         }
 
@@ -303,8 +308,12 @@ namespace CoopSkirmish
         private static string ReadFriendPresence(ulong friend, string key)
         {
             var id = new Steamworks.CSteamID(friend);
-            Steamworks.SteamFriends.RequestFriendRichPresence(id);
-            return Steamworks.SteamFriends.GetFriendRichPresence(id, key);
+            string value = Steamworks.SteamFriends.GetFriendRichPresence(id, key);
+            if (string.IsNullOrEmpty(value))
+            {
+                Steamworks.SteamFriends.RequestFriendRichPresence(id);
+            }
+            return value;
         }
 
         // Kept alive here: Steamworks drops callbacks that are garbage collected.
@@ -332,15 +341,21 @@ namespace CoopSkirmish
         {
             var flags = Steamworks.EFriendFlags.k_EFriendFlagImmediate;
             int count = Steamworks.SteamFriends.GetFriendCount(flags);
+            uint app = Steamworks.SteamUtils.GetAppID().m_AppId;
+            int inGame = 0;
             for (int i = 0; i < count; i++)
             {
                 var id = Steamworks.SteamFriends.GetFriendByIndex(i, flags);
-                if (Steamworks.SteamFriends.GetFriendPersonaState(id) == Steamworks.EPersonaState.k_EPersonaStateOffline)
+                bool playing = Steamworks.SteamFriends.GetFriendGamePlayed(id, out var game) && game.m_gameID.AppID().m_AppId == app;
+                // Friends shown as offline (or invisible) are listed only while they are in BattleTech.
+                if (!playing && Steamworks.SteamFriends.GetFriendPersonaState(id) == Steamworks.EPersonaState.k_EPersonaStateOffline)
                 {
                     continue;
                 }
-                list.Add(new Friend { Id = id.m_SteamID, Name = Steamworks.SteamFriends.GetFriendPersonaName(id) });
+                inGame += playing ? 1 : 0;
+                list.Add(new Friend { Id = id.m_SteamID, Name = Steamworks.SteamFriends.GetFriendPersonaName(id), InGame = playing });
             }
+            FriendCounts = $"{count} friends, {list.Count} online, {inGame} in BattleTech";
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]

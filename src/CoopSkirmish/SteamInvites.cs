@@ -73,6 +73,10 @@ namespace CoopSkirmish
             var list = new List<HostingFriend>();
             foreach (var friend in SteamBridge.OnlineFriends())
             {
+                if (!friend.InGame)
+                {
+                    continue;
+                }
                 ulong host = SteamHostIn(SteamBridge.FriendPresence(friend.Id, "connect"));
                 if (host != 0)
                 {

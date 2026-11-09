@@ -290,6 +290,7 @@ namespace CoopSkirmish
         private System.Collections.Generic.List<SteamBridge.Friend> friends;
         private float friendsReadAt;
         private string inviteMessage;
+        private string friendCountsLogged;
 
         // Steam Join Game and invites (spec/18 decision 6); Steam builds only.
         private void DrawSteam()
@@ -319,15 +320,24 @@ namespace CoopSkirmish
             {
                 friends = SteamBridge.OnlineFriends();
                 friendsReadAt = Time.unscaledTime;
+                if (SteamBridge.FriendCounts != friendCountsLogged)
+                {
+                    friendCountsLogged = SteamBridge.FriendCounts;
+                    NetLog.Event("Steam: " + friendCountsLogged);
+                }
             }
             if (friends.Count == 0)
             {
                 GUILayout.Label("No Steam friends online.", UiSkin.Muted);
             }
+            else
+            {
+                GUILayout.Label(SteamBridge.FriendCounts + ". Friends in BattleTech are listed first. You can also invite from the Steam overlay (Shift+Tab): right-click a friend, Invite to Game.", UiSkin.Muted);
+            }
             foreach (var friend in friends)
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(friend.Name);
+                GUILayout.Label(friend.InGame ? friend.Name + UiSkin.Color(UiSkin.GoodHex, "  in BattleTech") : friend.Name);
                 if (GUILayout.Button("Invite", GUILayout.Width(80)))
                 {
                     bool sent = SteamBridge.Invite(friend.Id, connect);
