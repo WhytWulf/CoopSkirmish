@@ -62,17 +62,33 @@ namespace CoopSkirmish
         /// <summary>A slightly lighter inset block for grouping rows.</summary>
         public static GUIStyle PanelBox => panelStyle;
 
+        // Content height of each scrolling body, measured on the last repaint (by window id).
+        private static readonly System.Collections.Generic.Dictionary<int, float> bodyHeights = new System.Collections.Generic.Dictionary<int, float>();
+
         /// <summary>
-        /// Starts a window body that scrolls once it would run off the bottom of the screen.
-        /// screenHeight is in the window's own GUI units (after any GUI.matrix scale).
+        /// Starts a window body that is as tall as its content, and scrolls once that would run
+        /// off the bottom of the screen. screenHeight is in the window's own GUI units (after
+        /// any GUI.matrix scale). A layout scroll view alone shrinks to nothing, so the height
+        /// is set from the content measured on the previous frame.
         /// </summary>
-        public static Vector2 BeginBody(Vector2 scroll, Rect window, float screenHeight)
+        public static Vector2 BeginBody(int id, Vector2 scroll, Rect window, float screenHeight)
         {
             float max = Mathf.Max(200f, screenHeight - window.y - TitleHeight - 40f);
-            return GUILayout.BeginScrollView(scroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar, GUILayout.MaxHeight(max));
+            float content = bodyHeights.TryGetValue(id, out float h) ? h : max;
+            return GUILayout.BeginScrollView(scroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar,
+                GUILayout.Height(Mathf.Min(content, max)));
         }
 
-        public static void EndBody() => GUILayout.EndScrollView();
+        public static void EndBody(int id)
+        {
+            GUILayout.Label(GUIContent.none, GUIStyle.none, GUILayout.Height(0f));
+            if (Event.current.type == EventType.Repaint)
+            {
+                var last = GUILayoutUtility.GetLastRect();
+                bodyHeights[id] = last.yMax + 4f;
+            }
+            GUILayout.EndScrollView();
+        }
 
         /// <summary>Keeps a window's title bar on screen, so it can always be dragged back.</summary>
         public static Rect OnScreen(Rect window, float screenWidth, float screenHeight)

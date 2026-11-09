@@ -44,6 +44,26 @@ namespace CoopSkirmish
             list.RemoveAll(item => packs.GetContentPackForResource(Key(item)) != null);
         }
 
+        /// <summary>
+        /// Keeps the mod's own units and lances (the Clan pack) out of single-player campaign
+        /// picks, so a campaign never fields or salvages them and its saves never depend on the mod.
+        /// </summary>
+        public static void RemoveModContent<T>(List<T> list)
+        {
+            if (list == null || UnityGameInstance.BattleTechGame?.Simulation == null)
+            {
+                return;
+            }
+            int removed = list.RemoveAll(item => IsModContent(Key(item)));
+            if (removed > 0)
+            {
+                Log.Info($"Campaign: kept {removed} co-op mod unit(s) or lance(s) out of a campaign pick");
+            }
+        }
+
+        public static bool IsModContent(string id) =>
+            id != null && (id.StartsWith("mechdef_coop") || id.StartsWith("lancedef_coop") || id.StartsWith("chassisdef_coop"));
+
         private static string Key(object item)
         {
             switch (item)

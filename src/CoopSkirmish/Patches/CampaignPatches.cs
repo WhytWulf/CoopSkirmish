@@ -191,13 +191,21 @@ namespace CoopSkirmish.Patches
     [HarmonyPatch(typeof(TagSetQueryExtensions), nameof(TagSetQueryExtensions.GetMatchingLanceDefs))]
     internal static class TagSetQueryExtensions_GetMatchingLanceDefs_Patch
     {
-        public static void Postfix(List<LanceDef_MDD> __result) => SeededSelection.RemoveDlc(__result);
+        public static void Postfix(List<LanceDef_MDD> __result)
+        {
+            SeededSelection.RemoveDlc(__result);
+            SeededSelection.RemoveModContent(__result);
+        }
     }
 
     [HarmonyPatch(typeof(TagSetQueryExtensions), nameof(TagSetQueryExtensions.GetMatchingUnitDefs))]
     internal static class TagSetQueryExtensions_GetMatchingUnitDefs_Patch
     {
-        public static void Postfix(List<UnitDef_MDD> __result) => SeededSelection.RemoveDlc(__result);
+        public static void Postfix(List<UnitDef_MDD> __result)
+        {
+            SeededSelection.RemoveDlc(__result);
+            SeededSelection.RemoveModContent(__result);
+        }
     }
 
     [HarmonyPatch(typeof(TagSetQueryExtensions), nameof(TagSetQueryExtensions.GetMatchingPilotDefs))]
