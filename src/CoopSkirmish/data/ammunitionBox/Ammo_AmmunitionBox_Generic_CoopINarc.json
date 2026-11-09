@@ -1,0 +1,35 @@
+{
+  "AmmoID": "Ammunition_CoopINarc",
+  "Capacity": 4,
+  "Description": {
+    "Cost": 30000,
+    "Rarity": 0,
+    "Purchasable": false,
+    "Manufacturer": "Generic",
+    "Model": "iNarc Pods",
+    "UIName": "iNarc Pods",
+    "Id": "Ammo_AmmunitionBox_Generic_CoopINarc",
+    "Name": "iNarc Pods",
+    "Details": "Homing pods for iNarc launchers. Each bin holds 4 pods.",
+    "Icon": "uixSvgIcon_ammoBox_Missile"
+  },
+  "BonusValueA": "",
+  "BonusValueB": "",
+  "ComponentType": "AmmunitionBox",
+  "ComponentSubType": "Ammunition",
+  "PrefabIdentifier": "",
+  "BattleValue": 0,
+  "InventorySize": 1,
+  "Tonnage": 1,
+  "CanExplode": true,
+  "AllowedLocations": "All",
+  "DisallowedLocations": "All",
+  "CriticalComponent": false,
+  "statusEffects": [],
+  "ComponentTags": {
+    "items": [
+      "BLACKLISTED"
+    ],
+    "tagSetSourceFile": ""
+  }
+}

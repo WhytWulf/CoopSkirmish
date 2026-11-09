@@ -344,10 +344,11 @@ namespace CoopSkirmish
             }
             int Free(ChassisLocations loc) => chassis.GetLocationDef(loc).InventorySlots - (used.TryGetValue(loc, out int n) ? n : 0);
             var placed = new List<Part>();
+            // Only AllowedLocations counts: game data sets DisallowedLocations to All and the game never reads it.
             foreach (var part in wanted)
             {
                 var loc = new[] { part.Location }.Concat(Overflow[part.Location])
-                    .Where(l => Free(l) >= part.Def.InventorySize && (part.Def.AllowedLocations & l) != 0 && (part.Def.DisallowedLocations & l) == 0).Cast<ChassisLocations?>().FirstOrDefault();
+                    .Where(l => Free(l) >= part.Def.InventorySize && (part.Def.AllowedLocations & l) != 0).Cast<ChassisLocations?>().FirstOrDefault();
                 if (loc == null)
                 {
                     Log.Info($"Variant {spec.Variant}: no room for {part.Def.Description.Id}");
@@ -421,7 +422,7 @@ namespace CoopSkirmish
             chassisStore.Add(chassisId, newChassis);
 
             // The 'Mech.
-            var mech = new MechDef();
+            var mech = new MechDef { DataManager = dm }; // FromJSON refreshes the chassis
             mech.FromJSON(baseMech.ToJSON());
             var md = baseMech.Description;
             string name = cd.Name ?? md.Name;

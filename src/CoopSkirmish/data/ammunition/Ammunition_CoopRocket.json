@@ -1,0 +1,18 @@
+{
+  "Description": {
+    "Id": "Ammunition_CoopRocket",
+    "Name": "CoopRocket",
+    "Details": "",
+    "Icon": null,
+    "Cost": 0,
+    "Rarity": 0,
+    "Purchasable": false
+  },
+  "ammunitionTypeID": "Normal",
+  "ammoCategoryID": "CoopRocket",
+  "HeatGenerated": 0,
+  "HeatGeneratedModifier": 1,
+  "ArmorDamageModifier": 1,
+  "ISDamageModifier": 1,
+  "CriticalDamageModifier": 1
+}

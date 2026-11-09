@@ -1,7 +1,7 @@
 {
   "Name": "CoopSkirmish",
   "Enabled": true,
-  "Version": "0.22.0",
+  "Version": "0.22.1",
   "Description": "Co-op multiplayer skirmish: 1-4 human players allied against AI teams.",
   "Author": "rogerw",
   "DLL": "CoopSkirmish.dll",

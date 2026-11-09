@@ -313,6 +313,29 @@ def main():
             "PrefabIdentifier": "", "BattleValue": 0, "InventorySize": 1, "Tonnage": tons, "CanExplode": True,
             "AllowedLocations": "All", "DisallowedLocations": "All", "CriticalComponent": False, "statusEffects": [],
             "ComponentTags": {"items": ["component_type_stock", "coop_weapon"], "tagSetSourceFile": ""}})
+    # The game makes every weapon depend on "Ammunition_<category>" and
+    # "Ammo_AmmunitionBox_Generic_<category>"; a weapon whose ids are missing never finishes
+    # loading. Ship those ids for every category, hidden from shops and the mech lab.
+    for category, kind in kinds.items():
+        ammo_id = "Ammunition_" + category
+        if category not in AMMO:
+            write("ammunition", ammo_id + ".json", {
+                "Description": {"Id": ammo_id, "Name": category, "Details": "", "Icon": None, "Cost": 0, "Rarity": 0,
+                                "Purchasable": False},
+                "ammunitionTypeID": "Normal", "ammoCategoryID": category, "HeatGenerated": 0, "HeatGeneratedModifier": 1,
+                "ArmorDamageModifier": 1, "ISDamageModifier": 1, "CriticalDamageModifier": 1})
+        name, capacity, cost, details, tons = AMMO.get(category, (category + " Ammo", 1, 0, "", 1))
+        box_id = "Ammo_AmmunitionBox_Generic_" + category
+        icon = "uixSvgIcon_ammoBox_Missile" if kind == "Missile" else "uixSvgIcon_ammoBox_Ballistic"
+        hidden = description(box_id, name, name, details, cost, icon, "Generic", name, 0)
+        hidden["Purchasable"] = False
+        write("ammunitionBox", box_id + ".json", {
+            "AmmoID": ammo_id, "Capacity": capacity,
+            "Description": hidden,
+            "BonusValueA": "", "BonusValueB": "", "ComponentType": "AmmunitionBox", "ComponentSubType": "Ammunition",
+            "PrefabIdentifier": "", "BattleValue": 0, "InventorySize": 1, "Tonnage": tons, "CanExplode": True,
+            "AllowedLocations": "All", "DisallowedLocations": "All", "CriticalComponent": False, "statusEffects": [],
+            "ComponentTags": {"items": ["BLACKLISTED"], "tagSetSourceFile": ""}})
     for w in W:
         write("weapon", w["Description"]["Id"] + ".json", w)
     write("upgrades", ARTEMIS["Description"]["Id"] + ".json", ARTEMIS)

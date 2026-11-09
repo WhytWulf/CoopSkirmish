@@ -41,6 +41,7 @@ namespace CoopSkirmish
             return dlcText;
         }
         private Rect window = new Rect(Screen.width - 330, 120, 310, 0);
+        private Vector2 scroll;
 
         public void Bind(MultiplayerSkirmishLobby lobby) => this.lobby = lobby;
 
@@ -112,7 +113,8 @@ namespace CoopSkirmish
                 return;
             }
             UiSkin.Use();
-            window = GUILayout.Window(GetInstanceID(), window, DrawWindow, "Co-op vs AI");
+            window.height = 10f; // shrink back when sections close
+            window = UiSkin.OnScreen(GUILayout.Window(GetInstanceID(), window, DrawWindow, "Co-op vs AI"), Screen.width, Screen.height);
             UiGuard.Cover(GetInstanceID(), window);
         }
 
@@ -120,6 +122,7 @@ namespace CoopSkirmish
         {
             var session = UnityGameInstance.BattleTechGame.NetworkGameInstance?.ActiveSession;
             int humans = session == null ? 1 : session.RemotePlayers.Count + 1;
+            scroll = UiSkin.BeginBody(scroll, window, Screen.height);
 
             // Versus is two-player only, so co-op stays on while 3-4 players are here.
             GUI.enabled = !(CoopSettings.Enabled && humans > CoopSlots.MaxVersusPlayers);
@@ -227,6 +230,7 @@ namespace CoopSkirmish
                 CoopNotice.SendIfGuestsPresent();
             }
             DrawInvite();
+            UiSkin.EndBody();
             GUI.DragWindow();
         }
 

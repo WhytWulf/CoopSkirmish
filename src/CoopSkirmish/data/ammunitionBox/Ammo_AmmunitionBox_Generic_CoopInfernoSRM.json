@@ -1,0 +1,35 @@
+{
+  "AmmoID": "Ammunition_CoopInfernoSRM",
+  "Capacity": 60,
+  "Description": {
+    "Cost": 25000,
+    "Rarity": 0,
+    "Purchasable": false,
+    "Manufacturer": "Generic",
+    "Model": "Inferno SRM Ammo",
+    "UIName": "Inferno SRM Ammo",
+    "Id": "Ammo_AmmunitionBox_Generic_CoopInfernoSRM",
+    "Name": "Inferno SRM Ammo",
+    "Details": "Incendiary missiles for standard SRM launchers. A launcher with Inferno and standard bins fires Inferno first. Inferno missiles deal a quarter of the damage but set the target's heat soaring. Each bin holds 60 missiles.",
+    "Icon": "uixSvgIcon_ammoBox_Missile"
+  },
+  "BonusValueA": "",
+  "BonusValueB": "",
+  "ComponentType": "AmmunitionBox",
+  "ComponentSubType": "Ammunition",
+  "PrefabIdentifier": "",
+  "BattleValue": 0,
+  "InventorySize": 1,
+  "Tonnage": 1,
+  "CanExplode": true,
+  "AllowedLocations": "All",
+  "DisallowedLocations": "All",
+  "CriticalComponent": false,
+  "statusEffects": [],
+  "ComponentTags": {
+    "items": [
+      "BLACKLISTED"
+    ],
+    "tagSetSourceFile": ""
+  }
+}

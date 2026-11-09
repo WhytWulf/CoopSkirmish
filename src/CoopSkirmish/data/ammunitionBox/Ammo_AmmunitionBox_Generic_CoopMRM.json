@@ -1,0 +1,35 @@
+{
+  "AmmoID": "Ammunition_CoopMRM",
+  "Capacity": 120,
+  "Description": {
+    "Cost": 15000,
+    "Rarity": 0,
+    "Purchasable": false,
+    "Manufacturer": "Generic",
+    "Model": "MRM Ammo",
+    "UIName": "MRM Ammo",
+    "Id": "Ammo_AmmunitionBox_Generic_CoopMRM",
+    "Name": "MRM Ammo",
+    "Details": "Medium-range missiles for MRM launchers. Each bin holds 120 missiles.",
+    "Icon": "uixSvgIcon_ammoBox_Missile"
+  },
+  "BonusValueA": "",
+  "BonusValueB": "",
+  "ComponentType": "AmmunitionBox",
+  "ComponentSubType": "Ammunition",
+  "PrefabIdentifier": "",
+  "BattleValue": 0,
+  "InventorySize": 1,
+  "Tonnage": 1,
+  "CanExplode": true,
+  "AllowedLocations": "All",
+  "DisallowedLocations": "All",
+  "CriticalComponent": false,
+  "statusEffects": [],
+  "ComponentTags": {
+    "items": [
+      "BLACKLISTED"
+    ],
+    "tagSetSourceFile": ""
+  }
+}

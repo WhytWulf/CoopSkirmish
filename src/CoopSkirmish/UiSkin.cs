@@ -62,6 +62,26 @@ namespace CoopSkirmish
         /// <summary>A slightly lighter inset block for grouping rows.</summary>
         public static GUIStyle PanelBox => panelStyle;
 
+        /// <summary>
+        /// Starts a window body that scrolls once it would run off the bottom of the screen.
+        /// screenHeight is in the window's own GUI units (after any GUI.matrix scale).
+        /// </summary>
+        public static Vector2 BeginBody(Vector2 scroll, Rect window, float screenHeight)
+        {
+            float max = Mathf.Max(200f, screenHeight - window.y - TitleHeight - 40f);
+            return GUILayout.BeginScrollView(scroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar, GUILayout.MaxHeight(max));
+        }
+
+        public static void EndBody() => GUILayout.EndScrollView();
+
+        /// <summary>Keeps a window's title bar on screen, so it can always be dragged back.</summary>
+        public static Rect OnScreen(Rect window, float screenWidth, float screenHeight)
+        {
+            window.x = Mathf.Clamp(window.x, 0f, Mathf.Max(0f, screenWidth - 120f));
+            window.y = Mathf.Clamp(window.y, 0f, Mathf.Max(0f, screenHeight - 120f));
+            return window;
+        }
+
         public static string Color(string hex, string text) => $"<color={hex}>{text}</color>";
 
         private static GUISkin Build()
@@ -75,7 +95,8 @@ namespace CoopSkirmish
             window.onNormal.background = windowTexture;
             window.normal.textColor = Text;
             window.onNormal.textColor = Text;
-            window.border = new RectOffset(1, 1, TitleHeight + 2, 1);
+            // Top border = edge + title bar + amber rule, so only the body row stretches.
+            window.border = new RectOffset(1, 1, TitleHeight + 3, 1);
             window.padding = new RectOffset(12, 12, TitleHeight + 10, 12);
             window.contentOffset = new Vector2(0f, -(TitleHeight + 4));
             window.alignment = TextAnchor.UpperLeft;

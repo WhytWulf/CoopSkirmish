@@ -66,14 +66,47 @@ namespace CoopSkirmish.Patches
     [HarmonyPatch(typeof(ConnectionController), nameof(ConnectionController.Connect))]
     internal static class NetLog_Connect_Patch
     {
-        public static void Prefix(NetworkGameInfo networkGameInfo, string passwordHash)
+        public static void Prefix(ConnectionController __instance, NetworkGameInfo networkGameInfo, string passwordHash)
         {
             if (networkGameInfo == null)
             {
                 return;
             }
             string local = networkGameInfo.LocalAddresses == null ? "" : string.Join(",", networkGameInfo.LocalAddresses);
-            NetLog.Event($"Joining: lobby \"{networkGameInfo.Name}\" host {networkGameInfo.HostPlayerId}, addresses [{local}] remote {networkGameInfo.RemoteAddress} port {networkGameInfo.Port}, password {(string.IsNullOrEmpty(passwordHash) ? "no" : "yes")}");
+            NetLog.Event($"Joining: lobby \"{networkGameInfo.Name}\" host {networkGameInfo.HostPlayerId}, addresses [{local}] remote {networkGameInfo.RemoteAddress} port {networkGameInfo.Port}, password {(string.IsNullOrEmpty(passwordHash) ? "no" : "yes")}, ways {Ways(__instance, networkGameInfo)}");
+        }
+
+        // Each connection strategy and whether it can reach this game; the game fails with an
+        // index error when none can.
+        private static string Ways(ConnectionController controller, NetworkGameInfo info)
+        {
+            try
+            {
+                var strategies = Traverse.Create(controller).Field("_activeConnectionStrategies").GetValue<System.Collections.Generic.List<IConnectionStrategy>>();
+                if (strategies == null)
+                {
+                    return "unknown";
+                }
+                var parts = new System.Collections.Generic.List<string>();
+                foreach (var strategy in strategies)
+                {
+                    bool viable;
+                    try
+                    {
+                        viable = strategy.IsViable(info);
+                    }
+                    catch (Exception)
+                    {
+                        viable = false;
+                    }
+                    parts.Add($"{strategy.Name} {(viable ? "yes" : "no")}");
+                }
+                return parts.Count == 0 ? "none active" : string.Join(", ", parts.ToArray());
+            }
+            catch (Exception ex)
+            {
+                return "unknown (" + ex.Message + ")";
+            }
         }
     }
 

@@ -46,6 +46,7 @@ internal static class LogicChecks
         Expect(CoopSlots.MaxSessions() == 4, "co-op admits 4");
         CoopSettings.Enabled = false;
 
+        CheckHostConnect();
         CheckTurnOrder();
         CheckCampaignStart();
         CheckEconomy();
@@ -705,6 +706,34 @@ internal static class LogicChecks
         }
         Console.WriteLine($"Clan pack: {chassis.Count} chassis, {mechs.Count} mechs, {lances} lances checked");
         Expect(mechs.Count >= 20 && lances >= 6, "Clan pack has its mechs and lances");
+    }
+
+    // The host joins its own local-only server before the network instance is in the Server
+    // state, so only the Direct strategy is viable; the patched Connect must still pick it.
+    private static void CheckHostConnect()
+    {
+        var controller = (BattleTech.Network.Client.ConnectionController)System.Runtime.Serialization.FormatterServices
+            .GetUninitializedObject(typeof(BattleTech.Network.Client.ConnectionController));
+        var direct = (BattleTech.Network.Client.IConnectionStrategy)System.Runtime.Serialization.FormatterServices
+            .GetUninitializedObject(typeof(BattleTech.Network.Client.DirectConnectionStrategy));
+        Harmony.Traverse.Create(controller).Field("_activeConnectionStrategies")
+            .SetValue(new List<BattleTech.Network.Client.IConnectionStrategy> { direct });
+        var info = new BattleTech.Common.Models.NetworkGameInfo { LocalAddresses = new[] { "192.168.1.15" }, Port = 16052, Name = "test" };
+        string outcome;
+        try
+        {
+            controller.Connect(info, null);
+            outcome = "ok";
+        }
+        catch (Exception ex)
+        {
+            outcome = ex.GetType().Name + ": " + ex.Message + "\n" + ex.StackTrace;
+        }
+        if (outcome.StartsWith("IndexOutOfRange"))
+        {
+            Console.WriteLine("host connect probe: " + outcome);
+        }
+        Expect(!outcome.StartsWith("IndexOutOfRange"), "host's own connection finds a viable strategy");
     }
 
     private static void Expect(bool condition, string what)

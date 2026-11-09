@@ -20,6 +20,7 @@ namespace CoopSkirmish
 
         private MultiplayerSkirmishLobby lobby;
         private Rect window = new Rect(20, 120, 660, 10);
+        private Vector2 bodyScroll;
         private bool shown = true;
         private int tab;
         private Vector2 scroll;
@@ -62,7 +63,7 @@ namespace CoopSkirmish
             var previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             window.height = 10f;
-            window = GUILayout.Window(WindowId, window, DrawWindow, "Company (F8)");
+            window = UiSkin.OnScreen(GUILayout.Window(WindowId, window, DrawWindow, "Company (F8)"), Screen.width / scale, ReferenceHeight);
             UiGuard.Cover(WindowId, window, scale);
             GUI.matrix = previous;
         }
@@ -70,6 +71,7 @@ namespace CoopSkirmish
         private void DrawWindow(int id)
         {
             var company = CompanySession.Active;
+            bodyScroll = UiSkin.BeginBody(bodyScroll, window, ReferenceHeight);
             if (company == null)
             {
                 DrawNoCompany();
@@ -82,6 +84,7 @@ namespace CoopSkirmish
             {
                 GUILayout.Label($"<color=#ffcc66>{message}</color>", wrap);
             }
+            UiSkin.EndBody();
             GUI.DragWindow();
         }
 
