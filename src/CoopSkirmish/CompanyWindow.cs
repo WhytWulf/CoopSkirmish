@@ -258,7 +258,7 @@ namespace CoopSkirmish
                 GUILayout.Label($"• {order.Description} — {order.TechPointsRemaining} TP left, "
                                 + $"{CompanyEconomy.DaysFor(order.TechPointsRemaining, company.MechTechSkill)} days", wrap);
             }
-            foreach (var mech in company.Mechs.Where(m => m.State == CompanyMechState.Active))
+            foreach (var mech in company.Mechs.Where(m => m.State == CompanyMechState.Active).ToList()) // Sell removes from the list
             {
                 var def = CompanyDefs.Mech(mech);
                 GUILayout.BeginHorizontal();
@@ -296,7 +296,7 @@ namespace CoopSkirmish
                 }
                 GUILayout.EndHorizontal();
             }
-            foreach (var mech in company.Mechs.Where(m => m.State == CompanyMechState.Lost))
+            foreach (var mech in company.Mechs.Where(m => m.State == CompanyMechState.Lost).ToList())
             {
                 GUILayout.Label($"<color=#999999>{CompanyDefs.MechName(CompanyDefs.Mech(mech))} — lost</color>", wrap);
             }
@@ -354,7 +354,7 @@ namespace CoopSkirmish
                 }
                 GUILayout.EndHorizontal();
             }
-            foreach (var pilot in company.Pilots.Where(p => p.State == CompanyPilotState.Dead))
+            foreach (var pilot in company.Pilots.Where(p => p.State == CompanyPilotState.Dead).ToList())
             {
                 GUILayout.Label($"<color=#999999>{CompanyDefs.PilotName(CompanyDefs.Pilot(pilot))} — KIA</color>", wrap);
             }
