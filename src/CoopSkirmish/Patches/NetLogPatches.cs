@@ -72,6 +72,14 @@ namespace CoopSkirmish.Patches
             {
                 return;
             }
+            try
+            {
+                NetworkGameInstance_Start_StrategiesPatch.EnableDirect(__instance);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex);
+            }
             string local = networkGameInfo.LocalAddresses == null ? "" : string.Join(",", networkGameInfo.LocalAddresses);
             NetLog.Event($"Joining: lobby \"{networkGameInfo.Name}\" host {networkGameInfo.HostPlayerId}, addresses [{local}] remote {networkGameInfo.RemoteAddress} port {networkGameInfo.Port}, password {(string.IsNullOrEmpty(passwordHash) ? "no" : "yes")}, ways {Ways(__instance, networkGameInfo)}");
         }

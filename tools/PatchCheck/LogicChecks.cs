@@ -717,6 +717,9 @@ internal static class LogicChecks
         var direct = (BattleTech.Network.Client.IConnectionStrategy)System.Runtime.Serialization.FormatterServices
             .GetUninitializedObject(typeof(BattleTech.Network.Client.DirectConnectionStrategy));
         Harmony.Traverse.Create(controller).Field("_activeConnectionStrategies")
+            .SetValue(new List<BattleTech.Network.Client.IConnectionStrategy>());
+        // As shipped: Direct starts switched off; the mod must switch it back on.
+        Harmony.Traverse.Create(controller).Field("_inactiveConnectionStrategies")
             .SetValue(new List<BattleTech.Network.Client.IConnectionStrategy> { direct });
         var info = new BattleTech.Common.Models.NetworkGameInfo { LocalAddresses = new[] { "192.168.1.15" }, Port = 16052, Name = "test" };
         string outcome;

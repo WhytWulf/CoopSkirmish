@@ -82,6 +82,9 @@ namespace CoopSkirmish
             return result;
         }
 
+        /// <summary>The window width that fits a body of this width: scroll bar and window padding.</summary>
+        public static float WindowWidth(float bodyWidth) => bodyWidth + 14f + 24f + 6f;
+
         public static void EndBody(int id)
         {
             GUILayout.Label(GUIContent.none, GUIStyle.none, GUILayout.Height(0f));

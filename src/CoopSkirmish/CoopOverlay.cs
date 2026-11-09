@@ -119,8 +119,10 @@ namespace CoopSkirmish
             float scale = Screen.height / ReferenceHeight;
             var previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
+            // A window takes its width from its rect, so set it: a scroll view reports no minimum.
+            window.width = UiSkin.WindowWidth(BodyWidth);
             window.height = 10f; // shrink back when sections close
-            window = UiSkin.OnScreen(GUILayout.Window(GetInstanceID(), window, DrawWindow, "Co-op vs AI"), Screen.width / scale, ReferenceHeight);
+            window = UiSkin.OnScreen(GUILayout.Window(GetInstanceID(), window, DrawWindow, "Co-op vs AI", GUILayout.Width(window.width)), Screen.width / scale, ReferenceHeight);
             UiGuard.Cover(GetInstanceID(), window, scale);
             GUI.matrix = previous;
         }

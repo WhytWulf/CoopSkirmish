@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using BattleTech;
 using BattleTech.Network.Client;
 using Harmony;
@@ -50,6 +51,56 @@ namespace CoopSkirmish.Patches
             {
                 NetLog.Event("Hosting: the host could not join its own server: " + (ex.InnerException ?? ex).Message);
                 Log.Error(ex);
+            }
+        }
+    }
+}
+
+namespace CoopSkirmish.Patches
+{
+    /// <summary>
+    /// The shipped debug settings switch off the Direct and Online Direct connection strategies
+    /// (DebugSettings: directStrategy = false), leaving only Loopback and Play by Post, which
+    /// need HBS. Joining by address or code (spec/18) connects with Direct, so switch it back on.
+    /// </summary>
+    [HarmonyPatch(typeof(NetworkGameInstance), nameof(NetworkGameInstance.Start))]
+    internal static class NetworkGameInstance_Start_StrategiesPatch
+    {
+        public static void Postfix(NetworkGameInstance __instance)
+        {
+            try
+            {
+                var controller = __instance.ConnectionController;
+                if (controller == null)
+                {
+                    return;
+                }
+                EnableDirect(controller);
+                Log.Info("Connection strategies on: " + string.Join(", ", System.Linq.Enumerable.ToArray(
+                    System.Linq.Enumerable.Select(System.Linq.Enumerable.Where(controller.GetStrategies(), controller.IsStrategyActive), s => s.Name))));
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex);
+            }
+        }
+
+        /// <summary>Also called before every connection attempt, in case Start ran before the mod loaded.</summary>
+        public static void EnableDirect(ConnectionController controller)
+        {
+            // Same as ConnectionController.EnableConnectionStrategy, without its game logging.
+            var traverse = Traverse.Create(controller);
+            var active = traverse.Field("_activeConnectionStrategies").GetValue<System.Collections.Generic.List<IConnectionStrategy>>();
+            var inactive = traverse.Field("_inactiveConnectionStrategies").GetValue<System.Collections.Generic.List<IConnectionStrategy>>();
+            if (active == null || inactive == null)
+            {
+                return;
+            }
+            foreach (var strategy in inactive.Where(s => s.Name == "Direct" || s.Name == "Online Direct").ToList())
+            {
+                inactive.Remove(strategy);
+                active.Add(strategy);
+                Log.Info($"Connection strategy {strategy.Name} switched on (off in the shipped settings)");
             }
         }
     }
