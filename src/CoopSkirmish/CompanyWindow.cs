@@ -63,7 +63,7 @@ namespace CoopSkirmish
             var previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             window.height = 10f;
-            window.width = UiSkin.WindowWidth(636f);
+            window.width = UiSkin.WindowWidth(UiSkin.BodyWidth(WindowId, 636f));
             window = UiSkin.OnScreen(GUILayout.Window(WindowId, window, DrawWindow, "Company (F8)", GUILayout.Width(window.width)), Screen.width / scale, ReferenceHeight);
             UiGuard.Cover(WindowId, window, scale);
             GUI.matrix = previous;

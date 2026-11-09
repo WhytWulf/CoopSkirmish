@@ -41,7 +41,7 @@ namespace CoopSkirmish
             return dlcText;
         }
         private const float ReferenceHeight = 1080f;
-        private const float BodyWidth = 540f;
+        private const float BodyWidth = 540f; // minimum; the body grows to fit its grids
         private Rect window = new Rect(Screen.width * ReferenceHeight / Screen.height - 590f, 120, 300, 0);
         private Vector2 scroll;
 
@@ -120,7 +120,7 @@ namespace CoopSkirmish
             var previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
             // A window takes its width from its rect, so set it: a scroll view reports no minimum.
-            window.width = UiSkin.WindowWidth(BodyWidth);
+            window.width = UiSkin.WindowWidth(UiSkin.BodyWidth(GetInstanceID(), BodyWidth));
             window.height = 10f; // shrink back when sections close
             window = UiSkin.OnScreen(GUILayout.Window(GetInstanceID(), window, DrawWindow, "Co-op vs AI", GUILayout.Width(window.width)), Screen.width / scale, ReferenceHeight);
             UiGuard.Cover(GetInstanceID(), window, scale);
