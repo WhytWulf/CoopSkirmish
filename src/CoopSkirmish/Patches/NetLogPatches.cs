@@ -74,7 +74,7 @@ namespace CoopSkirmish.Patches
             }
             try
             {
-                NetworkGameInstance_Start_StrategiesPatch.EnableDirect(__instance);
+                ClientNetwork.Prepare(__instance);
             }
             catch (Exception ex)
             {

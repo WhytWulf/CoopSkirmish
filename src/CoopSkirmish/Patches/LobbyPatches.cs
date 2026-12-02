@@ -14,6 +14,8 @@ namespace CoopSkirmish.Patches
         {
             var overlay = __instance.gameObject.GetComponent<CoopOverlay>() ?? __instance.gameObject.AddComponent<CoopOverlay>();
             overlay.Bind(__instance);
+            var panel = __instance.gameObject.GetComponent<LobbyPanel>() ?? __instance.gameObject.AddComponent<LobbyPanel>();
+            panel.Bind(__instance);
         }
     }
 

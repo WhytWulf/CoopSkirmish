@@ -12,10 +12,10 @@ namespace CoopSkirmish
     /// </summary>
     internal class CoopOverlay : MonoBehaviour
     {
-        private static readonly string[] DifficultyNames = { "Green", "Regular", "Veteran", "Elite" };
-        private static readonly string[] OppositionNames = { "Inner Sphere", "Mixed", "Clan" };
-        private static readonly string[] BudgetNames = { "Lobby", "15M", "20M", "25M", "Unlimited" };
-        private static readonly int[] BudgetValues = { 0, 15000000, 20000000, 25000000, 999999999 };
+        internal static readonly string[] DifficultyNames = { "Green", "Regular", "Veteran", "Elite" };
+        internal static readonly string[] OppositionNames = { "Inner Sphere", "Mixed", "Clan" };
+        internal static readonly string[] BudgetNames = { "Lobby", "15M", "20M", "25M", "Unlimited" };
+        internal static readonly int[] BudgetValues = { 0, 15000000, 20000000, 25000000, 999999999 };
 
         private MultiplayerSkirmishLobby lobby;
 
@@ -104,6 +104,12 @@ namespace CoopSkirmish
 
         private void OnGUI()
         {
+            // The native panel (spec/22 step B) replaces this window when it could be built.
+            var native = GetComponent<LobbyPanel>();
+            if (native != null && native.Built)
+            {
+                return;
+            }
             if (!CanEdit)
             {
                 if (IsGuestInLobby)
@@ -376,6 +382,13 @@ namespace CoopSkirmish
                 : MatchConditions.Preview(CoopSettings.Weather, CoopSettings.Severe).Name.ToLowerInvariant();
             string conditions = $", {weatherName}, {MatchConditions.SizeNames[(int)CoopSettings.Size].ToLowerInvariant()} battle area"
                                 + (CoopSettings.Era == Era.Any ? "" : $", {ForceVariety.EraNames[(int)CoopSettings.Era]} era");
+            if (CoopSettings.Campaign)
+            {
+                var chosen = Campaign.Chosen;
+                return chosen == null
+                    ? $"CO-OP vs AI: campaign, no contract chosen yet (open the STAR MAP), {difficultyName}{conditions}"
+                    : $"CO-OP vs AI: campaign contract {Campaign.Title(chosen)}, difficulty {chosen.Difficulty}{conditions}. Set your own terms on the STAR MAP.";
+            }
             if (CoopSettings.Mission != MissionType.Skirmish)
             {
                 return $"CO-OP vs AI: {CampaignMissions.Labels[(int)CoopSettings.Mission]} mission on a random campaign map, {difficultyName}{conditions}";

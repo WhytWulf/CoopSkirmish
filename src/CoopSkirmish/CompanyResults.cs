@@ -36,20 +36,31 @@ namespace CoopSkirmish
             {
                 multiplier = 1;
             }
-            long value = CompanyEconomy.ContractValue(difficulty, multiplier, company.NextRoll() * 2 - 1);
-            long pay = CompanyEconomy.MissionPay(value, won, goodFaith);
+            // A campaign contract (spec/21) pays what this player negotiated.
+            var terms = company.Contract;
+            company.Contract = null;
+            if (terms != null)
+            {
+                difficulty = terms.Difficulty;
+            }
+            long value = terms != null ? terms.Value : CompanyEconomy.ContractValue(difficulty, multiplier, company.NextRoll() * 2 - 1);
+            long pay = CompanyEconomy.MissionPay(value, won, goodFaith, terms?.CBillShare ?? CompanyEconomy.CBillShare);
             int xp = CompanyEconomy.MissionXp(difficulty, won, retreated, goodFaith);
-            string mission = contract.Override?.contractName ?? CampaignMissions.Labels[0];
+            string mission = terms?.Title ?? contract.Override?.contractName ?? CampaignMissions.Labels[0];
             company.Funds += pay;
             report.Add($"{(won ? "Victory" : retreated ? "Retreated" : "Defeat")}: {pay:N0} C-bills, {xp} XP per pilot");
+            if (terms != null)
+            {
+                report.Add(ApplyReputation(company, terms, won, goodFaith));
+            }
 
             var record = new MissionRecord { Day = company.Day, Mission = mission, Result = result.ToString(), Pay = pay, Xp = xp };
             ApplyUnits(company, deployed, contract.PlayerUnitResults, xp, report);
             try
             {
                 int lost = (contract.PlayerUnitResults ?? new List<UnitResult>()).Count(u => u.mech != null && u.mech.IsDestroyed);
-                int potential = contract.Override?.salvagePotential ?? -1;
-                int total = CompanyEconomy.SalvageCount(potential, result, lost);
+                int potential = terms?.SalvagePotential ?? contract.Override?.salvagePotential ?? -1;
+                int total = CompanyEconomy.SalvageCount(potential, result, lost, terms?.SalvageShare ?? CompanyEconomy.SalvageShare);
                 var pool = CompanySalvage.BuildPool(UnityGameInstance.BattleTechGame.Combat);
                 report.AddRange(CompanySalvage.Offer(company, mission, pool, total));
             }
@@ -57,7 +68,31 @@ namespace CoopSkirmish
             {
                 Log.Error(ex);
             }
-            Finish(company, record, mission, $"{result}, {pay:N0} C-bills", report);
+            Finish(company, record, mission, $"{result}, {pay:N0} C-bills", report, terms == null);
+        }
+
+        private static string ApplyReputation(Company company, ContractTerms terms, bool won, bool goodFaith)
+        {
+            Reputation.Change(terms, won, goodFaith, out int employer, out int target);
+            string Apply(string faction, int change)
+            {
+                int before = company.ReputationWith(faction);
+                int after = Reputation.Clamp(before + change);
+                company.Reputation[faction] = after;
+                var standing = Reputation.Of(after);
+                return $"{CampaignCatalog.FactionName(faction)} {(change >= 0 ? "+" : "")}{change} ({standing}"
+                       + (standing != Reputation.Of(before) ? $", was {Reputation.Of(before)}" : "") + ")";
+            }
+            var parts = new List<string>();
+            if (employer != 0 && terms.Employer != null)
+            {
+                parts.Add(Apply(terms.Employer, employer));
+            }
+            if (target != 0 && terms.Target != null)
+            {
+                parts.Add(Apply(terms.Target, target));
+            }
+            return parts.Count == 0 ? "Reputation unchanged" : "Reputation: " + string.Join(", ", parts.ToArray());
         }
 
         /// <summary>
@@ -82,10 +117,13 @@ namespace CoopSkirmish
             {
                 multiplier = 1;
             }
-            long value = CompanyEconomy.ContractValue(MatchDifficulty, multiplier, company.NextRoll() * 2 - 1);
-            long pay = CompanyEconomy.MissionPay(value, true, true) / 2;
-            int xp = CompanyEconomy.MissionXp(MatchDifficulty, false, false, true);
-            string mission = contract.Override?.contractName ?? CampaignMissions.Labels[0];
+            var terms = company.Contract;
+            company.Contract = null;
+            int difficulty = terms?.Difficulty ?? MatchDifficulty;
+            long value = terms != null ? terms.Value : CompanyEconomy.ContractValue(difficulty, multiplier, company.NextRoll() * 2 - 1);
+            long pay = CompanyEconomy.MissionPay(value, true, true, terms?.CBillShare ?? CompanyEconomy.CBillShare) / 2;
+            int xp = CompanyEconomy.MissionXp(difficulty, false, false, true);
+            string mission = terms?.Title ?? contract.Override?.contractName ?? CampaignMissions.Labels[0];
             company.Funds += pay;
             report.Add($"Connection lost, result unknown: {pay:N0} C-bills (half pay), {xp} XP per pilot, no salvage");
             var units = new List<UnitResult>();
@@ -95,7 +133,7 @@ namespace CoopSkirmish
             }
             var record = new MissionRecord { Day = company.Day, Mission = mission, Result = "ConnectionLost", Pay = pay, Xp = xp };
             ApplyUnits(company, deployed, units, xp, report);
-            Finish(company, record, mission, $"connection lost, {pay:N0} C-bills", report);
+            Finish(company, record, mission, $"connection lost, {pay:N0} C-bills", report, terms == null);
             NetLog.Event($"Company: match ended on a lost connection; {pay:N0} C-bills and {xp} XP per pilot credited");
         }
 
@@ -120,16 +158,20 @@ namespace CoopSkirmish
             }
         }
 
-        private static void Finish(Company company, MissionRecord record, string mission, string summary, List<string> report)
+        private static void Finish(Company company, MissionRecord record, string mission, string summary, List<string> report, bool passDays = true)
         {
             record.Notes.AddRange(report.Skip(1));
             company.History.Add(record);
             company.Note($"{mission}: {summary}");
 
-            int payday = CompanySession.DaysToPayday(company);
-            CompanySession.PassDays(company, CompanyEconomy.DaysPerMission);
-            report.Add($"{CompanyEconomy.DaysPerMission} days pass; now day {company.Day}, {company.Funds:N0} C-bills"
-                       + (payday <= CompanyEconomy.DaysPerMission ? " after monthly costs" : ""));
+            // Campaign missions take no days: travel and waiting do (spec/21).
+            if (passDays)
+            {
+                int payday = CompanySession.DaysToPayday(company);
+                CompanySession.PassDays(company, CompanyEconomy.DaysPerMission);
+                report.Add($"{CompanyEconomy.DaysPerMission} days pass; now day {company.Day}, {company.Funds:N0} C-bills"
+                           + (payday <= CompanyEconomy.DaysPerMission ? " after monthly costs" : ""));
+            }
             CompanySession.Save();
             Log.Info($"Company result: {string.Join(" | ", report)}");
         }

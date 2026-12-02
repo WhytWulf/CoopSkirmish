@@ -31,6 +31,9 @@ namespace CoopSkirmish
 
         public static MissionType Mission { get; set; } = MissionType.Skirmish;
 
+        /// <summary>Campaign mode (spec/21): the mission comes from the star map's chosen contract.</summary>
+        public static bool Campaign { get; set; }
+
         /// <summary>Lance budget for each AI lance; 0 means use the lobby's lance size.</summary>
         public static int BudgetCBills { get; set; }
 

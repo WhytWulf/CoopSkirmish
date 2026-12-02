@@ -40,11 +40,61 @@ namespace CoopSkirmish
         /// <summary>Switch this OnGUI call to the mod's skin.</summary>
         public static void Use()
         {
+            if (bodyFont == null && fontTries < 20 && Time.realtimeSinceStartup - fontsTriedAt > 3f)
+            {
+                fontsTriedAt = Time.realtimeSinceStartup;
+                fontTries++;
+                if (FindGameFonts())
+                {
+                    skin = null; // rebuild with the game's fonts
+                }
+            }
             if (skin == null)
             {
                 skin = Build();
             }
             GUI.skin = skin;
+        }
+
+        // The game's own UI typefaces (spec/22 step D). TextMeshPro draws the game's UI; any dynamic
+        // Font it loaded alongside can be used by IMGUI. If none is found, the windows keep Arial.
+        private static Font bodyFont;
+        private static Font headingFont;
+        private static float fontsTriedAt = -10f;
+        private static int fontTries; // the game's fonts load with the main menu; stop looking after a minute
+        private static bool fontsLogged;
+
+        private static readonly string[] BodyFonts = { "ProximaNova-Regular", "Proxima Nova Regular", "ProximaNova", "Proxima Nova" };
+        private static readonly string[] HeadingFonts = { "UnitedSansSemiExt-Medium", "UnitedSansReg-Medium", "UnitedSansSemiExt", "UnitedSansReg" };
+
+        private static bool FindGameFonts()
+        {
+            var fonts = new System.Collections.Generic.List<Font>(Resources.FindObjectsOfTypeAll<Font>());
+            if (!fontsLogged && fonts.Count > 0)
+            {
+                fontsLogged = true;
+                Log.Info("UI: fonts loaded: " + string.Join(", ", fonts.ConvertAll(f => f.name + (f.dynamic ? "" : " (static)")).ToArray()));
+            }
+            bodyFont = Pick(fonts, BodyFonts);
+            headingFont = Pick(fonts, HeadingFonts) ?? bodyFont;
+            if (bodyFont != null)
+            {
+                Log.Info($"UI: mod windows use the game fonts {bodyFont.name} and {headingFont.name}.");
+            }
+            return bodyFont != null;
+        }
+
+        private static Font Pick(System.Collections.Generic.List<Font> fonts, string[] names)
+        {
+            foreach (string name in names)
+            {
+                var font = fonts.Find(f => f != null && f.dynamic && f.name.StartsWith(name, System.StringComparison.OrdinalIgnoreCase));
+                if (font != null)
+                {
+                    return font;
+                }
+            }
+            return null;
         }
 
         /// <summary>Amber section heading.</summary>
@@ -134,6 +184,10 @@ namespace CoopSkirmish
         {
             var built = Object.Instantiate(GUI.skin);
             built.hideFlags = HideFlags.HideAndDontSave;
+            if (bodyFont != null)
+            {
+                built.font = bodyFont;
+            }
 
             var window = built.window;
             var windowTexture = WindowTexture();
@@ -147,7 +201,11 @@ namespace CoopSkirmish
             window.contentOffset = new Vector2(0f, -(TitleHeight + 4));
             window.alignment = TextAnchor.UpperLeft;
             window.fontSize = 15;
-            window.fontStyle = FontStyle.Bold;
+            window.fontStyle = headingFont != null ? FontStyle.Normal : FontStyle.Bold;
+            if (headingFont != null)
+            {
+                window.font = headingFont;
+            }
             window.wordWrap = false;
 
             built.label.normal.textColor = Text;
@@ -214,6 +272,12 @@ namespace CoopSkirmish
                 margin = new RectOffset(4, 4, 10, 2)
             };
             sectionStyle.normal.textColor = Accent;
+            if (headingFont != null)
+            {
+                sectionStyle.font = headingFont;
+                sectionStyle.fontStyle = FontStyle.Normal;
+                sectionStyle.fontSize = 15;
+            }
             mutedStyle = new GUIStyle(built.label) { wordWrap = true, fontSize = 14 };
             mutedStyle.normal.textColor = Hex(MutedHex);
             cellStyle = new GUIStyle(built.label) { wordWrap = false, clipping = TextClipping.Clip, fontSize = 14 };

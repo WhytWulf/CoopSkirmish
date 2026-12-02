@@ -36,9 +36,10 @@ namespace CoopSkirmish.Patches
 
     // Runs after the company patch has (maybe) swapped in the company lance.
     [HarmonyPatch(typeof(MultiplayerSkirmishLobby), nameof(MultiplayerSkirmishLobby.GetLance))]
-    [HarmonyPriority(Priority.Low)]
     internal static class MultiplayerSkirmishLobby_GetLance_VehiclePatch
     {
+        // On the method: this Harmony ignores the priority on the class.
+        [HarmonyPriority(Priority.Low)]
         public static void Postfix(MultiplayerSkirmishLobby __instance, LanceConfiguration __result)
         {
             if (__result == null || (SupportVehicles.Chosen == null && FifthMech.Choice == null))

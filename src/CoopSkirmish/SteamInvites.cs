@@ -218,8 +218,27 @@ namespace CoopSkirmish
             }
         }
 
+        private bool clientPrepared;
+
         private void Update()
         {
+            if (!clientPrepared)
+            {
+                try
+                {
+                    var network = UnityGameInstance.BattleTechGame?.NetworkGameInstance;
+                    if (network?.ConnectionController != null)
+                    {
+                        ClientNetwork.Prepare(network);
+                        clientPrepared = true;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex);
+                    clientPrepared = true;
+                }
+            }
             try
             {
                 ReleaseStuckControl();
@@ -236,6 +255,14 @@ namespace CoopSkirmish
             {
                 Log.Error(ex);
                 enabled = false;
+            }
+            try
+            {
+                ClientNetwork.TickPing(Time.unscaledTime);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex);
             }
             try
             {

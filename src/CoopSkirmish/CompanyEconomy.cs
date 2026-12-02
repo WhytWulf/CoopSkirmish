@@ -98,11 +98,11 @@ namespace CoopSkirmish
             return (long)Math.Round(value);
         }
 
-        public static long MissionPay(long contractValue, bool won, bool goodFaith)
+        public static long MissionPay(long contractValue, bool won, bool goodFaith, double cbillShare = CBillShare)
         {
             double faith = won ? 1 : goodFaith ? GoodFaithModifier : 0;
             double floor = Math.Floor(contractValue * ContractFloorSalaryMultiplier);
-            return (long)Math.Floor((contractValue * CBillShare + floor) * faith);
+            return (long)Math.Floor((contractValue * cbillShare + floor) * faith);
         }
 
         public static int MissionXp(int difficulty, bool won, bool retreated, bool goodFaith)
@@ -162,13 +162,13 @@ namespace CoopSkirmish
             (int)Math.Ceiling(missing * StructureRepairCost * (zero ? ZeroStructureCBillModifier : 1));
 
         /// <summary>Salvage units for a mission (spec/12 section 5.1, 9.3.3).</summary>
-        public static int SalvageCount(int potential, MissionResult result, int ownUnitsLost)
+        public static int SalvageCount(int potential, MissionResult result, int ownUnitsLost, double salvageShare = SalvageShare)
         {
             if (potential < 0)
             {
                 potential = DefaultSalvagePotential;
             }
-            double share = potential * SalvageShare + (potential > 0 ? ContractFloorSalvageBonus : 0);
+            double share = potential * salvageShare + (potential > 0 ? ContractFloorSalvageBonus : 0);
             double chance;
             switch (result)
             {

@@ -92,6 +92,26 @@ The game's own Direct path (Lidgren UDP 16052, no HBS token) works, but has no U
 - **Invites:** the host's "Invite Steam friends..." lists online friends (`k_EFriendFlagImmediate`, not offline) and sends `InviteUserToGame(friend, connect)`.
 - **Driver:** `CoopRunner`, a `DontDestroyOnLoad` object created at the first main menu, runs this every frame.
 
+## Steam relay review (2026-11-22, 0.29.0)
+The first two-machine tests of the Steam relay (0.28.x) failed: the host's relay got the guest's 5-byte lobby request and sent back a 699-byte answer, then the guest went silent. A fresh review of the shipped binaries (REA on Assembly-CSharp-firstpass, steam_api64.dll, Lidgren.Network 2012.1.7, BtMpFix; ILSpy for bodies) found the guest side broken before the relay, not the relay itself.
+
+- **Transport [O]:** `steam_api64.dll` exports only the legacy `SteamAPI_ISteamNetworking_*` P2P API, with no SteamNetworkingSockets or SteamNetworkingMessages exports. The managed Steamworks.NET wrapper includes `GetISteamRemotePlay` (SDK 1.46), but the newer networking API could only be reached through raw interface pointers. Legacy P2P is kept. Neither the game nor BtMpFix reads P2P packets; the relay uses channel 7.
+- **Why the old lobby worked [O]:** `DebugSettings` ships `loopbackStrategy = true, directStrategy = false, onlineDirectStrategy = false, pbbStrategy = true`. Before 0.12, joins went through Play by Post, which relays every packet through HBS's servers. Local-only hosting (decision 7) took HBS out of the path.
+- **Bug 1: nobody read the lobby answer [O].** Only `DirectConnectionStrategy` and `OnlineDirectConnectionStrategy` hold the Lidgren `ClientSocket` (`NetworkGameInstance.Start`). `ConnectionController.Update` reads sockets only through strategies that are switched on, and turns a `DiscoveryResponse` into `ServerDiscovered` there. The mod switched Direct on in a `NetworkGameInstance.Start` postfix, but Start runs before the mod loads (its log line never appeared), so Direct came on only at the first `Connect`. A guest that had not connected since launch never handled the answer, and the join reported "no answer".
+- **Bug 2: game data split between strategies [O].** Each switched-on strategy's `Update` takes one message off its socket into its own queue, but game data is processed only from `_activeStrategy`. With Direct and Online Direct both on (the mod switched on both), messages Online Direct took were never handled. PatchCheck reproduced it: the guest's game got only 30 of 60 messages.
+- **Bug 3: dead client socket after a connection [O].** `AbstractSocketConnectionStrategy.Disconnect` calls `ClientSocket.Shutdown()` (peer set to null); only `InitiateConnection` restarts it, while asking for a lobby needs it running.
+- **Bug 4: 1 s handshake [O].** `LidgrenEndpoint.Ping` starts a 1000 ms timer for Ping, Pong, Connect and approval together, which is too short through a relay. It is now 10 s.
+- **Bug 5: the guest kept Lidgren's default timeout [O].** The 60 s timeout and blip watching (`ConnectionWatch.Configure`, from a `LidgrenEndpoint` constructor postfix) never reached the guest's client socket, because it is made before the mod loads. `NetPeerConfiguration.ConnectionTimeout` has no lock and is read live, so `ClientNetwork.Prepare` now applies it to the running socket.
+- **Single-shot packets [O]:** the lobby request (`DiscoverKnownPeer`) and the connect `Ping` are each sent once and never acknowledged. A lost packet failed the join.
+
+Fixes (`ClientNetwork`, `RelayCore`):
+- Direct on and Online Direct off, from the first frame the game's network exists and again before every connect or lobby request. The client socket is restarted if it was shut down.
+- The lobby request is resent every 2 s, and the Ping every 1 s until the Pong arrives.
+- The game's own `Network.*` logging is copied into CoopSkirmish.log as `[game Network.Client] ...`.
+- `RelayCore` is the relay logic behind an `IRelayTransport` (Steam in the game). PatchCheck's `RelayChecks` runs the game's real Lidgren server and client endpoints and `ConnectionController` through two RelayCores over a fake link. At 60, 150 and 300 ms each way, with 3% loss on unreliable sends and the first Ping dropped, it covers discovery to `ServerDiscovered`, the handshake with both hails (connected in 1.6-2.9 s) and 100 messages each way, including 30 KB ones, all intact and in order. Bugs 1 and 2 are reproduced as well.
+- **Harmony 1 under .NET Framework:** executing a Harmony-1-patched method in PatchCheck crashed the CLR (access violation), and patching `MessageCenter.Init` corrupted its constructor. The relay checks therefore run in a second, unpatched PatchCheck process, which calls the mod's patch code by hand where the game would. The game itself runs Mono, where the patches work.
+- **Not covered offline:** Steam's own session set-up and delivery between two machines. The 2026-11-22 logs show the host side working (session accepted, the guest's packets received, answers sent). The guest's first received packet is now logged ("first answer from Steam user …").
+
 ## Build order
 1. Connection log, and the sync-point fix for leavers.
 2. Direct join: an address or code box, the host's address panel, UPnP, public-IP lookup, a reachability check and a password.

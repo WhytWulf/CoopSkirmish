@@ -9,9 +9,10 @@ namespace CoopSkirmish.Patches
     // Every machine: take the host's weather and map size off the start record (spec/19).
     // Runs before the campaign/skirmish parsers, which then see the record without them.
     [HarmonyPatch(typeof(GameContractMessageHandler), "LaunchContract")]
-    [HarmonyPriority(Priority.First)]
     internal static class LaunchContract_Conditions_Patch
     {
+        // On the method: this Harmony ignores the priority on the class.
+        [HarmonyPriority(Priority.First)]
         public static void Prefix(Contract contract, ref string contractResourceId)
         {
             try

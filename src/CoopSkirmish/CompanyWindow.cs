@@ -8,9 +8,10 @@ using UnityEngine;
 namespace CoopSkirmish
 {
     /// <summary>
-    /// IMGUI company screen on the multiplayer lobby, for every player: found or open a
-    /// company, pick its lance, repair and refit mechs, train and hire pilots, buy and
-    /// sell, pick salvage, and pass time.
+    /// The company screen on the multiplayer lobby, for every player: found or open a company,
+    /// pick its lance, repair and refit mechs, train and hire pilots, buy and sell, pick salvage,
+    /// and pass time. Written once against IUi (spec/22 step C): a native screen built from the
+    /// lobby's own widgets, or the IMGUI window when those can't be copied. F8 shows or hides it.
     /// </summary>
     internal partial class CompanyWindow : MonoBehaviour
     {
@@ -23,14 +24,12 @@ namespace CoopSkirmish
         private Vector2 bodyScroll;
         private bool shown = true;
         private int tab;
-        private Vector2 scroll;
         private string newName = "";
         private string message;
         private bool showHiring;
-        private string confirmDismiss;
-        private string confirmSell;
-        private GUIStyle wrap;
         private readonly Dictionary<string, CompanyDefs.RepairPlan> plans = new Dictionary<string, CompanyDefs.RepairPlan>();
+        private readonly ImguiUi imgui = new ImguiUi();
+        private NativeScreen native;
 
         public void Bind(MultiplayerSkirmishLobby lobby)
         {
@@ -38,27 +37,72 @@ namespace CoopSkirmish
             CompanySession.RestoreLast();
             CompanyTraining.Warm();
             CompanyInventory.Warm();
+            if (native == null && Settings.Current.NativeCompanyScreen)
+            {
+                var kit = NativeKit.From(lobby);
+                if (kit != null)
+                {
+                    try
+                    {
+                        native = NativeScreen.Create(kit, "coop_companyScreen", "COMPANY (F8)", new Vector2(20f, 140f), 680f, Draw, Signature);
+                        Log.Info("UI: built the native company screen.");
+                    }
+                    catch (System.Exception ex)
+                    {
+                        Log.Info($"UI: the native company screen failed, using the plain window: {ex.GetBaseException().Message}");
+                        native = null;
+                    }
+                }
+            }
+            if (native != null)
+            {
+                native.Visible = shown;
+                native.MarkDirty();
+            }
+        }
+
+        /// <summary>Show or hide (the star map takes this screen's place while it is open).</summary>
+        public void Show(bool show)
+        {
+            shown = show;
+            if (native != null)
+            {
+                native.Visible = show;
+                native.MarkDirty();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            // The lobby is pooled and reused; its next Init builds a fresh screen.
+            if (native != null)
+            {
+                Destroy(native.gameObject);
+            }
         }
 
         private void Update()
         {
             if (Input.GetKeyDown(KeyCode.F8))
             {
-                shown = !shown;
+                if (!shown && StarMapWindow.Current != null && StarMapWindow.Current.Shown)
+                {
+                    StarMapWindow.Current.Show(false);
+                }
+                else
+                {
+                    Show(!shown);
+                }
             }
         }
 
         private void OnGUI()
         {
-            if (!shown || lobby == null)
+            if (native != null || !shown || lobby == null || NativeUi.ModalOpen)
             {
                 return;
             }
             UiSkin.Use();
-            if (wrap == null)
-            {
-                wrap = new GUIStyle(GUI.skin.label) { wordWrap = true, richText = true };
-            }
             float scale = Screen.height / ReferenceHeight;
             var previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
@@ -71,118 +115,139 @@ namespace CoopSkirmish
 
         private void DrawWindow(int id)
         {
-            var company = CompanySession.Active;
             bodyScroll = UiSkin.BeginBody(id, bodyScroll, window, ReferenceHeight, 636f);
-            if (company == null)
-            {
-                DrawNoCompany();
-            }
-            else
-            {
-                DrawCompany(company);
-            }
-            if (!string.IsNullOrEmpty(message))
-            {
-                GUILayout.Label($"<color=#ffcc66>{message}</color>", wrap);
-            }
+            imgui.Begin();
+            Draw(imgui);
             UiSkin.EndBody(id, window, ReferenceHeight, 636f);
+            imgui.Flush();
             GUI.DragWindow();
         }
 
-        private void DrawNoCompany()
+        // Anything that changes what the screen shows, for the native screen's rebuild check.
+        private string Signature()
         {
-            GUILayout.Label("A company keeps your pilots, mechs and C-bills between co-op matches. It is saved on this computer.", wrap);
-            GUILayout.BeginHorizontal();
-            GUILayout.Label("Name", GUILayout.Width(50));
-            newName = GUILayout.TextField(newName, 40);
-            GUILayout.EndHorizontal();
-            if (GUILayout.Button("Found company with my current lobby lance"))
+            var company = CompanySession.Active;
+            if (company == null)
             {
-                message = CompanySession.Create(newName, LobbyLance());
+                return "none|" + message + "|" + CompanyStore.List().Count;
             }
+            return string.Join("|", new[]
+            {
+                company.Name, company.Day.ToString(), company.Funds.ToString(), message, CompanySession.Deploy.ToString(),
+                company.Mechs.Count.ToString(), company.Pilots.Count.ToString(), company.MechLab.Sum(w => w.TechPointsRemaining).ToString(),
+                company.Inventory.Sum(i => i.Undamaged + i.Damaged).ToString(), company.MechParts.Values.Sum().ToString(),
+                (company.PendingSalvage != null).ToString(), (company.Store?.Items.Count ?? -1).ToString(),
+                string.Join(",", company.Lance.Select(s => s.MechUid + "/" + s.PilotUid).ToArray()),
+                plans.Count.ToString(), LobbyPilots().Count().ToString(), refit?.Summary ?? "", company.History.Count.ToString()
+            });
+        }
+
+        private void Draw(IUi ui)
+        {
+            var company = CompanySession.Active;
+            if (company == null)
+            {
+                DrawNoCompany(ui);
+            }
+            else
+            {
+                DrawCompany(ui, company);
+            }
+            if (!string.IsNullOrEmpty(message))
+            {
+                ui.Text($"<color=#ffcc66>{message}</color>");
+            }
+        }
+
+        private void DrawNoCompany(IUi ui)
+        {
+            ui.Text("A company keeps your pilots, mechs and C-bills between co-op matches. It is saved on this computer.");
+            ui.Row(() =>
+            {
+                ui.Text("Name", TextKind.Body, 60f);
+                ui.Input(newName, text => newName = text);
+            });
+            ui.Button("Found company with my current lobby lance", () => message = CompanySession.Create(newName, LobbyLance()));
             var saved = CompanyStore.List();
             if (saved.Count > 0)
             {
-                GUILayout.Label("Open a saved company");
+                ui.Text("Open a saved company", TextKind.Section);
                 foreach (string name in saved)
                 {
-                    if (GUILayout.Button(name))
+                    string file = name;
+                    ui.Button(file, () =>
                     {
-                        CompanySession.Open(name);
-                        message = CompanySession.Active == null ? $"Could not read {name}." : null;
-                    }
+                        CompanySession.Open(file);
+                        message = CompanySession.Active == null ? $"Could not read {file}." : null;
+                    });
                 }
             }
         }
 
-        private void DrawCompany(Company company)
+        private void DrawCompany(IUi ui, Company company)
         {
-            GUILayout.BeginHorizontal();
-            GUILayout.Label($"<b>{company.Name}</b>   Day {company.Day}   {company.Funds:N0} C-bills", wrap);
-            if (GUILayout.Button("Close", GUILayout.Width(60)))
+            ui.Row(() =>
             {
-                CompanySession.Close();
-                refit = null;
-                return;
-            }
-            GUILayout.EndHorizontal();
-            GUILayout.Label($"Monthly costs in {CompanySession.DaysToPayday(company)} days: {CompanySession.Expenses(company):N0} C-bills", wrap);
+                ui.Text($"<b>{company.Name}</b>   Day {company.Day}   {company.Funds:N0} C-bills");
+                ui.Button("Close", () =>
+                {
+                    CompanySession.Close();
+                    refit = null;
+                    message = null;
+                }, 90f);
+            });
+            ui.Text($"Monthly costs in {CompanySession.DaysToPayday(company)} days: {CompanySession.Expenses(company):N0} C-bills", TextKind.Muted);
             if (company.Funds < 0)
             {
-                GUILayout.Label("<color=#ff6666>In debt: no repairs or hiring until a mission pays.</color>", wrap);
+                ui.Text("<color=#ff6666>In debt: no repairs or hiring until a mission pays.</color>");
             }
             if (company.PendingSalvage != null)
             {
-                GUILayout.Label($"<color=#66ccff>Salvage from {company.PendingSalvage.Mission} is waiting in the Salvage tab.</color>", wrap);
+                ui.Text($"<color=#66ccff>Salvage from {company.PendingSalvage.Mission} is waiting in the Salvage tab.</color>");
             }
-            CompanySession.Deploy = GUILayout.Toggle(CompanySession.Deploy, " Deploy the company lance in co-op matches");
-            int previousTab = tab;
-            tab = GUILayout.Toolbar(tab, Tabs);
-            if (tab != previousTab)
+            ui.Toggle("Deploy the company lance in co-op matches", CompanySession.Deploy, value => CompanySession.Deploy = value);
+            ui.Tabs(Tabs, tab, index =>
             {
+                tab = index;
                 message = null;
-            }
-            scroll = GUILayout.BeginScrollView(scroll, GUILayout.Height(420));
-            switch (tab)
+            });
+            ui.Scroll(430f, () =>
             {
-                case 0:
-                    DrawLance(company);
-                    break;
-                case 1:
-                    DrawMechBay(company);
-                    break;
-                case 2:
-                    DrawBarracks(company);
-                    break;
-                case 3:
-                    DrawStore(company);
-                    break;
-                case 4:
-                    DrawSalvage(company);
-                    break;
-                default:
-                    DrawLedger(company);
-                    break;
-            }
-            GUILayout.EndScrollView();
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Pass 1 day"))
-            {
-                Pass(company, 1);
-            }
-            if (GUILayout.Button("Pass 7 days"))
-            {
-                Pass(company, 7);
-            }
-            if (GUILayout.Button("Until repairs and healing are done"))
-            {
-                int days = DaysUntilIdle(company);
-                if (days > 0)
+                switch (tab)
                 {
-                    Pass(company, days);
+                    case 0:
+                        DrawLance(ui, company);
+                        break;
+                    case 1:
+                        DrawMechBay(ui, company);
+                        break;
+                    case 2:
+                        DrawBarracks(ui, company);
+                        break;
+                    case 3:
+                        DrawStore(ui, company);
+                        break;
+                    case 4:
+                        DrawSalvage(ui, company);
+                        break;
+                    default:
+                        DrawLedger(ui, company);
+                        break;
                 }
-            }
-            GUILayout.EndHorizontal();
+            });
+            ui.Row(() =>
+            {
+                ui.Button("Pass 1 day", () => Pass(company, 1));
+                ui.Button("Pass 7 days", () => Pass(company, 7));
+                ui.Button("Until repairs and healing are done", () =>
+                {
+                    int days = DaysUntilIdle(company);
+                    if (days > 0)
+                    {
+                        Pass(company, days);
+                    }
+                }, 300f);
+            });
         }
 
         private void Pass(Company company, int days)
@@ -199,106 +264,102 @@ namespace CoopSkirmish
             return Mathf.Min(365, Mathf.Max(CompanyEconomy.DaysFor(lab, company.MechTechSkill), CompanyEconomy.DaysFor(heal, company.MedTechSkill)));
         }
 
-        private void DrawLance(Company company)
+        private void DrawLance(IUi ui, Company company)
         {
-            GUILayout.Label("The lance you deploy. While deploying, the lobby's own lance panel is ignored, but it must still hold a valid lance to ready up.", wrap);
+            ui.Text("The lance you deploy. While deploying, the lobby's own lance panel is ignored, but it must still hold a valid lance to ready up.", TextKind.Muted);
             var mechs = company.Mechs.Where(m => CompanySession.MechAvailable(company, m)).ToList();
             var pilots = company.Pilots.Where(CompanySession.PilotAvailable).ToList();
             while (company.Lance.Count < 4)
             {
                 company.Lance.Add(new LanceSlot());
             }
-            bool changed = false;
+            // Index 0 is "none"; the rest follow the available lists.
+            var mechUids = new List<string> { null };
+            mechUids.AddRange(mechs.Select(m => m.Uid));
+            var mechNames = new List<string> { "(no mech)" };
+            mechNames.AddRange(mechs.Select(m => CompanyDefs.MechName(CompanyDefs.Mech(m))));
+            var pilotUids = new List<string> { null };
+            pilotUids.AddRange(pilots.Select(p => p.Uid));
+            var pilotNames = new List<string> { "(no pilot)" };
+            pilotNames.AddRange(pilots.Select(p => CompanyDefs.PilotName(CompanyDefs.Pilot(p))));
             for (int i = 0; i < 4; i++)
             {
                 var slot = company.Lance[i];
-                GUILayout.BeginHorizontal();
-                GUILayout.Label($"{i + 1}.", GUILayout.Width(20));
-                changed |= Cycle(ref slot.MechUid, mechs.Select(m => m.Uid).ToList(),
-                    uid => uid == null ? "(no mech)" : CompanyDefs.MechName(CompanyDefs.Mech(company.Mech(uid))));
-                changed |= Cycle(ref slot.PilotUid, pilots.Select(p => p.Uid).ToList(),
-                    uid => uid == null ? "(no pilot)" : CompanyDefs.PilotName(CompanyDefs.Pilot(company.Pilot(uid))));
-                GUILayout.EndHorizontal();
+                ui.Row(() =>
+                {
+                    ui.Text($"{company.Lance.IndexOf(slot) + 1}.", TextKind.Body, 24f);
+                    ui.Choice(mechNames, Mathf.Max(0, mechUids.IndexOf(slot.MechUid)), index =>
+                    {
+                        slot.MechUid = mechUids[index];
+                        CompanySession.Save();
+                    }, 285f);
+                    ui.Choice(pilotNames, Mathf.Max(0, pilotUids.IndexOf(slot.PilotUid)), index =>
+                    {
+                        slot.PilotUid = pilotUids[index];
+                        CompanySession.Save();
+                    }, 285f);
+                });
             }
             int ready = CompanySession.DeployableLance(company).Count;
-            GUILayout.Label(ready == 0 ? "<color=#ff6666>Nothing can deploy.</color>" : $"{ready} unit(s) will deploy.", wrap);
-            if (GUILayout.Button("Fill with ready mechs and pilots"))
+            ui.Text(ready == 0 ? "<color=#ff6666>Nothing can deploy.</color>" : $"{ready} unit(s) will deploy.");
+            ui.Button("Fill with ready mechs and pilots", () =>
             {
                 CompanySession.AutoFillLance(company);
-                changed = true;
-            }
-            if (changed)
-            {
                 CompanySession.Save();
-            }
+            });
         }
 
-        /// <summary>A button that steps through the choices, including "none".</summary>
-        private static bool Cycle(ref string current, List<string> choices, System.Func<string, string> label)
-        {
-            if (!GUILayout.Button(label(choices.Contains(current) ? current : null), GUILayout.Width(250)))
-            {
-                return false;
-            }
-            int index = choices.IndexOf(current);
-            current = index + 1 < choices.Count ? choices[index + 1] : null;
-            return true;
-        }
-
-        private void DrawMechBay(Company company)
+        private void DrawMechBay(IUi ui, Company company)
         {
             if (refit != null)
             {
-                DrawRefit(company);
+                DrawRefit(ui, company);
                 return;
             }
-            GUILayout.Label($"Mech techs work {company.MechTechSkill} tech points a day, one job at a time.", wrap);
+            ui.Text($"Mech techs work {company.MechTechSkill} tech points a day, one job at a time.", TextKind.Muted);
             foreach (var order in company.MechLab)
             {
-                GUILayout.Label($"• {order.Description} — {order.TechPointsRemaining} TP left, "
-                                + $"{CompanyEconomy.DaysFor(order.TechPointsRemaining, company.MechTechSkill)} days", wrap);
+                ui.Text($"• {order.Description} — {order.TechPointsRemaining} TP left, "
+                        + $"{CompanyEconomy.DaysFor(order.TechPointsRemaining, company.MechTechSkill)} days");
             }
-            foreach (var mech in company.Mechs.Where(m => m.State == CompanyMechState.Active).ToList()) // Sell removes from the list
+            foreach (var mech in company.Mechs.Where(m => m.State == CompanyMechState.Active).ToList())
             {
                 var def = CompanyDefs.Mech(mech);
-                GUILayout.BeginHorizontal();
-                GUILayout.Label($"{CompanyDefs.MechName(def)} — {CompanySession.MechStatus(company, mech)}", wrap, GUILayout.Width(260));
-                bool inLab = company.InMechLab(mech.Uid);
-                if (!inLab && CompanyDefs.IsDamaged(def))
+                var current = mech;
+                ui.Row(() =>
                 {
-                    var plan = Plan(company, mech);
-                    string label = plan == null ? "Repair (loading)"
-                        : $"Repair: {plan.CBills:N0}, {CompanyEconomy.DaysFor(plan.TechPoints, company.MechTechSkill)} days";
-                    if (GUILayout.Button(label))
+                    ui.Text($"{CompanyDefs.MechName(def)} — {CompanySession.MechStatus(company, current)}");
+                    bool inLab = company.InMechLab(current.Uid);
+                    if (!inLab && CompanyDefs.IsDamaged(def))
                     {
-                        message = CompanySession.StartRepair(company, mech);
+                        var plan = Plan(company, current);
+                        string label = plan == null ? "Repair (loading)"
+                            : $"Repair: {plan.CBills:N0}, {CompanyEconomy.DaysFor(plan.TechPoints, company.MechTechSkill)} d";
+                        ui.Button(label, () => message = CompanySession.StartRepair(company, current), 210f, plan != null);
                     }
-                }
-                else if (!inLab && GUILayout.Button("Refit", GUILayout.Width(60)))
-                {
-                    refit = CompanyRefit.Begin(company, mech, out message);
-                    refitLocation = 0;
-                }
-                if (!inLab)
-                {
-                    if (confirmSell == mech.Uid)
+                    else if (!inLab)
                     {
-                        if (GUILayout.Button($"Sell: {CompanyShop.MechSellPrice(def):N0}", GUILayout.Width(130)))
+                        ui.Button("Refit", () =>
                         {
-                            message = CompanyShop.SellMech(company, mech);
-                            confirmSell = null;
-                        }
+                            refit = CompanyRefit.Begin(company, current, out message);
+                            refitLocation = 0;
+                        }, 80f);
                     }
-                    else if (GUILayout.Button("Sell", GUILayout.Width(50)))
+                    if (!inLab)
                     {
-                        confirmSell = mech.Uid;
+                        ui.Button("Sell", () => NativeUi.Confirm("Sell 'Mech",
+                            $"Sell the {CompanyDefs.MechName(def)} for <color={UiSkin.AccentHex}>{CompanyShop.MechSellPrice(def):N0} C-bills</color>?\n\nOnly the chassis is sold: its weapons and equipment go to your spares. This can't be undone.",
+                            "Sell", () =>
+                            {
+                                message = CompanyShop.SellMech(company, current);
+                                native?.MarkDirty();
+                            }), 70f);
                     }
-                }
-                GUILayout.EndHorizontal();
+                });
             }
             foreach (var mech in company.Mechs.Where(m => m.State == CompanyMechState.Lost).ToList())
             {
-                GUILayout.Label($"<color=#999999>{CompanyDefs.MechName(CompanyDefs.Mech(mech))} — lost</color>", wrap);
+                ui.Text($"<color=#999999>{CompanyDefs.MechName(CompanyDefs.Mech(mech))} — lost</color>");
             }
         }
 
@@ -318,47 +379,41 @@ namespace CoopSkirmish
             return plan;
         }
 
-        private void DrawBarracks(Company company)
+        private void DrawBarracks(IUi ui, Company company)
         {
-            GUILayout.Label($"Skill costs XP; the med bay heals {company.MedTechSkill} points a day.", wrap);
+            ui.Text($"Skill costs XP; the med bay heals {company.MedTechSkill} points a day.", TextKind.Muted);
             foreach (var pilot in company.Pilots.Where(p => p.State == CompanyPilotState.Active).ToList())
             {
                 var def = CompanyDefs.Pilot(pilot);
-                GUILayout.BeginHorizontal();
-                GUILayout.Label($"<b>{CompanyDefs.PilotName(def)}</b> — {CompanySession.PilotStatus(company, pilot)}, "
-                                + $"{def.ExperienceUnspent} XP, {CompanySession.Salary(def):N0}/month", wrap);
-                if (confirmDismiss == pilot.Uid)
+                var current = pilot;
+                ui.Row(() =>
                 {
-                    if (GUILayout.Button("Really dismiss", GUILayout.Width(110)))
+                    ui.Text($"<b>{CompanyDefs.PilotName(def)}</b> — {CompanySession.PilotStatus(company, current)}, "
+                            + $"{def.ExperienceUnspent} XP, {CompanySession.Salary(def):N0}/month");
+                    ui.Button("Dismiss", () => NativeUi.Confirm("Dismiss MechWarrior",
+                        $"Dismiss {CompanyDefs.PilotName(def)}? They leave the company for good, with their experience.",
+                        "Dismiss", () =>
+                        {
+                            CompanySession.Dismiss(company, current);
+                            native?.MarkDirty();
+                        }), 100f);
+                });
+                ui.Row(() =>
+                {
+                    foreach (var skill in CompanyTraining.Skills)
                     {
-                        CompanySession.Dismiss(company, pilot);
-                        confirmDismiss = null;
+                        var trained = skill;
+                        int cost = CompanyTraining.CostToRaise(def, trained);
+                        string label = cost < 0 ? $"{trained} {def.GetBaseSkill(trained)} (max)" : $"{trained} {def.GetBaseSkill(trained)} +{cost}";
+                        ui.Button(label, () => message = CompanyTraining.Raise(company, current, trained), 0f, cost >= 0 && def.ExperienceUnspent >= cost);
                     }
-                }
-                else if (GUILayout.Button("Dismiss", GUILayout.Width(70)))
-                {
-                    confirmDismiss = pilot.Uid;
-                }
-                GUILayout.EndHorizontal();
-                GUILayout.BeginHorizontal();
-                foreach (var skill in CompanyTraining.Skills)
-                {
-                    int cost = CompanyTraining.CostToRaise(def, skill);
-                    string label = cost < 0 ? $"{skill} {def.GetBaseSkill(skill)} (max)" : $"{skill} {def.GetBaseSkill(skill)} +{cost}";
-                    GUI.enabled = cost >= 0 && def.ExperienceUnspent >= cost;
-                    if (GUILayout.Button(label))
-                    {
-                        message = CompanyTraining.Raise(company, pilot, skill);
-                    }
-                    GUI.enabled = true;
-                }
-                GUILayout.EndHorizontal();
+                });
             }
             foreach (var pilot in company.Pilots.Where(p => p.State == CompanyPilotState.Dead).ToList())
             {
-                GUILayout.Label($"<color=#999999>{CompanyDefs.PilotName(CompanyDefs.Pilot(pilot))} — KIA</color>", wrap);
+                ui.Text($"<color=#999999>{CompanyDefs.PilotName(CompanyDefs.Pilot(pilot))} — KIA</color>");
             }
-            showHiring = GUILayout.Toggle(showHiring, " Hire pilots");
+            ui.Toggle("Hire pilots", showHiring, value => showHiring = value);
             if (!showHiring)
             {
                 return;
@@ -366,27 +421,26 @@ namespace CoopSkirmish
             var hired = new HashSet<string>(company.Pilots.Select(p => CompanyDefs.Pilot(p).Description.Id));
             foreach (var stock in LobbyPilots().Where(p => !hired.Contains(p.Description.Id)))
             {
+                var candidate = stock;
                 int cost = CompanyEconomy.HiringCost(stock.BaseGunnery + stock.BasePiloting + stock.BaseGuts + stock.BaseTactics);
-                GUILayout.BeginHorizontal();
-                GUILayout.Label($"{CompanyDefs.PilotName(stock)} {stock.BaseGunnery}/{stock.BasePiloting}/{stock.BaseGuts}/{stock.BaseTactics}", GUILayout.Width(300));
-                if (GUILayout.Button($"Hire: {cost:N0}"))
+                ui.Row(() =>
                 {
-                    message = CompanySession.Hire(company, stock);
-                }
-                GUILayout.EndHorizontal();
+                    ui.Text($"{CompanyDefs.PilotName(candidate)} {candidate.BaseGunnery}/{candidate.BasePiloting}/{candidate.BaseGuts}/{candidate.BaseTactics}");
+                    ui.Button($"Hire: {cost:N0}", () => message = CompanySession.Hire(company, candidate), 170f);
+                });
             }
         }
 
-        private void DrawLedger(Company company)
+        private void DrawLedger(IUi ui, Company company)
         {
             foreach (var record in Enumerable.Reverse(company.History).Take(10))
             {
-                GUILayout.Label($"Day {record.Day}: {record.Mission} — {record.Result}, {record.Pay:N0} C-bills, {record.Xp} XP", wrap);
+                ui.Text($"Day {record.Day}: {record.Mission} — {record.Result}, {record.Pay:N0} C-bills, {record.Xp} XP");
             }
-            GUILayout.Label("Recent entries");
+            ui.Text("Recent entries", TextKind.Section);
             foreach (string line in Enumerable.Reverse(company.Ledger).Take(25))
             {
-                GUILayout.Label(line, wrap);
+                ui.Text(line, TextKind.Muted);
             }
         }
 
@@ -398,7 +452,7 @@ namespace CoopSkirmish
 
         private IEnumerable<PilotDef> LobbyPilots()
         {
-            return Traverse.Create(lobby).Field("pilotList").GetValue<List<PilotDef>>() ?? new List<PilotDef>();
+            return lobby == null ? new List<PilotDef>() : Traverse.Create(lobby).Field("pilotList").GetValue<List<PilotDef>>() ?? new List<PilotDef>();
         }
     }
 }

@@ -62,6 +62,7 @@ internal static class LogicChecks
         CheckEraOffers();
         CheckStageC();
         CheckGameDefs();
+        CheckStarMap();
 
         Console.WriteLine(failures == 0 ? "logic checks passed" : $"{failures} logic checks failed");
         return failures;
@@ -100,6 +101,9 @@ internal static class LogicChecks
 
     private static void CheckCampaignStart()
     {
+        string withWeather = new CampaignStart("Assassinate_RecruitmentDrive", 123, 1).Encode() + "~wx:1:0:0:ArcticSunsetFoggy";
+        Expect(CampaignStart.TryParse(MatchConditions.Strip(withWeather, out var weather), out var weathered) && weathered.OverrideId == "Assassinate_RecruitmentDrive"
+               && weathered.Difficulty == 1 && weather != null, "campaign record parses once the weather is stripped");
         var start = new CampaignStart("SimpleBattle_AFavorToRegret", -12345, 6);
         Expect(CampaignStart.TryParse(start.Encode(), out var parsed) && parsed.OverrideId == start.OverrideId
                && parsed.Seed == -12345 && parsed.Difficulty == 6, "campaign start round-trips: " + start.Encode());
@@ -737,6 +741,86 @@ internal static class LogicChecks
             Console.WriteLine("host connect probe: " + outcome);
         }
         Expect(!outcome.StartsWith("IndexOutOfRange"), "host's own connection finds a viable strategy");
+    }
+
+    // The campaign star map and contract board (spec/21), against the shipped star system defs.
+    private static void CheckStarMap()
+    {
+        string folder = @"\\wsl.localhost\archlinux\home\rogerw\projects\Battletech\reference\data\starsystem";
+        if (!System.IO.Directory.Exists(folder))
+        {
+            Console.WriteLine("star map: reference data not found, skipped");
+            return;
+        }
+        var map = StarMap.FromJson(System.IO.Directory.GetFiles(folder, "*.json").Select(System.IO.File.ReadAllText));
+        Expect(map.Systems.Count == 219, $"story copies skipped ({map.Systems.Count} systems)");
+        Expect(map.Get("starsystemdef_Coromodir_Contested") == null && map.Get("starsystemdef_Coromodir") != null, "Coromodir once");
+        Expect(map.Get("starsystemdef_Detroit_Career") == null && map.Get("starsystemdef_Detroit") != null, "career copy under the core id");
+        var addasar = map.Get("starsystemdef_Addasar");
+        Expect(addasar != null && addasar.JumpDistance == 7 && addasar.Difficulty == 6 && addasar.Biomes.Length == 4, "Addasar parsed");
+        Expect(map.Systems.All(s => map.Neighbours(s.Id).Count > 0), "no isolated systems");
+        var self = map.Route("starsystemdef_Addasar", "starsystemdef_Addasar");
+        Expect(self != null && self.Jumps == 0 && self.Days == 0 && self.Cost == 0, "staying put is free");
+        var first = map.Systems[0];
+        var near = map.Neighbours(first.Id)[0];
+        var hop = map.Route(first.Id, near.Id);
+        Expect(hop.Jumps == 1 && hop.Days == first.JumpDistance + StarMap.DaysPerJump + near.JumpDistance && hop.Cost == StarMap.JumpShipCost, "one jump");
+        bool allReach = true;
+        foreach (var s in map.Systems)
+        {
+            var r = map.Route(first.Id, s.Id);
+            if (r == null || r.Systems[0] != first || r.Systems[r.Systems.Count - 1] != s)
+            {
+                allReach = false;
+                break;
+            }
+            for (int i = 1; i < r.Systems.Count; i++)
+            {
+                var a = r.Systems[i - 1];
+                var b = r.Systems[i];
+                allReach &= (a.X - b.X) * (a.X - b.X) + (a.Y - b.Y) * (a.Y - b.Y) <= StarMap.MaxJumpLightYears * StarMap.MaxJumpLightYears;
+            }
+        }
+        Expect(allReach, "every system reachable by legal jumps");
+        var far = map.Systems.Select(s => map.Route(first.Id, s.Id)).OrderByDescending(r => r.Jumps).First();
+        Console.WriteLine($"star map: {map.Systems.Count} systems, longest trip from {first.Name}: {far.Jumps} jumps, {far.Days} days");
+
+        var maps = new Dictionary<MissionType, List<MapChoice>>();
+        var overrides = new Dictionary<MissionType, List<string>>();
+        foreach (var type in ContractBoard.Types)
+        {
+            maps[type] = new List<MapChoice>
+            {
+                new MapChoice { MapId = "mapA", Biome = "jungleTropical" },
+                new MapChoice { MapId = "mapB", Biome = "polarFrozen" }
+            };
+            overrides[type] = new List<string> { type + "_1", type + "_2" };
+        }
+        var board = ContractBoard.Generate(addasar, 3, 0, maps, overrides, null, null);
+        var again = ContractBoard.Generate(addasar, 3, 0, maps, overrides, null, null);
+        Expect(board.Count == ContractBoard.Size, "board has 6 contracts");
+        Expect(board.Select(c => c.Id + c.MapId + c.Employer + c.Target + c.Value).SequenceEqual(again.Select(c => c.Id + c.MapId + c.Employer + c.Target + c.Value)), "board is deterministic");
+        Expect(board.All(c => c.MapId == "mapB"), "maps follow the system's biomes");
+        Expect(board.All(c => c.Employer != c.Target && addasar.Employers.Contains(c.Employer)), "employer from the system, target differs");
+        Expect(board.All(c => c.Difficulty >= 5 && c.Difficulty <= 7 && c.Value > 0 && c.Value % 1000 == 0), "difficulty near the system's, value rounded");
+        var hated = ContractBoard.Generate(addasar, 3, 0, maps, overrides, null, f => f == "Liao" ? Standing.Hated : Standing.Indifferent);
+        Expect(hated.All(c => c.Employer != "Liao"), "hated employers offer nothing");
+        Expect(ContractBoard.Period(13) == 0 && ContractBoard.Period(14) == 1, "14-day periods");
+
+        var terms = new ContractTerms { Difficulty = 4 };
+        Expect(terms.CBillPercent == 75 && terms.SalvagePercent == 25 && terms.ReputationPercent == 0, "default terms are the single-mission split");
+        terms.SetCBills(90);
+        Expect(terms.CBillPercent == 90 && terms.SalvagePercent == 10 && terms.ReputationPercent == 0, "c-bills squeeze salvage");
+        terms.SetSalvage(0);
+        terms.SetCBills(50);
+        Expect(terms.ReputationPercent == 50, "the rest is reputation");
+        Expect(CompanyEconomy.MissionPay(1000000, true, true, 0.5) == 600000, "negotiated pay: 50% + floor");
+        Expect(CompanyEconomy.SalvageCount(8, MissionResult.Victory, 0, 0.5) == 7, "negotiated salvage: 8 x 0.5 + 3");
+        Reputation.Change(terms, true, true, out int emp, out int tgt);
+        Expect(emp == 8 && tgt == -2, $"win reputation ({emp}, {tgt})");
+        Reputation.Change(terms, false, false, out emp, out tgt);
+        Expect(emp == -4 && tgt == 0, "bad-faith loss");
+        Expect(Reputation.Of(-50) == Standing.Hated && Reputation.Of(24) == Standing.Indifferent && Reputation.Of(80) == Standing.Honored, "standing levels");
     }
 
     private static void Expect(bool condition, string what)

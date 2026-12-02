@@ -71,6 +71,17 @@ namespace CoopSkirmish
         /// <summary>Salvage from the last mission, until the player has picked from it.</summary>
         public SalvageOffer PendingSalvage { get; set; }
 
+        /// <summary>The star system the company is in (spec/21); null until it first plays a campaign.</summary>
+        public string SystemId { get; set; }
+
+        /// <summary>Reputation points by faction id, -100 to 100 (spec/21).</summary>
+        public Dictionary<string, int> Reputation { get; set; } = new Dictionary<string, int>();
+
+        /// <summary>The campaign contract this player negotiated, until its mission's result is applied.</summary>
+        public ContractTerms Contract { get; set; }
+
+        public int ReputationWith(string faction) => faction != null && Reputation.TryGetValue(faction, out int points) ? points : 0;
+
         public CompanyMech Mech(string uid) => Mechs.FirstOrDefault(m => m.Uid == uid);
 
         public CompanyPilot Pilot(string uid) => Pilots.FirstOrDefault(p => p.Uid == uid);

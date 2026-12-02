@@ -98,10 +98,15 @@ namespace CoopSkirmish.Patches
             try
             {
                 AssignPlayerLancesBySlot(__instance);
-                if (CoopSettings.Mission != MissionType.Skirmish)
+                var chosen = Campaign.Chosen;
+                if (Campaign.On && chosen == null)
+                {
+                    Log.Info("Campaign mode without a chosen contract: playing the lobby's mission setting");
+                }
+                if (CoopSettings.Mission != MissionType.Skirmish || chosen != null)
                 {
                     // Campaign missions bring their own enemy lances.
-                    var start = CampaignContractBuilder.Apply(__instance, CoopSettings.Mission, CoopSettings.Difficulty);
+                    var start = CampaignContractBuilder.Apply(__instance, CoopSettings.Mission, CoopSettings.Difficulty, chosen);
                     if (start != null)
                     {
                         GameContractNetworkMessage_Ctor_Patch.Pending = start.Encode();

@@ -111,3 +111,20 @@ In the agreed order:
 - **Original request:** more mech variants and lances, more preset loadouts, an era selector (Star League,
   Succession Wars, Clan Invasion, ComStar...) that limits units to their era, and faction /
   role presets (e.g. Clan Ghost Bear, recon, assault).
+
+## Requested 2026-11-19
+- **Native UI (spec/22):** build mod windows from the game's own widgets. Order: A popups →
+  B co-op settings as rows in the lobby's settings panel → C full screens (Company, then the
+  campaign map), with D (game fonts and colours on the IMGUI combat overlays) as a stopgap.
+  **0.24.0:** the Join window is now the game's popup, opened from a copied Join button, and
+  `UiProbe.log` records the lobby, browser and popup layouts for step B. Play-tested OK 2026-11-19.
+  **0.25.0:** the Co-op vs AI settings are a native panel on the right of the lobby, built
+  from copies of the lobby's own dropdowns, checkboxes and buttons. Tested and fixed through 0.25.2.
+  **0.26.0:** sell and dismiss confirmations use the game's popup, and the plain windows use
+  the game's fonts. **0.27.0:** the Company screen is native (all tabs), with the plain window
+  as the fallback. Untested.
+- **Campaign map (spec/21):** our own star map built from the 256 star systems: travel days
+  and jump costs like single player (passing days automatically), seeded contracts per
+  system, and per-player negotiation, as a "Campaign" lobby mode. **0.28.0:** first cut built
+  (lobby Mode → Campaign, STAR MAP / F9: start system, contracts, negotiation, travel,
+  reputation; guests follow the host). **0.28.1:** fixed missions not loading, UI at 85%. Play-tested OK 2026-11-19 (solo host).

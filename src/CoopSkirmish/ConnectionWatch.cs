@@ -37,9 +37,13 @@ namespace CoopSkirmish
             {
                 return;
             }
+            // Lidgren reads the timeout live, so this also works on a socket already running.
             endpoint.Configuration.ConnectionTimeout = TimeoutSeconds;
             Endpoints.RemoveAll(w => !w.IsAlive);
-            Endpoints.Add(new WeakReference(endpoint));
+            if (!Endpoints.Exists(w => ReferenceEquals(w.Target, endpoint)))
+            {
+                Endpoints.Add(new WeakReference(endpoint));
+            }
         }
 
         private void Update()

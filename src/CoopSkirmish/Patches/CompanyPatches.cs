@@ -15,6 +15,8 @@ namespace CoopSkirmish.Patches
         {
             var window = __instance.gameObject.GetComponent<CompanyWindow>() ?? __instance.gameObject.AddComponent<CompanyWindow>();
             window.Bind(__instance);
+            var starMap = __instance.gameObject.GetComponent<StarMapWindow>() ?? __instance.gameObject.AddComponent<StarMapWindow>();
+            starMap.Bind(__instance);
         }
     }
 
@@ -27,6 +29,11 @@ namespace CoopSkirmish.Patches
             if (window != null)
             {
                 UnityEngine.Object.Destroy(window);
+            }
+            var starMap = __instance.gameObject.GetComponent<StarMapWindow>();
+            if (starMap != null)
+            {
+                UnityEngine.Object.Destroy(starMap);
             }
         }
     }
@@ -61,6 +68,7 @@ namespace CoopSkirmish.Patches
                     lance.AddUnit(team, CompanyDefs.Mech(company.Mech(slot.MechUid)), CompanyDefs.Pilot(company.Pilot(slot.PilotUid)));
                 }
                 company.Deployed = new Deployment { Units = slots.Select(s => new LanceSlot { MechUid = s.MechUid, PilotUid = s.PilotUid }).ToList() };
+                Campaign.OnDeploy(company);
                 CompanySession.Save();
                 __result = lance;
                 Log.Info($"Deploying {slots.Count} units from company {company.Name} as team {team}");

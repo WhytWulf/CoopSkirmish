@@ -1,0 +1,79 @@
+[size=6][b]Co-op Skirmish[/b][/size]
+[size=4]Team up with 1-4 friends against the AI, in skirmish or campaign-style missions, with a company that carries over between matches.[/size]
+
+[size=5][b]Description[/b][/size]
+BattleTech's multiplayer only lets you play [i]against[/i] another person. Co-op Skirmish turns it into co-op: up to four human players share one side, and the game's own AI plays the other.
+
+The host opens a normal multiplayer skirmish lobby, turns on co-op, and chooses the mission, the difficulty and the enemy forces. Friends join as usual, and everyone drops in together. Only the host's game runs the AI, and its orders reach every other player the same way a human player's would, so all players see the same battle.
+
+You can play just a single match, or found a [b]company[/b] that remembers your mechs, pilots, C-bills, injuries, salvage and spare parts from one match to the next. Your company is saved on your own PC, so you can take it to any friend's lobby.
+
+[size=5][b]Main features[/b][/size]
+[list]
+[*][b]1-4 human players vs AI[/b]: play solo or with up to three friends on one side, against one or two AI lances.
+[*][b]Four difficulties[/b]: Green, Regular, Veteran or Elite.
+[*][b]Campaign missions in co-op[/b]: as well as the lobby's arena skirmish, play [b]Battle[/b], [b]Assassinate[/b], [b]Convoy ambush[/b] or [b]Destroy Base[/b] on a random base-game map, with that contract's own enemies, objectives and mission dialogue.
+[*][b]Turn order window[/b]: shows who is acting now and the rest of the round's activations, with a "Your turn" banner (F7 shows or hides it).
+[*][b]Persistent company[/b] (F8 opens the Company window):
+[list]
+[*][b]Lance[/b]: choose which of your mechs and pilots deploy.
+[*][b]Contract pay[/b] by difficulty and mission type, as in the campaign.
+[*][b]Pilot XP and skills[/b] at the campaign's costs, with the campaign's abilities. Hire and dismiss pilots. Injuries heal in the med bay, and pilots can be killed in action.
+[*][b]Mech Bay[/b]: repairs take C-bills and tech time, and armor is free, as in the campaign.
+[*][b]Salvage[/b]: enemy wrecks yield components and mech parts by the campaign's rules. Choose your priority picks; the rest are drawn at random. Three parts of a mech build the whole mech.
+[*][b]Refits[/b]: swap weapons, equipment and armor using your spare parts, under the campaign's hardpoint, slot, tonnage and jump-jet rules.
+[*][b]Store[/b]: buy ammo, gear, weapons, mech parts and whole mechs. The stock changes every 14 days. Sell spare parts and mechs.
+[*][b]Monthly costs[/b] for the ship, mechs and pilot salaries, plus buttons to pass time for repairs and healing.
+[/list]
+[*][b]Version check[/b]: the host turns away anyone whose mod version doesn't match, so nobody desyncs part way through.
+[/list]
+
+[size=5][b]Requirements[/b][/size]
+[list]
+[*][b]BattleTech[/b] (latest version, 1.9.x). Only the base game is needed: campaign missions use base-game maps, contracts and units, so every player has them.
+[*][b]BtMpFix[/b] (community multiplayer fix). Some of HBS's online services have been shut down, and multiplayer will not connect without it. [color=#ff6666]Every player needs it.[/color] [i](Link: TODO)[/i]
+[*][b]Every player[/b] needs Co-op Skirmish installed, and all of you need the [b]same version[/b] of it.
+[*]No ModTek needed: the mod uses the game's built-in mod loader.
+[/list]
+
+[size=5][b]Installation[/b][/size]
+[list=1]
+[*]Install [b]BtMpFix[/b] first, following its own instructions.
+[*]Download this mod and extract it into [code]Documents\My Games\BattleTech\mods\[/code], so you end up with [code]Documents\My Games\BattleTech\mods\CoopSkirmish\CoopSkirmish.dll[/code] and [code]mod.json[/code].
+[*]Start BattleTech, go to [b]Main Menu > Mods[/b], enable mods, make sure [b]CoopSkirmish[/b] is ticked, and press [b]Save[/b].
+[*]Restart the game.
+[*]Every other player does the same.
+[/list]
+
+[b]How to play[/b]
+[list=1]
+[*]The host goes to [b]Multiplayer > Skirmish[/b] and creates a lobby.
+[*]In the [b]Co-op vs AI[/b] panel, the host turns on co-op and chooses the mission, the difficulty and the AI lances.
+[*]Friends join the lobby (or the host can start alone). Everyone picks a lance, or deploys their company lance from the Company window, and readies up.
+[*]Launch and fight!
+[/list]
+
+[b]Uninstalling[/b]: delete the [code]mods\CoopSkirmish[/code] folder. The mod doesn't touch your campaign saves. Your companies are stored in [code]mods\CoopSkirmish\companies\[/code], so back that folder up first if you want to keep them.
+
+[size=5][b]Known limitations[/b][/size]
+[list]
+[*]If any player disconnects, the match ends for everyone (this is how the game itself behaves).
+[*]Players 3 and 4 wear the same colours as players 1 and 2. Turn order is player 1, 3, 2, 4, then the AI.
+[*]On campaign missions the map is random, and every human shares player 1's objectives. Mission dialogue appears in the side panel, so it doesn't pause the game for everyone.
+[*]Capture Base, Defend Base, Rescue, Escort and Three-Way Battle missions aren't available yet.
+[*]Companies are kept on each player's own PC and are trusted, so it's honour system!
+[*]Not tested with large mod packs (BTA, RogueTech and so on). Use it with the vanilla game.
+[/list]
+The company features (salvage, store, refits) are new, so please report any bugs. Logs are in [code]mods\CoopSkirmish\CoopSkirmish.log[/code]. Sending that file, plus the game's [code]output_log.txt[/code], helps a lot.
+
+[size=5][b]Credits[/b][/size]
+[list]
+[*][b]Harebrained Schemes[/b], for BattleTech and its built-in mod support.
+[*]The authors of [b]BtMpFix[/b], for keeping multiplayer alive.
+[*][b]Harmony[/b], by Andreas Pardeike, for runtime patching.
+[/list]
+
+[size=5][b]A shout out to Claude[/b][/size]
+This mod was built together with [b]Claude[/b], Anthropic's AI, using [b]Claude Code[/b]. Claude worked out how the game's multiplayer, AI and campaign systems behave, wrote that up as specifications, and wrote the mod from those specs. It also tracked down bugs from my play-test logs: the solo-host first-turn freeze was diagnosed from a single screenshot and a log file. I tested in game and steered the design. Huge thanks, Claude. Four-player co-op BattleTech wouldn't exist without you! o7
+
+[size=2][i]This mod contains no game code or assets. You need your own copy of BattleTech.[/i][/size]

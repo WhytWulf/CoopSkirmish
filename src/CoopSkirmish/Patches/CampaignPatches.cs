@@ -49,13 +49,20 @@ namespace CoopSkirmish.Patches
                 return true;
             }
             CampaignMatch.Current = null;
-            if (SkirmishStart.TryParse(contractResourceId, out int skirmishDifficulty))
+            // Parse a copy without the match conditions: whichever LaunchContract prefix runs
+            // first, the weather suffix must not hide the record (it did in 0.28.0).
+            string record = MatchConditions.Strip(contractResourceId, out _);
+            if (SkirmishStart.TryParse(record, out int skirmishDifficulty))
             {
                 CompanyResults.MatchDifficulty = skirmishDifficulty;
                 return true;
             }
-            if (!CampaignStart.TryParse(contractResourceId, out var start))
+            if (!CampaignStart.TryParse(record, out var start))
             {
+                if (!string.IsNullOrEmpty(record) && record.StartsWith("coop", StringComparison.Ordinal))
+                {
+                    Log.Error($"Unreadable co-op start record \"{contractResourceId}\"");
+                }
                 return true;
             }
             CampaignMatch.Current = start;

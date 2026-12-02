@@ -1,0 +1,72 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;padding:0;width:1300px;height:372px;overflow:hidden;background:#0d0f12}
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="372" viewBox="0 0 1300 372">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1e24"/><stop offset="0.65" stop-color="#2a1d14"/><stop offset="1" stop-color="#3a2210"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.78" r="0.55">
+      <stop offset="0" stop-color="#ff8a2a" stop-opacity="0.55"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="hex" width="28" height="48.5" patternUnits="userSpaceOnUse" patternTransform="scale(1.1)">
+      <path d="M14 0 L28 8.08 L28 24.25 L14 32.33 L0 24.25 L0 8.08 Z M14 32.33 L14 48.5" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <symbol id="mech" viewBox="0 0 100 140">
+      <polygon points="10,33 28,33 28,44 10,44"/>
+      <polygon points="40,27 60,27 64,40 36,40"/>
+      <polygon points="29,40 71,40 77,68 65,82 35,82 23,68"/>
+      <rect x="13" y="42" width="16" height="15"/><rect x="71" y="42" width="16" height="15"/>
+      <rect x="15" y="57" width="11" height="30"/>
+      <rect x="73" y="57" width="12" height="22"/><rect x="75" y="79" width="6" height="19"/>
+      <rect x="36" y="82" width="28" height="9"/>
+      <polygon points="35,91 47,91 45,111 49,131 33,131 36,111"/>
+      <polygon points="53,91 65,91 64,111 67,131 51,131 55,111"/>
+      <rect x="29" y="131" width="22" height="7"/><rect x="49" y="131" width="22" height="7"/>
+    </symbol>
+  </defs>
+
+  <rect width="1300" height="372" fill="url(#sky)"/>
+  <rect width="1300" height="372" fill="url(#sun)"/>
+  <rect width="1300" height="372" fill="url(#hex)"/>
+
+  <!-- distant ridgeline -->
+  <path d="M0 290 L90 262 L170 280 L260 240 L360 272 L450 252 L560 284 L700 258 L820 286 L930 246 L1040 276 L1150 254 L1300 280 L1300 372 L0 372 Z" fill="#17120e"/>
+  <path d="M0 320 L140 304 L300 322 L480 300 L650 318 L820 302 L1000 322 L1160 306 L1300 318 L1300 372 L0 372 Z" fill="#0f0c0a"/>
+
+  <!-- allied lance: four amber mechs, left -->
+  <g fill="#14161a" stroke="#ffa53a" stroke-width="2.2" stroke-linejoin="round" filter="url(#glow)">
+    <use href="#mech" x="118" y="132" width="122" height="171"/>
+    <use href="#mech" x="34"  y="168" width="100" height="140" opacity="0.9"/>
+    <use href="#mech" x="214" y="176" width="92"  height="129" opacity="0.85"/>
+    <use href="#mech" x="284" y="226" width="60"  height="84" opacity="0.6"/>
+  </g>
+
+  <!-- enemy lance: red mechs, right, mirrored -->
+  <g transform="translate(1300,0) scale(-1,1)" fill="#14161a" stroke="#e8423a" stroke-width="2.2" stroke-linejoin="round" filter="url(#glow)">
+    <use href="#mech" x="110" y="142" width="116" height="162"/>
+    <use href="#mech" x="34"  y="182" width="90"  height="126" opacity="0.85"/>
+    <use href="#mech" x="226" y="214" width="70"  height="98" opacity="0.65"/>
+  </g>
+
+  <!-- title block -->
+  <g text-anchor="middle" font-family="Bahnschrift, 'Agency FB', 'Segoe UI', sans-serif">
+    <rect x="420" y="66" width="460" height="3" fill="#ffa53a"/>
+    <text x="650" y="58" font-size="20" letter-spacing="9" fill="#ffa53a" font-weight="600">BATTLETECH MOD</text>
+    <text x="650" y="166" font-size="104" font-weight="700" fill="#f3efe7" letter-spacing="4" style="font-stretch:condensed"
+          stroke="#000" stroke-opacity="0.35" stroke-width="2" paint-order="stroke">CO-OP SKIRMISH</text>
+    <text x="650" y="212" font-size="30" fill="#ffcf8a" letter-spacing="3">1–4 PLAYERS  ·  ALLIED AGAINST THE AI</text>
+    <rect x="420" y="232" width="460" height="2" fill="#ffa53a" opacity="0.6"/>
+    <text x="650" y="266" font-size="17" fill="#c9c2b6" letter-spacing="2.5">CAMPAIGN MISSIONS  ·  PERSISTENT COMPANY  ·  SALVAGE &amp; REFITS</text>
+  </g>
+
+  <!-- frame corners -->
+  <g stroke="#ffa53a" stroke-width="3" fill="none" opacity="0.8">
+    <path d="M14 44 V14 H44"/><path d="M1256 14 H1286 V44"/><path d="M14 328 V358 H44"/><path d="M1256 358 H1286 V328"/>
+  </g>
+</svg>
+</body></html>

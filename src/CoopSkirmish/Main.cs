@@ -19,6 +19,7 @@ namespace CoopSkirmish
             CoopIdentity.Init(modDirectory);
             Settings.Load(settingsJson);
             PatchAll(HarmonyInstance.Create(HarmonyId));
+            ClientNetwork.CaptureGameLogs();
             Log.Info("CoopSkirmish loaded");
         }
 

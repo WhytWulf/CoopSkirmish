@@ -71,8 +71,7 @@ namespace CoopSkirmish
                 Status = error;
                 return;
             }
-            var network = UnityGameInstance.BattleTechGame?.NetworkGameInstance;
-            var peer = (network?.ClientSocket as LidgrenEndpoint)?.GetNetPeer();
+            var peer = ClientNetwork.Ready(UnityGameInstance.BattleTechGame?.NetworkGameInstance)?.GetNetPeer();
             if (peer == null)
             {
                 Status = "Multiplayer networking has not started yet. Wait a moment and try again.";
@@ -85,14 +84,26 @@ namespace CoopSkirmish
             waiting = true;
             UnityGameInstance.BattleTechGame.MessageCenter.AddSubscriber(MessageCenterMessageType.ServerDiscovered, OnDiscovered);
             peer.DiscoverKnownPeer(endPoint);
+            askPeer = peer;
+            nextAsk = Time.unscaledTime + AskAgainSeconds;
             Status = viaSteam != null ? $"Asking {viaSteam} for their lobby through Steam..." : $"Asking {endPoint} for its lobby...";
             NetLog.Event(viaSteam != null
                 ? $"Joining: asking {viaSteam} for their lobby through Steam (relay port {endPoint.Port})"
                 : $"{(test ? "Testing" : "Joining")}: asking {endPoint} (typed \"{input.Trim()}\") for its lobby");
         }
 
+        public const float AskAgainSeconds = 2f;
+        private static float nextAsk;
+        private static Lidgren.Network.NetPeer askPeer;
+
         public static void Update()
         {
+            // The lobby request is one unacknowledged packet; ask again until answered.
+            if (waiting && Time.unscaledTime >= nextAsk && askPeer != null && askPeer.Status == Lidgren.Network.NetPeerStatus.Running)
+            {
+                askPeer.DiscoverKnownPeer(target);
+                nextAsk = Time.unscaledTime + AskAgainSeconds;
+            }
             if (waiting && Time.unscaledTime > deadline)
             {
                 Stop();
@@ -111,6 +122,7 @@ namespace CoopSkirmish
         {
             if (waiting)
             {
+                NetLog.Event("Joining: cancelled (the join window closed)");
                 Stop();
                 Status = null;
             }
@@ -125,6 +137,7 @@ namespace CoopSkirmish
             var info = (message as ServerDiscoveredMessage)?.GameInfo as NetworkGameInfo;
             if (info?.LobbyId == null || string.IsNullOrEmpty(info.LobbyId.ServerToken))
             {
+                NetLog.Event($"Joining: a lobby answer arrived without a server token ({(info == null ? "no game info" : "lobby " + info.Name)}); ignored");
                 return;
             }
             Stop();
@@ -147,6 +160,7 @@ namespace CoopSkirmish
             try
             {
                 browser.JoinGame(info);
+                NetLog.Event($"Joining: handed \"{info.Name}\" at {target} to the game's join");
             }
             catch (Exception ex)
             {
